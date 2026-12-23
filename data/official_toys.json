@@ -74,7 +74,8 @@
    "srcText": "The KONG Classic comes in our traditional red color.",
    "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
    "use": "씹기",
-   "chewBy": "제조사"
+   "chewBy": "제조사",
+   "also": "KONG Classic 콩클래식"
   },
   {
    "id": "kong-puppy",
@@ -133,7 +134,8 @@
    "srcText": "The KONG puppy comes in baby pink and baby blue.",
    "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
    "use": "씹기",
-   "chewBy": "제조사"
+   "chewBy": "제조사",
+   "also": "KONG Puppy 콩퍼피"
   },
   {
    "id": "kong-extreme",
@@ -188,7 +190,8 @@
    "srcText": "the black extreme, the most durable rubber for power chewers",
    "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
    "use": "씹기",
-   "chewBy": "제조사"
+   "chewBy": "제조사",
+   "also": "KONG Extreme 콩익스트림"
   },
   {
    "id": "goughnuts-ring",
@@ -254,7 +257,8 @@
    "srcText": "The red indicator is inside our Green, Orange and Yellow solid rings.",
    "brand": "gough ?nuts|고넛|고그넛|구프넛",
    "use": "씹기",
-   "chewBy": "제조사"
+   "chewBy": "제조사",
+   "also": "Goughnuts Ring 고넛 구프넛츠"
   },
   {
    "id": "west-paw-hurley",
@@ -299,7 +303,8 @@
    "srcText": "Aqua Blue, Tangerine, Granny Smith",
    "brand": "west ?paw|웨스트 ?포",
    "use": "씹기",
-   "chewBy": "우리"
+   "chewBy": "우리",
+   "also": "West Paw Hurley 웨스트포"
   },
   {
    "id": "chuckit-ultra-ball",
@@ -329,7 +334,8 @@
    "brand": "chuckit|척잇|처킷",
    "use": "던지기",
    "chewBy": "우리",
-   "note": "던지고 물어 오는 놀이로 소개되는 공입니다."
+   "note": "던지고 물어 오는 놀이로 소개되는 공입니다.",
+   "also": "Chuckit Ultra Ball 처킷"
   }
  ],
  "sizeNote": {

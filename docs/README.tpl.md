@@ -41,12 +41,12 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 | 7. 사람과 순간 | 결제 직전 색 고르기, 산책 전 장난감 챙기기 | [/#box](https://mureowa.kms.hertalab.com/#box) |
 | 8. 첫 화면 한 줄 | [{{tools/build.mjs|지금 당신은 강아지입니다}}] | [/](https://mureowa.kms.hertalab.com/) |
 | 9. 바로 쓰고 다시 옴 | [{{src/app.mjs|function weekly}}] 새 측정 소식, [{{src/app.mjs|function today}}] 오늘 챙길 장난감 | [/#box](https://mureowa.kms.hertalab.com/#box) |
-| 10. 실제 자료로 의미 있는 결과 | [{{src/view.mjs|export function verdict}}] | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
+| 10. 실제 자료로 의미 있는 결과 | [{{src/view.mjs|export const betterHtml}}] | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
 | 11. 고른 것에 따라 달라짐 | [{{src/app.mjs|function setFloor}}] 바닥, 무는 힘, 몸무게, 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 12. 결과 뒤 할 일 | [{{src/app.mjs|d.copy}}] 살 이름 복사, [{{src/app.mjs|async function dare}}] 친구에게 던지기, [{{src/card.mjs|export async function eyeCard}}] 카드 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 13. 흔한 AI 디자인 회피 | [{{src/style.css|:root{}}] 두 색과 먹색만 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) |
-| 14. 구체적인 문구 | [{{src/view.mjs|export function verdict}}] | [/](https://mureowa.kms.hertalab.com/) |
-| 15. 휴대폰 완성도 | [{{src/style.css|@media (max-width:359px)}}] 첫 HTML `<style>`에 그대로 들어감 | 아래 표, [docs/phone-check.md](docs/phone-check.md) |
+| 14. 구체적인 문구 | [{{src/view.mjs|export function verdict}}], [{{src/view.mjs|export const betterHtml}}] | [/](https://mureowa.kms.hertalab.com/) |
+| 15. 휴대폰 완성도 | [{{tools/build.mjs|${CSS}</style>}}] 첫 HTML에 꾸밈 규칙을 넣는 곳, [{{src/style.css|@media (max-width:359px)}}] 폭별 규칙 | 아래 표, [docs/phone-check.md](docs/phone-check.md) |
 | 16. 색인과 첫 HTML 본문 | [{{tools/build.mjs|function page(}}] 정적 생성, [{{tools/build.mjs|robots.txt}}] | [/robots.txt](https://mureowa.kms.hertalab.com/robots.txt) |
 | 17. 쪽마다 제목·설명·공유 그림 | [{{tools/build.mjs|<title>${esc(title)}}}] 제목과 설명, [{{tools/build.mjs|og:image" content}}] 공유 그림 | [/og/home.png](https://mureowa.kms.hertalab.com/og/home.png) |
 | 18. 브랜드·카테고리·질문별 주소 | [{{tools/build.mjs|for (const t of toys) { const L}}] | 아래 목록 |
@@ -73,7 +73,7 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 ## 찾은 것
 
 - 강아지 장난감을 물은 AI 답 {{N.dog}}편 가운데 개가 잘 보는 색을 설명한 답은 {{N.sightDog}}편. 반려동물 장난감 일반 질문까지 넓힌 {{N.total}}편에서는 {{N.sight}}편.
-- 색을 말한 답은 {{N.colored}}편. 그중 {{N.grade}}편은 색과 씹는 강도를 함께 말한 것, {{N.wear}}편은 속이 드러나면 바꾸라는 표시였습니다(한 답이 둘 다일 수 있음). 
+- 색을 말한 답은 {{N.colored}}편. 그중 {{N.grade}}편은 색과 씹는 강도를 함께 말한 것, {{N.wear}}편은 색으로 바꿀 때를 알린 것이었습니다(한 답이 둘 다일 수 있음). 
 - KONG은 제조사가 “each color represents a different chewing ability”라고 적었고, Goughnuts의 빨간 속은 “a mechanism for the dog owner to see”입니다.
 - 초록 잔디 위 빨강의 색 차이는 사람 눈 86, 개 눈 화면 15. 하늘색은 77과 73.
 

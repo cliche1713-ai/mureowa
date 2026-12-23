@@ -1,7 +1,7 @@
 // 물어 와! 화면 동작.
 import { FLOORS, dogPixels, deltaE, gap, level } from './vision.mjs';
 import { Yard, toyR, still, drawToy, HORIZON } from './scene.mjs';
-import { rows, verdict, quoteHtml, nearly, betterHtml, fitAsk, esc, dots, secs, CHEW, josa, kgOk } from './view.mjs';
+import { rows, verdict, quoteHtml, nearly, betterHtml, fitAsk, foundLine, esc, dots, secs, CHEW, josa, kgOk } from './view.mjs';
 
 const boot = JSON.parse(document.querySelector('#boot').textContent); let now = boot.now;
 
@@ -66,8 +66,9 @@ function done(how) {
   const ms = performance.now() - landed; S.phase = 'done'; document.body.dataset.phase = 'done'; const v = verdict({ t: S.t, c: S.c, floor: S.floor, how, ms, first: S.first }), dogGap = gap(S.c.hex, S.floor).dog;
   $('.hint').textContent = how === 'peek' ? '여기 있었습니다' : `찾았습니다, ${secs(ms)}`; if (how === 'find') chomp();
   const next = dogGap < 45 && !S.first ? pickLoud() : null, friend = S.friend && how === 'find' ? `<p><strong>${ms / 1000 < S.friend.s ? `${esc(S.friend.by)}보다 빨랐습니다` : `${esc(josa(S.friend.by, '가', '이'))} 더 빨랐습니다`}</strong></p>` : '';
-  $('#say').innerHTML = `<p class="big">${esc(v.big)}</p><p>${esc(v.sub)}</p>${friend}${next ? '' : fitAsk()}<div class="go">${next ? `<button type="button" class="btn" data-again="${next.t.id}.${next.c.id}">같은 자리에 ${esc(next.c.name)} 던지기</button>` : ''}<button type="button" class="btn line" data-dare>친구에게 던지기</button></div>${next && next.t.chew.length === 1 && next.t !== S.t ? `<p class="src">색을 견주려고 던지는 ${esc(next.t.name)}입니다. ${CHEW[next.t.chew[0]]}용이라 살 때는 무는 힘에 맞는 것을 고르세요.</p>` : ''}${nearly}${quoteHtml(S.said ? { ...S.t, quote: S.said } : S.t)}`;
+  $('#say').innerHTML = `<p class="big">${esc(v.big)}</p><p>${esc(v.sub)}</p>${friend}${next ? '' : foundLine(now) + fitAsk()}<div class="go">${next ? `<button type="button" class="btn" data-again="${next.t.id}.${next.c.id}">같은 자리에 ${esc(next.c.name)} 던지기</button>` : ''}<button type="button" class="btn line" data-dare>친구에게 던지기</button></div>${next && next.t.chew.length === 1 && next.t !== S.t ? `<p class="src">색을 견주려고 던지는 ${esc(next.t.name)}입니다. ${CHEW[next.t.chew[0]]}용이라 살 때는 무는 힘에 맞는 것을 고르세요.</p>` : ''}${nearly}${quoteHtml(S.said ? { ...S.t, quote: S.said } : S.t)}`;
   S.last = { how, ms }; if (!S.first) S.first = { name: S.c.name, ms: how === 'find' ? ms : 0 }; else S.first = null;
+  if (!next) $('.fit')?.scrollIntoView({ behavior: still0 ? 'auto' : 'smooth', block: 'nearest' }); // 다음에 고를 단추가 화면 아래에 걸리지 않게
 }
 /** 지금 장난감과 모양이 같고 개 눈 화면에서 가장 튀는 색. 없으면 전체에서 고른다 */
 function pickLoud() { const chew = $('#chew')?.value || saved.chew, fits = now.toys.filter((t) => !chew || t.chew.includes(chew)), all = (fits.length ? fits : now.toys).flatMap((t) => t.colors.map((c) => ({ t, c, d: gap(c.hex, S.floor).dog }))).sort((a, b) => b.d - a.d); return all.find((o) => o.t.shape === S.look.shape && o.d >= 45 && !/black/.test(o.c.id)) || all.find((o) => o.t.shape === S.look.shape && o.d >= 45) || all[0]; }
@@ -86,7 +87,7 @@ if (yard) { // 짧게 누르면 바뀐 채로 있고, 길게 누르면 누르는
   const on = () => { down = performance.now(); was = S.view; if (was === 'dog') { look('human'); if (S.phase === 'look') done('peek'); } };
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.focus(); try { b.setPointerCapture(e.pointerId); } catch { /* 없는 손가락 */ } on(); }); const up = () => { if (!down) return; const long = performance.now() - down > 420; down = 0; if (was === 'human' || long) look('dog'); }; // 길게 눌렀다 떼면 개 눈으로 돌아온다
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', (e) => e.preventDefault());
-  b.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (!e.repeat) on(); }); addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } });
+  b.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (!e.repeat) on(); }); addEventListener('keyup', (e) => { if (!down) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } });
   b.addEventListener('click', (e) => { if (e.detail === 0 && performance.now() - (b.last || 0) > 400) { on(); if (was === 'human') look('dog'); down = 0; } }); for (const k of ['pointerup', 'keydown', 'keyup']) b.addEventListener(k, () => { b.last = performance.now(); }); // 보조기기가 보내는 누름
 }
 
@@ -100,7 +101,7 @@ function chomp() { const a = audio(); navigator.vibrate?.([14, 40, 22]); if (!a)
 const form = () => ({ floor: S.floor, chew: $('#chew')?.value || '', kg: +($('#kg')?.value || 0), find: $('#find')?.value || '', box: saved.box });
 function list() { const L = $('#list'); if (!L) return; const f = form(); L.innerHTML = rows(boot.only ? now.toys.filter((t) => boot.only.includes(t.id) || f.find) : now.toys, f); $$('[data-floor-name]').forEach((e) => { e.textContent = FLOORS[S.floor].at; }); }
 function setFloor(k) { S.floor = k; saved.floor = k; $$('input[name=floor],input[name=floor2]').forEach((i) => { i.checked = i.value === k; }); view?.floor(k); list(); today(); }
-document.addEventListener('change', (e) => { const n = e.target; if (n.name === 'floor' || n.name === 'floor2') { setFloor(n.value); const kept = S.fit && $('[data-answer]') ? S.fit : ''; if (yard) throwToy(S.t.id, S.c.id); if (kept) showFit(kept); if (saved.box.length || saved.name) save(); } if (n.id === 'chew') { saved.chew = n.value; if (saved.box.length || saved.name) save(); list(); weekly(); refit(); } });
+document.addEventListener('change', (e) => { const n = e.target; if (n.name === 'floor' || n.name === 'floor2') { setFloor(n.value); const kept = S.fit && $('[data-answer]') ? S.fit : ''; if (yard) throwToy(S.t.id, S.c.id); if (kept) showFit(kept); if (saved.box.length || saved.name) save(); } if (n.id === 'chew') { saved.chew = n.value; if (saved.box.length || saved.name) save(); list(); weekly(); refit(); today(); } });
 /* 몸무게는 넣는 동안 바로 바꾼다. 다 넣고 단추를 누르는 순간 목록이 바뀌면 누름이 사라진다 */
 document.addEventListener('input', (e) => { const n = e.target; if (n.id === 'kg') { const bad = n.value !== '' && !kgOk(+n.value); $('#kg-note').textContent = bad ? '몸무게는 1kg부터 90kg까지 넣을 수 있습니다.' : ''; saved.kg = bad ? '' : n.value; if (saved.box.length || saved.name) save(); list(); refit(); } });
 document.addEventListener('input', (e) => { if (e.target.id === 'find') list(); });
@@ -144,7 +145,7 @@ async function dare(b) { const u = new URL('/', location.origin); u.search = new
     const each = spots.map((toy) => { const pix = new Uint8ClampedArray([...toy, 255, ...ground, 255]), human = deltaE([...pix.slice(0, 3)], [...pix.slice(4, 7)]); dogPixels(pix); return { human, dog: deltaE([...pix.slice(0, 3)], [...pix.slice(4, 7)]) }; }); C.gap = { human: Math.round(Math.max(...each.map((e) => e.human))), dog: Math.round(Math.max(...each.map((e) => e.dog))) };
     const cut = Math.round(N * C.split); if (cut > 0) { const half = x.getImageData(0, 0, cut, N); dogPixels(half.data); x.putImageData(half, 0, 0); }
     C.clean = im; x.fillStyle = '#fff'; x.fillRect(cut - 1.5, 0, 3, N); x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(mid, mid, 26, 0, 6.3); x.stroke(); x.lineWidth = 1.5; x.strokeStyle = 'rgba(20,18,6,.8)'; x.beginPath(); x.arc(mid, mid, 29, 0, 6.3); x.stroke();
-    if (C.tick++ % 8 === 0) $('#lens-say').innerHTML = `<strong>${level(C.gap.dog)[0]}</strong> <span class="nb">가운데와 둘레의 색 차이,</span> <span class="nb">개 눈 화면 ${C.gap.dog},</span> <span class="nb">사람 눈 ${C.gap.human}</span>`; };
+    const told = `${C.gap.dog}.${C.gap.human}`; if (C.tick++ % 20 === 0 && told !== C.told && (C.told = told)) $('#lens-say').innerHTML = `<strong>${level(C.gap.dog)[0]}</strong> <span class="nb">가운데와 둘레의 색 차이,</span> <span class="nb">개 눈 화면 ${C.gap.dog},</span> <span class="nb">사람 눈 ${C.gap.human}</span>`; };
   const loop = () => { if (!C.stream) return; if (v.videoWidth) frame(v, v.videoWidth, v.videoHeight); C.raf = requestAnimationFrame(loop); };
   const stop = () => { C.want++; C.stream?.getTracks().forEach((t) => t.stop()); C.stream = null; cancelAnimationFrame(C.raf); $('#cam-on').textContent = '카메라 켜기'; $('#cam-off').hidden = true; };
   const showStill = (src, w, h, name) => { stop(); C.src = [src, w, h]; C.tick = 0; C.name = name; frame(src, w, h); };
@@ -163,8 +164,8 @@ async function dare(b) { const u = new URL('/', location.origin); u.search = new
   if (demo === 'nocam') notice('nocam', null, $('#cam-state')); } }
 
 /* ── 7. 우리 개 장난감 상자, 이번 주 기록 ───────────────────────── */
-function today() { const b = $('#today'); if (!b) return; const L = saved.box.map((k) => { const [t, c] = k.split('.'), T = toyOf(t); return T && { k, T, c: colorOf(T, c), g: gap(colorOf(T, c).hex, S.floor) }; }).filter(Boolean).sort((a, z) => z.g.dog - a.g.dog);
-  b.innerHTML = L.length ? `<p class="big">오늘 ${esc(FLOORS[S.floor].at)}는 ${esc(L[0].T.name)} ${esc(L[0].c.name)}</p><p>${L.length > 1 ? `상자에 든 ${L.length}개 가운데 개 눈 화면에서 가장 잘 튑니다.` : '하나 더 넣으면 어느 쪽이 튀는지 골라 드립니다.'}</p><ul class="mine">${L.map((o) => `<li><span>${esc(o.T.name)} ${esc(o.c.name)}</span><span class="src">${level(o.g.dog)[0]} ${o.g.dog}</span><button type="button" class="link" data-out="${o.k}" aria-label="${esc(o.T.name)} ${esc(o.c.name)} 빼기">빼기</button></li>`).join('')}</ul>` : '<p>아직 비어 있습니다. 위 목록에서 ‘상자에 넣기’를 누르면, 바닥을 바꿀 때마다 오늘 챙길 장난감을 골라 드립니다.</p>'; }
+function today() { const b = $('#today'); if (!b) return; const L = saved.box.map((k) => { const [t, c] = k.split('.'), T = toyOf(t); return T && { k, T, c: colorOf(T, c), g: gap(colorOf(T, c).hex, S.floor), off: !!saved.chew && !T.chew.includes(saved.chew) }; }).filter(Boolean).sort((a, z) => a.off - z.off || z.g.dog - a.g.dog);
+  b.innerHTML = L.length ? `<p class="big">오늘 ${esc(FLOORS[S.floor].at)}는 ${esc(L[0].T.name)} ${esc(L[0].c.name)}</p><p>${L.length > 1 ? `상자에 든 ${L.length}개 가운데 개 눈 화면에서 가장 잘 튑니다.` : '하나 더 넣으면 어느 쪽이 튀는지 골라 드립니다.'}</p><ul class="mine">${L.map((o) => `<li><span>${esc(o.T.name)} ${esc(o.c.name)}</span><span class="src">${o.off ? '무는 힘이 다름' : `${level(o.g.dog)[0]} ${o.g.dog}`}</span><button type="button" class="link" data-out="${o.k}" aria-label="${esc(o.T.name)} ${esc(o.c.name)} 빼기">빼기</button></li>`).join('')}</ul>` : '<p>아직 비어 있습니다. 위 목록에서 ‘상자에 넣기’를 누르면, 바닥을 바꿀 때마다 오늘 챙길 장난감을 골라 드립니다.</p>'; }
 function box() { today(); const n = $('#name'); if (n && document.activeElement !== n) n.value = saved.name || ''; }
 /** 첫 화면 맨 위 한 줄: 새 측정 주에 개가 보는 색을 말한 답이 나왔나, 우리 개에게 맞는 파랑·노랑이 답에 나왔나 */
 function weekly() { const el = $('#weekly'); if (!el) return; const w = now.log.at(-1), chew = $('#chew')?.value || saved.chew || '', isNew = lastWeek && lastWeek < now.week, fits = now.toys.filter((t) => t.now && (!chew || t.chew.includes(chew)) && t.colors.some((c) => /blue|yellow/.test(c.id))).map((t) => `${t.name} ${t.colors.find((c) => /blue|yellow/.test(c.id)).name}`);

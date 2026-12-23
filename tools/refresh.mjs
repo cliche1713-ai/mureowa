@@ -21,6 +21,7 @@ try {
   if (store.weeks.includes(done) && !process.argv.includes('--force')) { save({ ok: true, note: '새 측정 없음' }); console.log(`새 측정 없음 (${done})`); process.exit(0); }
   const slugs = Object.keys(store.questions).join(',');
   const { results } = await get(`/questions/results?language=ko&slugs=${encodeURIComponent(slugs)}`);
+  if (!Array.isArray(results)) throw new Error('/questions/results 응답에 results 배열이 없음');
   // 질문이 빠졌거나 답이 모자라면 반쪽 자료를 섞지 않고 지난 자료를 둔다
   for (const slug of Object.keys(store.questions)) {
     const r = results.find((x) => x.question?.slug === slug), good = Array.isArray(r?.responses) ? new Set(r.responses.filter((x) => usable(x, done) && x.response_text.trim().length > 80).map((x) => x.model_id)).size : 0;
