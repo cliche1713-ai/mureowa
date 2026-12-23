@@ -75,7 +75,7 @@
    "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
    "use": "씹기",
    "chewBy": "제조사",
-   "also": "KONG Classic 콩클래식"
+   "also": "KONG Classic 콩클래식 일반"
   },
   {
    "id": "kong-puppy",
@@ -258,7 +258,7 @@
    "brand": "gough ?nuts|고넛|고그넛|구프넛",
    "use": "씹기",
    "chewBy": "제조사",
-   "also": "Goughnuts Ring 고넛 구프넛츠"
+   "also": "Goughnuts Ring 고넛츠 고그넛츠 구프넛츠 거프넛츠"
   },
   {
    "id": "west-paw-hurley",
@@ -304,7 +304,7 @@
    "brand": "west ?paw|웨스트 ?포",
    "use": "씹기",
    "chewBy": "우리",
-   "also": "West Paw Hurley 웨스트포"
+   "also": "West Paw WestPaw Hurley 웨스트포 웨스트파우 헐리 허를리"
   },
   {
    "id": "chuckit-ultra-ball",
@@ -335,7 +335,7 @@
    "use": "던지기",
    "chewBy": "우리",
    "note": "던지고 물어 오는 놀이로 소개되는 공입니다.",
-   "also": "Chuckit Ultra Ball 처킷"
+   "also": "Chuckit Ultra Ball 척잇 처킷 울트라볼"
   }
  ],
  "sizeNote": {

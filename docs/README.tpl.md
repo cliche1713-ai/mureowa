@@ -73,7 +73,7 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 ## 찾은 것
 
 - 강아지 장난감을 물은 AI 답 {{N.dog}}편 가운데 개가 잘 보는 색을 설명한 답은 {{N.sightDog}}편. 반려동물 장난감 일반 질문까지 넓힌 {{N.total}}편에서는 {{N.sight}}편.
-- 색을 말한 답은 {{N.colored}}편. 그중 {{N.grade}}편은 색과 씹는 강도를 함께 말한 것, {{N.wear}}편은 색으로 바꿀 때를 알린 것이었습니다(한 답이 둘 다일 수 있음). 
+- 전체 {{N.total}}편 가운데 색이나 시인성을 말한 답은 {{N.colored}}편. 그중 {{N.grade}}편은 색을 씹는 강도와 이어 말한 것, {{N.wear}}편은 색으로 바꿀 때를 알린 것이었습니다. 모두 {{N.total}}편 기준이고, 한 답이 두 갈래에 함께 들 수 있습니다.
 - KONG은 제조사가 “each color represents a different chewing ability”라고 적었고, Goughnuts의 빨간 속은 “a mechanism for the dog owner to see”입니다.
 - 초록 잔디 위 빨강의 색 차이는 사람 눈 86, 개 눈 화면 15. 하늘색은 77과 73.
 
