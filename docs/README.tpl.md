@@ -35,13 +35,13 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 | 1. 많이 나온 형식이 아님 | [{{src/app.mjs|function throwToy}}] 던지고 찾는 잔디밭 | [/](https://mureowa.kms.hertalab.com/) |
 | 2. 다른 작품과 다른 결과 | [{{src/view.mjs|export function rows}}] 바닥마다 튀는 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 3. 알리고 싶은 새로움 | [{{src/app.mjs|const b = $('#eye')}}] 누르면 사람 눈 | [/](https://mureowa.kms.hertalab.com/) |
-| 4. 다른 자료·기기 기능과 엮음 | [{{src/vision.mjs|export const DOG}}] 색각 변환식, [{{src/app.mjs|getUserMedia({ video}}] 카메라, [{{data/official_toys.json|"toys": [}}] 제조사 색 | [/#cam](https://mureowa.kms.hertalab.com/#cam) |
+| 4. 다른 자료·기기 기능과 엮음 | [{{src/vision.mjs|export const DOG}}] 색각 변환식, [{{src/app.mjs|getUserMedia({ video}}] 카메라, [{{data/official_toys.json|"colors": [}}] 제조사 색 | [/#cam](https://mureowa.kms.hertalab.com/#cam) |
 | 5. 핵심 결과가 API 응답 | [{{tools/build.mjs|const picks}}] 이번 주 AI 문장, [{{src/app.mjs|else if (d.pick)}}] 고른 문장의 장난감을 던짐, [{{tools/refresh.mjs|/questions/results}}] 받기, [{{src/ingest.mjs|export function ingest}}] 쌓기, [{{src/app.mjs|fetch('/data/now.json'}}] 화면이 읽기 | [/#week](https://mureowa.kms.hertalab.com/#week), [/data/now.json](https://mureowa.kms.hertalab.com/data/now.json) |
 | 6. 고유 발견과 근거 | [{{src/extract.mjs|const RULES}}] 색 문장 분류 | [/found/](https://mureowa.kms.hertalab.com/found/) |
 | 7. 사람과 순간 | 결제 직전 색 고르기, 산책 전 장난감 챙기기 | [/#box](https://mureowa.kms.hertalab.com/#box) |
 | 8. 첫 화면 한 줄 | [{{tools/build.mjs|지금 당신은 강아지입니다}}] | [/](https://mureowa.kms.hertalab.com/) |
 | 9. 바로 쓰고 다시 옴 | [{{src/app.mjs|function weekly}}] 새 측정 소식, [{{src/app.mjs|function today}}] 오늘 챙길 장난감 | [/#box](https://mureowa.kms.hertalab.com/#box) |
-| 10. 실제 자료로 의미 있는 결과 | [{{src/view.mjs|export const betterHtml}}] | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
+| 10. 실제 자료로 의미 있는 결과 | [{{tools/build.mjs|개 눈으로 찾기`, one:}}] 제품 쪽, [{{src/view.mjs|export const betterHtml}}] | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
 | 11. 고른 것에 따라 달라짐 | [{{src/app.mjs|function setFloor}}] 바닥, 무는 힘, 몸무게, 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 12. 결과 뒤 할 일 | [{{src/app.mjs|d.copy}}] 살 이름 복사, [{{src/app.mjs|async function dare}}] 친구에게 던지기, [{{src/card.mjs|export async function eyeCard}}] 카드 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 13. 흔한 AI 디자인 회피 | [{{src/style.css|:root{}}] 두 색과 먹색만 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) |

@@ -35,13 +35,13 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 | 1. 많이 나온 형식이 아님 | [src/app.mjs:58](src/app.mjs#L58) 던지고 찾는 잔디밭 | [/](https://mureowa.kms.hertalab.com/) |
 | 2. 다른 작품과 다른 결과 | [src/view.mjs:23](src/view.mjs#L23) 바닥마다 튀는 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 3. 알리고 싶은 새로움 | [src/app.mjs:64](src/app.mjs#L64) 누르면 사람 눈 | [/](https://mureowa.kms.hertalab.com/) |
-| 4. 다른 자료·기기 기능과 엮음 | [src/vision.mjs:4](src/vision.mjs#L4) 색각 변환식, [src/app.mjs:154](src/app.mjs#L154) 카메라, [data/official_toys.json:18](data/official_toys.json#L18) 제조사 색 | [/#cam](https://mureowa.kms.hertalab.com/#cam) |
+| 4. 다른 자료·기기 기능과 엮음 | [src/vision.mjs:4](src/vision.mjs#L4) 색각 변환식, [src/app.mjs:154](src/app.mjs#L154) 카메라, [data/official_toys.json:30](data/official_toys.json#L30) 제조사 색 | [/#cam](https://mureowa.kms.hertalab.com/#cam) |
 | 5. 핵심 결과가 API 응답 | [tools/build.mjs:19](tools/build.mjs#L19) 이번 주 AI 문장, [src/app.mjs:116](src/app.mjs#L116) 고른 문장의 장난감을 던짐, [tools/refresh.mjs:23](tools/refresh.mjs#L23) 받기, [src/ingest.mjs:10](src/ingest.mjs#L10) 쌓기, [src/app.mjs:30](src/app.mjs#L30) 화면이 읽기 | [/#week](https://mureowa.kms.hertalab.com/#week), [/data/now.json](https://mureowa.kms.hertalab.com/data/now.json) |
 | 6. 고유 발견과 근거 | [src/extract.mjs:3](src/extract.mjs#L3) 색 문장 분류 | [/found/](https://mureowa.kms.hertalab.com/found/) |
 | 7. 사람과 순간 | 결제 직전 색 고르기, 산책 전 장난감 챙기기 | [/#box](https://mureowa.kms.hertalab.com/#box) |
 | 8. 첫 화면 한 줄 | [tools/build.mjs:85](tools/build.mjs#L85) | [/](https://mureowa.kms.hertalab.com/) |
-| 9. 바로 쓰고 다시 옴 | [src/app.mjs:171](src/app.mjs#L171) 새 측정 소식, [src/app.mjs:167](src/app.mjs#L167) 오늘 챙길 장난감 | [/#box](https://mureowa.kms.hertalab.com/#box) |
-| 10. 실제 자료로 의미 있는 결과 | [src/view.mjs:47](src/view.mjs#L47) | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
+| 9. 바로 쓰고 다시 옴 | [src/app.mjs:172](src/app.mjs#L172) 새 측정 소식, [src/app.mjs:168](src/app.mjs#L168) 오늘 챙길 장난감 | [/#box](https://mureowa.kms.hertalab.com/#box) |
+| 10. 실제 자료로 의미 있는 결과 | [tools/build.mjs:90](tools/build.mjs#L90) 제품 쪽, [src/view.mjs:47](src/view.mjs#L47) | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
 | 11. 고른 것에 따라 달라짐 | [src/app.mjs:103](src/app.mjs#L103) 바닥, 무는 힘, 몸무게, 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 12. 결과 뒤 할 일 | [src/app.mjs:118](src/app.mjs#L118) 살 이름 복사, [src/app.mjs:127](src/app.mjs#L127) 친구에게 던지기, [src/card.mjs:4](src/card.mjs#L4) 카드 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 13. 흔한 AI 디자인 회피 | [src/style.css:7](src/style.css#L7) 두 색과 먹색만 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) |
