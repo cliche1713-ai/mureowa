@@ -35,15 +35,15 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 | 1. 많이 나온 형식이 아님 | [src/app.mjs:58](src/app.mjs#L58) 던지고 찾는 잔디밭 | [/](https://mureowa.kms.hertalab.com/) |
 | 2. 다른 작품과 다른 결과 | [src/view.mjs:20](src/view.mjs#L20) 바닥마다 튀는 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 3. 알리고 싶은 새로움 | [src/app.mjs:64](src/app.mjs#L64) 누르면 사람 눈 | [/](https://mureowa.kms.hertalab.com/) |
-| 4. 다른 자료·기기 기능과 엮음 | [src/vision.mjs:4](src/vision.mjs#L4) 색각 변환식, [src/app.mjs:149](src/app.mjs#L149) 카메라, [data/official_toys.json:18](data/official_toys.json#L18) 제조사 색 | [/#cam](https://mureowa.kms.hertalab.com/#cam) |
-| 5. 핵심 결과가 API 응답 | [tools/build.mjs:19](tools/build.mjs#L19) 이번 주 AI 문장, [src/app.mjs:113](src/app.mjs#L113) 고른 문장의 장난감을 던짐, [tools/refresh.mjs:23](tools/refresh.mjs#L23) 받기, [src/ingest.mjs:10](src/ingest.mjs#L10) 쌓기, [src/app.mjs:30](src/app.mjs#L30) 화면이 읽기 | [/#week](https://mureowa.kms.hertalab.com/#week), [/data/now.json](https://mureowa.kms.hertalab.com/data/now.json) |
+| 4. 다른 자료·기기 기능과 엮음 | [src/vision.mjs:4](src/vision.mjs#L4) 색각 변환식, [src/app.mjs:151](src/app.mjs#L151) 카메라, [data/official_toys.json:18](data/official_toys.json#L18) 제조사 색 | [/#cam](https://mureowa.kms.hertalab.com/#cam) |
+| 5. 핵심 결과가 API 응답 | [tools/build.mjs:19](tools/build.mjs#L19) 이번 주 AI 문장, [src/app.mjs:115](src/app.mjs#L115) 고른 문장의 장난감을 던짐, [tools/refresh.mjs:23](tools/refresh.mjs#L23) 받기, [src/ingest.mjs:10](src/ingest.mjs#L10) 쌓기, [src/app.mjs:30](src/app.mjs#L30) 화면이 읽기 | [/#week](https://mureowa.kms.hertalab.com/#week), [/data/now.json](https://mureowa.kms.hertalab.com/data/now.json) |
 | 6. 고유 발견과 근거 | [src/extract.mjs:3](src/extract.mjs#L3) 색 문장 분류 | [/found/](https://mureowa.kms.hertalab.com/found/) |
 | 7. 사람과 순간 | 결제 직전 색 고르기, 산책 전 장난감 챙기기 | [/#box](https://mureowa.kms.hertalab.com/#box) |
 | 8. 첫 화면 한 줄 | [tools/build.mjs:85](tools/build.mjs#L85) | [/](https://mureowa.kms.hertalab.com/) |
-| 9. 바로 쓰고 다시 옴 | [src/app.mjs:166](src/app.mjs#L166) 새 측정 소식, [src/app.mjs:162](src/app.mjs#L162) 오늘 챙길 장난감 | [/#box](https://mureowa.kms.hertalab.com/#box) |
+| 9. 바로 쓰고 다시 옴 | [src/app.mjs:168](src/app.mjs#L168) 새 측정 소식, [src/app.mjs:164](src/app.mjs#L164) 오늘 챙길 장난감 | [/#box](https://mureowa.kms.hertalab.com/#box) |
 | 10. 실제 자료로 의미 있는 결과 | [src/view.mjs:31](src/view.mjs#L31) | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
 | 11. 고른 것에 따라 달라짐 | [src/app.mjs:102](src/app.mjs#L102) 바닥, 무는 힘, 몸무게, 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
-| 12. 결과 뒤 할 일 | [src/app.mjs:115](src/app.mjs#L115) 살 이름 복사, [src/app.mjs:122](src/app.mjs#L122) 친구에게 던지기, [src/card.mjs:4](src/card.mjs#L4) 카드 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
+| 12. 결과 뒤 할 일 | [src/app.mjs:117](src/app.mjs#L117) 살 이름 복사, [src/app.mjs:124](src/app.mjs#L124) 친구에게 던지기, [src/card.mjs:4](src/card.mjs#L4) 카드 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 13. 흔한 AI 디자인 회피 | [src/style.css:7](src/style.css#L7) 두 색과 먹색만 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) |
 | 14. 구체적인 문구 | [src/view.mjs:31](src/view.mjs#L31) | [/](https://mureowa.kms.hertalab.com/) |
 | 15. 휴대폰 완성도 | [src/style.css:55](src/style.css#L55) 첫 HTML `<style>`에 그대로 들어감 | 아래 표, [docs/phone-check.md](docs/phone-check.md) |
@@ -51,7 +51,7 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 | 17. 쪽마다 제목·설명·공유 그림 | [tools/build.mjs:35](tools/build.mjs#L35) 제목과 설명, [tools/build.mjs:39](tools/build.mjs#L39) 공유 그림 | [/og/home.png](https://mureowa.kms.hertalab.com/og/home.png) |
 | 18. 브랜드·카테고리·질문별 주소 | [tools/build.mjs:88](tools/build.mjs#L88) | 아래 목록 |
 | 19. GenRank.com 링크 | [src/view.mjs:6](src/view.mjs#L6) | 문장마다 |
-| 20. 측정 주 | [src/view.mjs:42](src/view.mjs#L42) | 문장마다 |
+| 20. 측정 주 | [src/view.mjs:52](src/view.mjs#L52) | 문장마다 |
 | 21. 저장과 갱신 | [tools/refresh.mjs:21](tools/refresh.mjs#L21) 새 주만 받음 | [docs/refresh.md](docs/refresh.md) |
 | 22. 키 비노출 | [tools/refresh.mjs:4](tools/refresh.mjs#L4) 환경 변수에서만 | |
 | 23. 빈 결과·느림·오류 안내 | [src/app.mjs:11](src/app.mjs#L11) 네 가지 문구, [src/app.mjs:25](src/app.mjs#L25) 판단 | 아래 표 |
@@ -98,7 +98,7 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 ## 찾은 것
 
 - 강아지 장난감을 물은 AI 답 329편 가운데 개가 잘 보는 색을 설명한 답은 0편. 반려동물 장난감 일반 질문까지 넓힌 395편에서는 1편.
-- 색을 말한 답은 57편. 그중 32편은 단단함을 나누는 표시, 11편은 속이 드러나면 바꾸라는 표시였습니다(한 답이 둘 다일 수 있음). 거의 다 사람에게 하는 말입니다.
+- 색을 말한 답은 57편. 그중 32편은 색과 씹는 강도를 함께 말한 것, 11편은 속이 드러나면 바꾸라는 표시였습니다(한 답이 둘 다일 수 있음). 
 - KONG은 제조사가 “each color represents a different chewing ability”라고 적었고, Goughnuts의 빨간 속은 “a mechanism for the dog owner to see”입니다.
 - 초록 잔디 위 빨강의 색 차이는 사람 눈 86, 개 눈 화면 15. 하늘색은 77과 73.
 

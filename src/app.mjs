@@ -66,7 +66,7 @@ function done(how) {
   const ms = performance.now() - landed; S.phase = 'done'; document.body.dataset.phase = 'done'; const v = verdict({ t: S.t, c: S.c, floor: S.floor, how, ms, first: S.first }), dogGap = gap(S.c.hex, S.floor).dog;
   $('.hint').textContent = how === 'peek' ? '여기 있었습니다' : `찾았습니다, ${secs(ms)}`; if (how === 'find') chomp();
   const next = dogGap < 45 && !S.first ? pickLoud() : null, friend = S.friend && how === 'find' ? `<p><strong>${ms / 1000 < S.friend.s ? `${esc(S.friend.by)}보다 빨랐습니다` : `${esc(josa(S.friend.by, '가', '이'))} 더 빨랐습니다`}</strong></p>` : '';
-  $('#say').innerHTML = `<p class="big">${esc(v.big)}</p><p>${esc(v.sub)}</p>${friend}${next ? '' : fitAsk}<div class="go">${next ? `<button type="button" class="btn" data-again="${next.t.id}.${next.c.id}">같은 자리에 ${esc(next.c.name)} 던지기</button>` : ''}<button type="button" class="btn line" data-dare>친구에게 던지기</button></div>${next && next.t.chew.length === 1 && next.t !== S.t ? `<p class="src">색을 견주려고 던지는 ${esc(next.t.name)}입니다. ${CHEW[next.t.chew[0]]}용이라 살 때는 무는 힘에 맞는 것을 고르세요.</p>` : ''}${nearly}${quoteHtml(S.said ? { ...S.t, quote: S.said } : S.t)}`;
+  $('#say').innerHTML = `<p class="big">${esc(v.big)}</p><p>${esc(v.sub)}</p>${friend}${next ? '' : fitAsk()}<div class="go">${next ? `<button type="button" class="btn" data-again="${next.t.id}.${next.c.id}">같은 자리에 ${esc(next.c.name)} 던지기</button>` : ''}<button type="button" class="btn line" data-dare>친구에게 던지기</button></div>${next && next.t.chew.length === 1 && next.t !== S.t ? `<p class="src">색을 견주려고 던지는 ${esc(next.t.name)}입니다. ${CHEW[next.t.chew[0]]}용이라 살 때는 무는 힘에 맞는 것을 고르세요.</p>` : ''}${nearly}${quoteHtml(S.said ? { ...S.t, quote: S.said } : S.t)}`;
   S.last = { how, ms }; if (!S.first) S.first = { name: S.c.name, ms: how === 'find' ? ms : 0 }; else S.first = null;
 }
 /** 지금 장난감과 모양이 같고 개 눈 화면에서 가장 튀는 색. 없으면 전체에서 고른다 */
@@ -100,20 +100,22 @@ function chomp() { const a = audio(); navigator.vibrate?.([14, 40, 22]); if (!a)
 const form = () => ({ floor: S.floor, chew: $('#chew')?.value || '', kg: +($('#kg')?.value || 0), find: $('#find')?.value || '', week: now.week });
 function list() { const L = $('#list'); if (!L) return; const f = form(); L.innerHTML = rows(boot.only ? now.toys.filter((t) => boot.only.includes(t.id) || f.find) : now.toys, f); $$('[data-floor-name]').forEach((e) => { e.textContent = FLOORS[S.floor].at; }); }
 function setFloor(k) { S.floor = k; saved.floor = k; $$('input[name=floor],input[name=floor2]').forEach((i) => { i.checked = i.value === k; }); view?.floor(k); list(); today(); }
-document.addEventListener('change', (e) => { const n = e.target; if (n.name === 'floor' || n.name === 'floor2') { setFloor(n.value); if (n.name === 'floor' && yard) throwToy(S.t.id, S.c.id); if (saved.box.length || saved.name) save(); } if (n.id === 'chew') { saved.chew = n.value; if (saved.box.length || saved.name) save(); list(); weekly(); } });
+document.addEventListener('change', (e) => { const n = e.target; if (n.name === 'floor' || n.name === 'floor2') { setFloor(n.value); const kept = S.fit && $('[data-answer]') ? S.fit : ''; if (yard) throwToy(S.t.id, S.c.id); if (kept) showFit(kept); if (saved.box.length || saved.name) save(); } if (n.id === 'chew') { saved.chew = n.value; if (saved.box.length || saved.name) save(); list(); weekly(); refit(); } });
 /* 몸무게는 넣는 동안 바로 바꾼다. 다 넣고 단추를 누르는 순간 목록이 바뀌면 누름이 사라진다 */
-document.addEventListener('input', (e) => { const n = e.target; if (n.id === 'kg') { const bad = n.value !== '' && !kgOk(+n.value); $('#kg-note').textContent = bad ? '몸무게는 1kg부터 90kg까지 넣을 수 있습니다.' : ''; saved.kg = bad ? '' : n.value; if (saved.box.length || saved.name) save(); list(); } });
+document.addEventListener('input', (e) => { const n = e.target; if (n.id === 'kg') { const bad = n.value !== '' && !kgOk(+n.value); $('#kg-note').textContent = bad ? '몸무게는 1kg부터 90kg까지 넣을 수 있습니다.' : ''; saved.kg = bad ? '' : n.value; if (saved.box.length || saved.name) save(); list(); refit(); } });
 document.addEventListener('input', (e) => { if (e.target.id === 'find') list(); });
 const goYard = () => { yard?.focus({ preventScroll: true }); $('.hero')?.scrollIntoView({ behavior: still0 ? 'auto' : 'smooth', block: 'start' }); };
+/** 무는 힘, 바닥, 몸무게가 바뀌면 위의 답과 복사할 검색어도 함께 바꾼다 */
+const showFit = (chew) => { S.fit = chew; $('#say').innerHTML = betterHtml(now.toys, chew, S.floor, +saved.kg || 0, now.week); }, refit = () => { if (S.fit && $('[data-answer]')) { const c = $('#chew')?.value || saved.chew || S.fit; showFit(c); } };
 const say = (el, text) => { if (!el) return; el.textContent = text; };
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.again) { const [t, c] = d.again.split('.'); audio(); throwToy(t, c, { same: true, keepFirst: true }); }
+  if (d.again) { const [t, c] = d.again.split('.'); audio(); goYard(); throwToy(t, c, { same: true, keepFirst: true }); }
   else if (d.throw) { const [t, c] = d.throw.split('.'); audio(); goYard(); throwToy(t, c); }
   else if (d.pick) { const p = now.picks[d.pick], t = toyOf(p.toy), c = p.color ? colorOf(t, p.color) : [...t.colors].sort((a, z) => gap(a.hex, S.floor).dog - gap(z.hex, S.floor).dog)[0]; audio(); goYard(); throwToy(t.id, c.id, { said: p }); }
-  else if (d.fit) { saved.chew = d.fit; if ($('#chew')) { $('#chew').value = d.fit; list(); } if (saved.box.length || saved.name) save(); weekly(); $('#say').innerHTML = betterHtml(now.toys, d.fit, S.floor, +saved.kg || 0); }
-  else if (d.copy) { const ok = await copy(d.copy); b.textContent = ok ? `“${d.copy}” 복사함` : d.copy; setTimeout(() => { b.textContent = '구매 검색어 복사'; }, 2600); }
-  else if (d.box) { if (!saved.box.includes(d.box)) saved.box.push(d.box); b.textContent = save() ? '상자에 있음' : '저장이 막혀 있습니다'; box(); }
+  else if (d.fit) { saved.chew = d.fit; if ($('#chew')) { $('#chew').value = d.fit; list(); } if (saved.box.length || saved.name) save(); weekly(); showFit(d.fit); $('[data-answer]')?.focus({ preventScroll: true }); }
+  else if (d.copy) { const was = b.dataset.was ||= b.textContent, ok = await copy(d.copy); b.textContent = ok ? `“${d.copy}” 복사함` : d.copy; setTimeout(() => { b.textContent = was; }, 2600); }
+  else if (d.box) { if (!saved.box.includes(d.box)) saved.box.push(d.box); b.textContent = save() ? '상자에 있음' : '저장이 막혀 있습니다'; { const [t, c] = d.box.split('.'), T = toyOf(t); b.setAttribute('aria-label', `${T.name} ${colorOf(T, c).name} ${b.textContent}`); } box(); }
   else if (d.out) { saved.box = saved.box.filter((x) => x !== d.out); save(); box(); }
   else if ('dare' in d) dare(b);
 });

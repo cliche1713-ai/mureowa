@@ -7,7 +7,7 @@ const RULES = [ // 위에서부터 먼저 맞는 것 하나
   ['grade', /^(?=[\s\S]*(?:검은|검정|블랙|빨간|빨강|레드|색깔|색상|컬러))(?=[\s\S]*(?:단단|튼튼|강력|강한|강하게|강도|내구|씹|물어뜯|파괴|질긴|세게))/], // 색과 단단함을 한 문장에서 함께 말할 때만
   ['look', /귀여|색감|파스텔|색상이 다양/],
 ];
-export const KINDS = { dogsight: '개가 잘 보는 색을 설명', visible: '눈에 잘 띈다고만 말함', wear: '속이 드러나면 바꾸라는 표시', grade: '단단함을 나누는 표시', look: '보기 좋다는 말', name: '제품 이름에 붙은 색' };
+export const KINDS = { dogsight: '개가 잘 보는 색을 설명', visible: '눈에 잘 띈다고만 말함', wear: '속이 드러나면 바꾸라는 표시', grade: '색과 씹는 강도를 함께 말함', look: '보기 좋다는 말', name: '제품 이름에 붙은 색' };
 export const clean = (t) => t.replace(/\(?https?:\/\/[^\s)\]]+\)?/g, '').split(/\n\s*\[1\]\s*\[/)[0].replace(/\\/g, '').replace(/\*\*|^#+\s*|\[\d+(?:,\s*\d+)*\]/gm, '');
 const tidy = (s) => s.replace(/^[\s\-*•>|]+|[\s|]+$/g, '').replace(/\s+/g, ' ').replace(/\s*\(\[[^\]]*\]\)|\s\d(?=\s*(?:$|\.$))/g, '').trim();
 export function colorSentences(text) {
