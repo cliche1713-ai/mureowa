@@ -49,7 +49,7 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 | 15. 휴대폰 완성도 | [tools/build.mjs:42](tools/build.mjs#L42) 첫 HTML에 꾸밈 규칙을 넣는 곳, [src/style.css:55](src/style.css#L55) 폭별 규칙 | 아래 표, [docs/phone-check.md](docs/phone-check.md) |
 | 16. 색인과 첫 HTML 본문 | [tools/build.mjs:31](tools/build.mjs#L31) 정적 생성, [tools/build.mjs:122](tools/build.mjs#L122) | [/robots.txt](https://mureowa.kms.hertalab.com/robots.txt) |
 | 17. 쪽마다 제목·설명·공유 그림 | [tools/build.mjs:35](tools/build.mjs#L35) 제목과 설명, [tools/build.mjs:39](tools/build.mjs#L39) 공유 그림 | [/og/home.png](https://mureowa.kms.hertalab.com/og/home.png) |
-| 18. 브랜드·카테고리·질문별 주소 | [tools/build.mjs:88](tools/build.mjs#L88) 제품, [tools/build.mjs:94](tools/build.mjs#L94) 카테고리, [tools/build.mjs:96](tools/build.mjs#L96) 질문 | 아래 목록 |
+| 18. 브랜드·카테고리·질문별 주소 | [tools/build.mjs:88](tools/build.mjs#L88) 제품, [tools/build.mjs:91](tools/build.mjs#L91) 브랜드, [tools/build.mjs:94](tools/build.mjs#L94) 카테고리, [tools/build.mjs:96](tools/build.mjs#L96) 질문 | 아래 목록 |
 | 19. GenRank.com 링크 | [src/view.mjs:6](src/view.mjs#L6) | 문장마다 |
 | 20. 측정 주 | [src/view.mjs:63](src/view.mjs#L63) | 문장마다 |
 | 21. 저장과 갱신 | [tools/refresh.mjs:21](tools/refresh.mjs#L21) 새 주만 받음 | [docs/refresh.md](docs/refresh.md) |
@@ -98,7 +98,7 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 ## 찾은 것
 
 - 강아지 장난감을 물은 AI 답 329편 가운데 개가 잘 보는 색을 설명한 답은 0편. 반려동물 장난감 일반 질문까지 넓힌 395편에서는 1편.
-- 전체 395편 가운데 색이나 시인성을 말한 답은 57편. 그중 31편은 색을 씹는 강도와 이어 말한 것, 11편은 색으로 바꿀 때를 알린 것이었습니다. 모두 395편 기준이고, 한 답이 두 갈래에 함께 들 수 있습니다.
+- 전체 395편 가운데 색이나 시인성을 말한 답은 57편. 그중 31편은 색을 씹는 강도와 이어 말한 것(판매처 상품명을 그대로 옮긴 줄은 빼고 셈), 11편은 색으로 바꿀 때를 알린 것이었습니다. 모두 395편 기준이고, 한 답이 두 갈래에 함께 들 수 있습니다.
 - KONG은 제조사가 “each color represents a different chewing ability”라고 적었고, Goughnuts의 빨간 속은 “a mechanism for the dog owner to see”입니다.
 - 초록 잔디 위 빨강의 색 차이는 사람 눈 86, 개 눈 화면 15. 하늘색은 77과 73.
 
