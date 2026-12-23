@@ -812,12 +812,15 @@
    ],
    "toys": [
     "kong-extreme",
-    "goughnuts-ring",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "KONG Extreme: KONG의 'Extreme' 제품은 내구성으로 알려진 검은색 고강도 고무로 만들어집니다.",
-    "goughnuts-ring": "GoughNuts: 고무 장난감 중 가장 튼튼한 편으로 꼽힙니다.",
     "west-paw-hurley": "West Paw Hurley / Qwizl: Zogoflex라는 무독성 고무 계열 소재로 만들어졌고, BPA와 프탈레이트가 없습니다."
    },
    "colors": [
@@ -849,6 +852,10 @@
     "kong-extreme",
     "west-paw-hurley"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
     "kong-classic": "특징: 일반 빨간색 콩(Classic)보다 훨씬 더 튼튼하게 만들어진 특수 천연 고무 제품입니다.",
     "kong-extreme": "손톱으로 눌렀을 때 아주 살짝이라도 들어가는 고무 제품(콩 익스트림, 웨스트파우)이 가장 안전합니다."
@@ -874,6 +881,9 @@
    "toys": [
     "kong-extreme"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-extreme": "잘 뜯고 씹는 강아지라면 KONG Extreme(검정색) 같은 강한 씹기용 고무 장난감부터 고려해 보세요."
    },
@@ -895,6 +905,10 @@
     "kong"
    ],
    "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {},
    "colors": []
   },
@@ -913,6 +927,10 @@
    "toys": [
     "kong-classic",
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "특히 강력하게 물어뜯는 성향이라면 일반 레드(KONG Red)보다 한 단계 더 강력한 블랙(KONG Extreme) 라인을 선택하시면 됩니다."
@@ -941,6 +959,9 @@
     "kong-classic",
     "kong-extreme"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-classic": "특징: 일반 클래식 콩보다 훨씬 강력하고 질긴 천연 고무로 제작되어, 아주 험하게 씹는 강아지들에게 적합합니다."
    },
@@ -964,6 +985,7 @@
     "페티오-라텍스-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -973,6 +995,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -988,13 +1011,16 @@
    ],
    "toys": [
     "kong-classic",
-    "kong-extreme",
-    "chuckit-ultra-ball"
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {
     "kong-classic": "한 리뷰는 대부분의 강아지에게는 KONG Classic이 살 수 있는 최고의 장난감이라고 평가했고, 수의사들도 내구성과 활용도 때문에 KONG Classic과 KONG Extreme을 꾸준히 추천한다고 합니다.",
-    "kong-extreme": "한 리뷰는 대부분의 강아지에게는 KONG Classic이 살 수 있는 최고의 장난감이라고 평가했고, 수의사들도 내구성과 활용도 때문에 KONG Classic과 KONG Extreme을 꾸준히 추천한다고 합니다.",
-    "chuckit-ultra-ball": "공놀이: Chuckit!가 여러 리뷰에서 공 던지기 장난감으로 꼽혔습니다."
+    "kong-extreme": "한 리뷰는 대부분의 강아지에게는 KONG Classic이 살 수 있는 최고의 장난감이라고 평가했고, 수의사들도 내구성과 활용도 때문에 KONG Classic과 KONG Extreme을 꾸준히 추천한다고 합니다."
    },
    "colors": []
   },
@@ -1014,9 +1040,11 @@
     "catit",
     "petstages"
    ],
-   "toys": [
-    "kong-classic",
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -1032,6 +1060,10 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
    "say": {
     "kong-classic": "간식을 넣어 혼자 가지고 놀게 하는 KONG Classic이 대표적이라 씹는 놀이와 간식 찾기용으로 두루 쓸 수 있어요."
@@ -1055,8 +1087,12 @@
     "lucas-b-반려동물-브랜드"
    ],
    "toys": [
-    "kong-classic",
-    "goughnuts-ring"
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {},
    "colors": []
@@ -1074,10 +1110,12 @@
     "니나오토슨-퍼즐",
     "benebone"
    ],
-   "toys": [
-    "kong-classic",
-    "goughnuts-ring",
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {},
    "colors": [
@@ -1101,6 +1139,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-classic": "KONG 클래식 장난감: doggie.co.kr 내부 구멍에 간식이나 피넛버터를 얼려 주면 분리불안 완화에 매우 효과적입니다."
    },
@@ -1123,6 +1164,9 @@
    "toys": [
     "kong-puppy"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-puppy": "제품 크기와 연령: 콩 퍼피 토이 미니는 아기 강아지와 고양이용으로 표시돼 있으므로 큰 반려견에게는 실제 규격을 확인하는 편이 좋아요."
    },
@@ -1137,6 +1181,7 @@
     "페스룸"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": [
     {
@@ -1151,6 +1196,7 @@
    "ai": "anthropic/claude-haiku-5.5",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1165,6 +1211,7 @@
     "지그위-움직이는-인형"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1178,6 +1225,7 @@
     "와프와프-스마트롤링볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1203,6 +1251,7 @@
     "rd-1645-셀프-터그놀이-비마이펫-라이프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1218,6 +1267,7 @@
     "펫팸-스마트-홈-로봇"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1235,6 +1285,7 @@
     "펫케어-춤추는-생선"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1250,6 +1301,7 @@
     "스타마크-디스펜싱-밥어랏-s"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1259,6 +1311,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1275,6 +1328,7 @@
     "딩동펫-노즈워크-마약담요"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1291,6 +1345,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -1303,6 +1360,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": []
@@ -1326,6 +1386,9 @@
     "아아랜드-코코니볼-세트"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -1338,13 +1401,11 @@
     "지니어스-오레오",
     "즈그스틱"
    ],
-   "toys": [
-    "kong-classic",
-    "kong-extreme"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
-   "say": {
-    "kong-extreme": "사용 팁: 강아지 체급과 씹는 힘(퍼피용, 클래식, 익스트림 등)에 맞는 단계와 사이즈를 선택해야 합니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -1358,6 +1419,7 @@
     "웍웍-노즈워크-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1376,6 +1438,7 @@
     "바잇미-강아지푸드-간식클립-고정집게-강아지간식홀더-삼킴방지-노즈워크-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1389,6 +1452,7 @@
     "카누들-댕블럭"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1401,6 +1465,7 @@
     "댄-디즈니-로프장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1417,9 +1482,10 @@
    "toys": [
     "kong-puppy"
    ],
-   "say": {
-    "kong-puppy": "KONG(콩) 퍼피 로프 시리즈: 새끼 강아지 구강 구조에 맞춰 부드러우면서도 튼튼하게 제작되어 이갈이용으로 만족도가 높습니다."
-   },
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
    "colors": []
   },
   {
@@ -1429,12 +1495,11 @@
    "names": [
     "kong-퍼피-구디본-로프"
    ],
-   "toys": [
-    "kong-puppy"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
-   "say": {
-    "kong-puppy": "하나만 고르라면 `KONG 퍼피 구디본 로프`를 먼저 볼게요."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -1450,6 +1515,7 @@
     "커피트릿-네추럴-로프-우드스틱-조합"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1461,6 +1527,9 @@
     "kong-구디본-로프"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -1474,6 +1543,7 @@
     "딩동펫-반려견-로프-토이-공-덤벨-형태"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1489,6 +1559,9 @@
     "콩-kong-시그니처-듀얼매듭-로프-강아지-터그놀이-장난감-대형견-50cn"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -1498,6 +1571,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1513,6 +1587,7 @@
     "써티이얼즈-이갈이-삑삑이-장난감-공"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1531,6 +1606,10 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
     "kong-classic": "놀이 시간 분리하기: 삑삑이 인형은 보호자와 던지기/터그놀이용으로 사용하고, 혼자서 구석에서 오래 씹는 용도로는 우드스틱이나 KONG 클래식(안에 간식 넣는 고무장난감)을 주시는 것이 인형 수명을 늘리는 가장 좋은 방법입니다."
    },
@@ -1545,6 +1624,7 @@
     "플러프앤터프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1560,6 +1640,7 @@
     "쿠팡-담배-인형-노즈워크-삑삑이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": [
     {
@@ -1580,6 +1661,7 @@
     "마이플러피-진주-품은-조개-노즈워크-삑삑이-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1593,6 +1675,7 @@
     "아아이펫스맘-안터지는-벨벳-오리-애착인형"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1611,6 +1694,7 @@
     "쉐이킹-플러쉬-폭스"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1623,6 +1707,9 @@
     "울리-찐-간식-장난감-세트"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -1636,6 +1723,9 @@
    ],
    "toys": [
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-extreme": "대표 제품으로 KONG Extreme 계열이 자주 언급됩니다."
@@ -1662,6 +1752,11 @@
     "west-paw-hurley",
     "chuckit-ultra-ball"
    ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
+   ],
    "say": {
     "west-paw-hurley": "대표 제품: '턱스(Tux)', '허리(Hurley)', '토플(Toppl)' 등이 있으며 물에 뜨고 세척이 쉽습니다."
    },
@@ -1686,6 +1781,11 @@
     "goughnuts-ring",
     "west-paw-hurley"
    ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
+   ],
    "say": {
     "kong-extreme": "잘 물어뜯는 강아지라면 검은색 KONG Extreme(콩 익스트림)부터 추천해요.",
     "goughnuts-ring": "단단한 링을 오래 씹는 편: Goughnuts 링 — 일부 제품은 안쪽 빨간 표시가 보이면 치우라는 안전 표시가 있어요.",
@@ -1708,6 +1808,7 @@
    "ai": "serpapi/bing-copilot",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1722,8 +1823,11 @@
    ],
    "toys": [
     "kong-classic",
-    "kong-extreme",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
    "say": {},
    "colors": [
@@ -1749,6 +1853,7 @@
     "펫스테이지-스틱"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1763,6 +1868,7 @@
     "강아지-이갈이-장난감-우드스틱-입질츄-커피츄-대용-애견치발기-roop-덴탈본"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1772,6 +1878,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1787,8 +1894,12 @@
     "cat-dancer"
    ],
    "toys": [
-    "kong-extreme",
-    "chuckit-ultra-ball"
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {
     "kong-extreme": "Kong Extreme은 다섯 가지 크기로 나오며, 간식을 채워 얼려 줄 수도 있습니다."
@@ -1818,6 +1929,11 @@
     "kong-extreme",
     "chuckit-ultra-ball"
    ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
+   ],
    "say": {},
    "colors": []
   },
@@ -1830,6 +1946,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": []
@@ -1853,9 +1972,11 @@
     "lucas-b-반려동물-브랜드",
     "ruff-dawg"
    ],
-   "toys": [
-    "goughnuts-ring",
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -1877,9 +1998,13 @@
     "스마티캣"
    ],
    "toys": [
-    "kong-classic",
-    "goughnuts-ring",
-    "chuckit-ultra-ball"
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {
     "kong-classic": "독보적인 천연고무 내구성을 자랑하며, 간식을 넣어두는 오뚝이 형태나 클래식한 빨간색 고무 콩 장난감은 강아지 스트레스 해소와 치석 제거에 필수품으로 꼽힙니다."
@@ -1910,6 +2035,11 @@
     "kong-classic",
     "chuckit-ultra-ball"
    ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
+   ],
    "say": {},
    "colors": [
     {
@@ -1933,6 +2063,9 @@
    "toys": [
     "kong-puppy"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-puppy": "KONG 퍼피 토이 미니: 고무와 실리콘 소재이며 간식을 넣을 수 있어요."
    },
@@ -1954,6 +2087,9 @@
     "curlydog"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -1972,6 +2108,7 @@
     "로이코-자동-간식-토이-타이머-런처"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -1992,6 +2129,7 @@
     "노르디코"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2006,6 +2144,7 @@
     "펫긱-오토매틱-롤링-트릿볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2030,6 +2169,7 @@
     "rd-1645-셀프-터그놀이-비마이펫-라이프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2047,6 +2187,7 @@
     "펫케어-춤추는-생선"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2064,6 +2205,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": []
@@ -2090,6 +2234,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-classic": "움직이는 장난감은 티하펫, 스마트코지 펫CCTV, 춤추는생선 크라운피쉬도 선택지이며, 전용공 도기볼과 간식을 넣는 콩KONG 클래식도 함께 고려할 만합니다."
    },
@@ -2104,6 +2251,7 @@
     "버디부-버디볼-프로"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2123,6 +2271,7 @@
     "냥품멍품-노즈워크-멍티슈"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2139,6 +2288,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -2153,6 +2305,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-classic": "제가 하나만 고른다면 KONG 클래식이에요."
@@ -2177,6 +2332,7 @@
     "방탄ufo-l4"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2189,6 +2345,9 @@
     "펫모닝-우주선-노즈워크-푸드토이"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -2200,6 +2359,7 @@
     "펫페닝-아로마-훈련-노즈볼-망고"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2216,6 +2376,7 @@
     "바니네-당근밭-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2229,6 +2390,7 @@
     "아아랜드-코코니볼-new-도트set"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2244,6 +2406,7 @@
     "뽀시래기-오링-치실-장난감-s"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2261,8 +2424,9 @@
     "보타닉",
     "브로스"
    ],
-   "toys": [
-    "kong-puppy"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": []
@@ -2275,6 +2439,9 @@
     "kong-시그니처-듀얼매듭-로프"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -2291,6 +2458,7 @@
     "패리스독-래빗-매쉬-로프-토이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2304,6 +2472,7 @@
     "소셜그루밍-코튼로프-삼각고무링"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2317,6 +2486,7 @@
     "소셜그루밍-코튼로프-삼각고무링"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2333,6 +2503,7 @@
     "petca-강아지-장난감-터그놀이-이갈이-밧줄-강아지장난감-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2342,6 +2513,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2359,6 +2531,7 @@
     "eastblue"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2375,6 +2548,10 @@
     "kong-스퀴즈"
    ],
    "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {},
    "colors": []
   },
@@ -2389,6 +2566,9 @@
     "kong-jumbler-ball"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -2405,6 +2585,7 @@
     "잼잼놀이터-터그-삑삑이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2420,8 +2601,10 @@
     "도그아이-쭉쭉이-삑삑이-인형-시리즈"
    ],
    "toys": [
-    "kong-classic",
-    "kong-extreme"
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": []
@@ -2435,6 +2618,7 @@
     "멍템-대왕-삑삑이-시리즈"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2453,6 +2637,7 @@
     "멍빅-몬스터-큐몬스터"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2467,6 +2652,7 @@
     "기그위-쉐이킹-플러쉬-라이언"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2490,6 +2676,11 @@
     "kong-extreme",
     "goughnuts-ring",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "KONG Extreme: 검은색 고강도 고무로 내구성이 높다고 알려져 있습니다.",
@@ -2524,8 +2715,12 @@
    ],
    "toys": [
     "kong-extreme",
-    "goughnuts-ring",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "치아가 약하다면 나일론보다는 'KONG 익스트림'이나 '웨스트파우' 같은 질긴 고무/TPE 재질을 추천합니다.",
@@ -2555,9 +2750,14 @@
     "kong-extreme-ball"
    ],
    "toys": [
+    "kong-classic",
     "kong-extreme"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
+    "kong-classic": "일반 빨간 KONG보다 강한 씹기에 맞춘 천연고무 제품이고, 사료나 간식을 넣어 주면 씹는 욕구를 오래 분산시키는 데 도움이 됩니다.",
     "kong-extreme": "잘 물어뜯는 강아지라면 검은색 KONG Extreme(콩 익스트림)부터 추천해요."
    },
    "colors": [
@@ -2582,6 +2782,7 @@
     "코멧-펫-로프-장난감-6종-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2599,6 +2800,10 @@
    ],
    "toys": [
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "콩(KONG) 익스트림 (블랙 컬러): 일반 레드 컬러보다 훨씬 단단한 블랙 라인으로, 씹는 힘이 아주 센 강아지들의 '끝판왕' 장난감으로 꼽힙니다."
@@ -2618,6 +2823,7 @@
     "펫스테이지-스틱"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2636,6 +2842,7 @@
     "루니펫-테니스공"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2645,6 +2852,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2663,12 +2871,13 @@
     "godog-2",
     "스마티캣"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "Chuckit!: 공 던지기 놀이용 런처로 활동량이 많은 개에게 추천됩니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -2693,6 +2902,11 @@
     "kong-classic",
     "chuckit-ultra-ball"
    ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
+   ],
    "say": {},
    "colors": [
     {
@@ -2711,12 +2925,12 @@
     "catit",
     "chuckit"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "강아지: 간식 넣는 고무 장난감은 KONG, 공놀이를 좋아하면 Chuckit!가 후보예요."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -2744,8 +2958,11 @@
     "jolly-pets-2",
     "lucas-b-natural-dog-toys"
    ],
-   "toys": [
-    "goughnuts-ring"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {},
    "colors": []
@@ -2772,6 +2989,11 @@
     "kong-classic",
     "chuckit-ultra-ball"
    ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
+   ],
    "say": {},
    "colors": [
     {
@@ -2793,12 +3015,13 @@
     "gigwi",
     "jeje-life"
    ],
-   "toys": [
-    "goughnuts-ring"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
-   "say": {
-    "goughnuts-ring": "고넛츠 (Goughnuts): 대형견이나 턱 힘이 강한 반려견 전용 브랜드입니다."
-   },
+   "say": {},
    "colors": [
     {
      "kind": "wear",
@@ -2820,6 +3043,7 @@
     "두잇"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2834,6 +3058,9 @@
     "marukan"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -2854,6 +3081,7 @@
     "hongid-크랩-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2868,6 +3096,7 @@
     "아이페치-ifetch-시리즈"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2882,6 +3111,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-classic": "하나만 먼저 산다면: 물어뜯는 버릇이 심하지 않은 공놀이파는 *Wicked Ball Air*, 코로 간식 찾고 씹는 걸 좋아하면 *KONG Classic*을 권해요."
@@ -2907,6 +3139,7 @@
     "도기볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2920,6 +3153,7 @@
     "펫긱-오토매틱-롤링-트릿볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2933,6 +3167,7 @@
     "오리팡"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2955,6 +3190,9 @@
     "kong-classic",
     "kong-puppy"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-puppy": "간식 놀이까지 원하면 KONG 퍼피 장난감도 좋지만, 강아지 크기와 씹는 힘에 맞는 제품인지 확인하고 처음에는 보호자가 지켜보는 편이 안전합니다."
    },
@@ -2974,6 +3212,7 @@
     "버디부-버디볼-프로"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -2987,6 +3226,9 @@
     "더플래-킁킁볼-3-0"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3008,6 +3250,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3022,6 +3267,10 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
     "kong-classic": "KONG Classic: 가운데에 사료나 습식 사료를 채울 수 있어요."
    },
@@ -3035,6 +3284,9 @@
     "당근밭-농장-당근뽑기"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3053,6 +3305,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3070,6 +3325,7 @@
     "플레이볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3086,6 +3342,7 @@
     "당근밭-농장-당근뽑기"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3097,6 +3354,7 @@
     "바잇미-점핑부기-노즈워크-플레이볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3119,6 +3377,9 @@
     "빌리네집-대형견-터그"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3134,12 +3395,11 @@
     "콩-kong-파피-puppy-시리즈-로프-겸용-장난감",
     "펫스테이지스-오르카-orka-로프-시리즈"
    ],
-   "toys": [
-    "kong-puppy"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
-   "say": {
-    "kong-puppy": "콩(KONG) 파피(Puppy) 시리즈 로프 겸용 장난감: 콩 브랜드의 파피 라인은 이갈이 어린 강아지의 잇몸에 맞춰 말랑하게 제작된 천연고무와 로프가 결합되어 있어 안전성과 내구성이 뛰어납니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -3153,8 +3413,11 @@
    "toys": [
     "kong-puppy"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
-    "kong-puppy": "밧줄 장난감으로 고르면: *KONG 퍼피 구디본 로프*처럼 퍼피용 고무 부분이 함께 있는 타입을 살펴보세요."
+    "kong-puppy": "이갈이용으로 하나만 고른다면: *KONG Puppy* 핑크/블루 고무 장난감이 더 무난해요."
    },
    "colors": [
     {
@@ -3176,6 +3439,7 @@
     "패리스독-래빗-매쉬-로프-토이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3189,6 +3453,7 @@
     "크레용펫-당근-터그놀이-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3203,6 +3468,9 @@
     "커피트릿-네추럴-로프-우드스틱-조합"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3222,6 +3490,9 @@
     "비나츄-xs-100-커피-나무-우드스틱-강아지-장난감-이갈이-간식-도그-개껌"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": [
     {
@@ -3240,6 +3511,9 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3258,6 +3532,7 @@
     "딩동펫-곰인형"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3284,6 +3559,9 @@
     "kong-와일드-노츠"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3298,6 +3576,9 @@
     "kong-wild-knots-bear"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3312,6 +3593,7 @@
     "위제트-삑삑이-공-6종-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3329,6 +3611,9 @@
     "petsafe"
    ],
    "toys": [],
+   "brands": [
+    "West Paw"
+   ],
    "say": {},
    "colors": []
   },
@@ -3342,6 +3627,7 @@
     "멍템-대왕-삑삑이-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3357,6 +3643,7 @@
     "멍빅-몬스터-큐몬스터"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3371,6 +3658,7 @@
     "기그위-쉐이킹-플러쉬-라이언"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3388,6 +3676,10 @@
    "toys": [
     "kong-extreme",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "천연 고무(KONG Extreme): 물어뜯기가 심한 개를 위한 제품으로 자주 꼽힙니다.",
@@ -3407,12 +3699,12 @@
     "benebone",
     "스니피즈-터그폴"
    ],
-   "toys": [
-    "kong-extreme"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
-   "say": {
-    "kong-extreme": "빨간색(일반용)과 검은색(Extreme, 초강력 씹기 성향용)이 있는데, 잘 물어뜯는 강아지라면 가장 단단한 블랙 라인을 선택하시는 것이 좋습니다."
-   },
+   "say": {},
    "colors": [
     {
      "kind": "grade",
@@ -3436,6 +3728,10 @@
     "kong-extreme",
     "west-paw-hurley"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
     "kong-extreme": "잘 물어뜯는 강아지라면 KONG 익스트림(검은색 고무)부터 고려해 보세요.",
     "west-paw-hurley": "대안으로는 West Paw Hurley처럼 씹기와 물어오기 놀이를 함께 할 수 있는 제품도 있어요."
@@ -3458,6 +3754,7 @@
     "닥터설-플레이-멀티볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3474,6 +3771,9 @@
    "toys": [
     "kong-classic",
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-classic": "특징: 일반 빨간색 콩(Classic)보다 훨씬 강력한 초내구성 천연고무로 제작되어, 턱 힘이 좋은 파괴왕 강아지들에게 제격입니다.",
@@ -3504,6 +3804,10 @@
     "kong-classic",
     "kong-extreme"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
     "kong-extreme": "특히 파괴력이 강한 강아지에게는 일반 빨간색보다 더 단단하게 나온 블랙 콩(Extreme) 제품이 추천됩니다."
    },
@@ -3532,6 +3836,7 @@
     "차밍펫-astm-물리저항-인형"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3541,6 +3846,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3560,12 +3866,13 @@
     "니나오토슨-퍼즐",
     "potaroma"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "Chuckit!: 공 던지기 놀이용으로 활동량이 많은 개에게 적합합니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -3584,14 +3891,14 @@
     "묘메이트"
    ],
    "toys": [
-    "kong-classic",
-    "kong-puppy",
-    "kong-extreme",
-    "chuckit-ultra-ball"
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
    "say": {
-    "kong-classic": "특히 오뚜기처럼 불규칙하게 튀어 오르는 'KONG 클래식' 내부에 간식을 채워 주면(노즈워크 용도) 오랜 시간 혼자서도 지루하지 않게 놀 수 있습니다.",
-    "chuckit-ultra-ball": "추천 이유: 체력이 넘쳐나는 대형견이나 활발한 반려견을 위해 멀리서도 공을 쉽게 던질 수 있는 '척잇 런처(Thrower)'와 물에 뜨는 튼튼한 공으로 유명합니다."
+    "kong-classic": "특히 오뚜기처럼 불규칙하게 튀어 오르는 'KONG 클래식' 내부에 간식을 채워 주면(노즈워크 용도) 오랜 시간 혼자서도 지루하지 않게 놀 수 있습니다."
    },
    "colors": []
   },
@@ -3609,8 +3916,12 @@
     "catstages-2"
    ],
    "toys": [
-    "kong-classic",
-    "chuckit-ultra-ball"
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -3633,8 +3944,11 @@
     "petsafe",
     "lucas-b-natural-dog-toys"
    ],
-   "toys": [
-    "goughnuts-ring"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {},
    "colors": [
@@ -3662,6 +3976,10 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {},
    "colors": []
   },
@@ -3678,12 +3996,13 @@
     "gigwi",
     "바잇미"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "단 하나의 절대적인 최고 브랜드는 없지만, 콩(KONG), 아웃워드 하운드(Outward Hound), 척잇(Chuckit!), 캐티잇(Catit) 등이 용도와 반려동물 성향에 따라 가장 높은 평가를 받습니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -3699,6 +4018,7 @@
     "펫긱"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3717,6 +4037,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3732,6 +4055,7 @@
     "리스펫-우주선-노즈워크-장난감-비마이펫-라이프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3746,6 +4070,7 @@
     "피넛볼-자동-간식-토이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3761,6 +4086,7 @@
     "petsafe-automatic-ball-launcher-2"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3783,6 +4109,7 @@
     "rd-1645-셀프-터그놀이-비마이펫-라이프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3797,6 +4124,7 @@
     "딩동펫-파닥피쉬"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3810,6 +4138,7 @@
     "버디부-버디볼-프로"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3829,6 +4158,7 @@
     "1시간-노즈워크-장난감-오래먹는-덴탈츄-부스터"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3841,6 +4171,7 @@
     "버디부-버디볼-프로"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3859,6 +4190,9 @@
     "dog-tornado"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3872,6 +4206,9 @@
     "멍티슈-노즈워크-장난감"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -3884,6 +4221,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-classic": "KONG Classic 같은 속 채우는 고무 장난감: 평소 먹는 사료에 강아지가 잘 먹는 습식사료를 조금 섞어 넣어 보세요."
@@ -3900,6 +4240,7 @@
     "오구구-실리콘-볼매트-올인원-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3914,6 +4255,7 @@
     "냥품멍품-노즈워크-멍티슈"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3923,6 +4265,7 @@
    "ai": "serpapi/google-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3948,6 +4291,7 @@
     "버디부-버디볼-강아지-움직이는-장난감-노즈워크-분리불안-오래노는-간식공"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3959,6 +4303,7 @@
     "바잇미-점핑부기-노즈워크-플레이볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3977,6 +4322,7 @@
     "빌리네집-대형견-터그"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -3989,6 +4335,7 @@
     "딩동펫-치실로프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4002,9 +4349,10 @@
    "toys": [
     "kong-puppy"
    ],
-   "say": {
-    "kong-puppy": "이갈이 중이라면 KONG Puppy Goodie Bone with Rope를 먼저 볼 만해요."
-   },
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
    "colors": []
   },
   {
@@ -4017,6 +4365,7 @@
     "딩동펫-실타래-신발-장난감-3종-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4026,6 +4375,7 @@
    "ai": "serpapi/google-ai-mode",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4039,6 +4389,7 @@
     "도그아이-강아지-장난감-8자로프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4054,6 +4405,9 @@
     "콩-kong-시그니처-듀얼매듭-로프-강아지-터그놀이-장난감-대형견-50cn"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": [
     {
@@ -4072,6 +4426,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4089,6 +4444,9 @@
    ],
    "toys": [
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-extreme": "KONG Extreme: 대형견용 천연고무 제품으로 검색 결과에 자주 등장했어요."
@@ -4114,6 +4472,9 @@
     "squeaks"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4127,6 +4488,9 @@
     "kong-wubba-2"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4136,6 +4500,7 @@
    "ai": "serpapi/bing-copilot",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4151,6 +4516,7 @@
     "터피"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4163,6 +4529,7 @@
     "멍멍집사-강아지인형-멀티-구성품"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4180,6 +4547,7 @@
     "멍빅-대형견-삑삑이-장난감-튼튼한-몬스터-인형-큐몬스터"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4191,6 +4559,7 @@
     "멍멍집사"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4211,6 +4580,11 @@
     "kong-extreme",
     "goughnuts-ring",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "KONG Extreme: 가장 많이 추천되는 제품입니다.",
@@ -4233,9 +4607,15 @@
     "커피나무-스틱-커피츄"
    ],
    "toys": [
+    "kong-classic",
     "kong-extreme"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
+    "kong-classic": "추천 이유: 일반 빨간색 콩(KONG)도 튼튼하지만, 물어뜯기 끝판왕 강아지들을 위해 나온 검은색 '익스트림 콩'은 천연 고무 재질로 이루어져 있어 웬만한 턱 힘으로는 뜯어지지 않습니다.",
     "kong-extreme": "추천 이유: 일반 빨간색 콩(KONG)도 튼튼하지만, 물어뜯기 끝판왕 강아지들을 위해 나온 검은색 '익스트림 콩'은 천연 고무 재질로 이루어져 있어 웬만한 턱 힘으로는 뜯어지지 않습니다."
    },
    "colors": [
@@ -4257,6 +4637,11 @@
    "toys": [
     "kong-extreme",
     "goughnuts-ring"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "KONG Extreme(검은색): 속에 사료나 간식을 넣어 씹는 시간을 늘릴 수 있어요.",
@@ -4284,6 +4669,7 @@
     "닥터설-플레이-멀티볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4303,6 +4689,10 @@
    "toys": [
     "kong-extreme",
     "goughnuts-ring"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts"
    ],
    "say": {},
    "colors": [
@@ -4333,6 +4723,9 @@
     "kong-classic",
     "kong-puppy"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-classic": "KONG 클래식 장난감: 탄성이 좋은 천연 고무 소재로 만들어져 씹기 욕구 해소와 노즈워크에 널리 쓰입니다.",
     "kong-puppy": "KONG 퍼피 장난감: 젖니 교체기나 씹는 힘이 약한 어린 강아지용으로 나온 부드러운 고무 소재 장난감입니다."
@@ -4352,6 +4745,7 @@
     "슈퍼포우-덴탈츄-부스터"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4361,6 +4755,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4379,12 +4774,13 @@
     "outward-hound",
     "potaroma"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "Chuckit!: 공 던지기 놀이를 좋아하는 강아지에게 적합합니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -4401,8 +4797,10 @@
     "펫츠루트",
     "catit"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -4418,12 +4816,12 @@
     "catit",
     "cat-dancer"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "강아지: 씹는 장난감·간식 퍼즐은 KONG, 공놀이용은 Chuckit!, 노즈워크·퍼즐은 Outward Hound를 살펴보세요."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -4437,6 +4835,9 @@
     "hagen"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4458,8 +4859,11 @@
     "godog-2"
    ],
    "toys": [
-    "kong-classic",
-    "chuckit-ultra-ball"
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -4474,6 +4878,10 @@
     "outward-hound"
    ],
    "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {},
    "colors": []
   },
@@ -4483,6 +4891,7 @@
    "ai": "serpapi/naver-ai-mode",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4499,6 +4908,9 @@
     "트릿토이"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4515,6 +4927,7 @@
     "멍냥-rc-로봇-장난감-비마이펫-라이프-1"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4530,6 +4943,7 @@
     "아이페치-ifetch-시리즈"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4543,6 +4957,7 @@
     "petsafe-자동-공-발사기"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4563,6 +4978,7 @@
     "리스펫-물당-타원-터그볼-비마이펫-라이프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4577,6 +4993,7 @@
     "해밀-본"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4590,6 +5007,7 @@
     "플링볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4611,6 +5029,9 @@
    "toys": [
     "kong-puppy"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-puppy": "혼자 놀기에는 스마트코지 펫CCTV, MAAH 스마트볼, 위키드본 스마트 장난감, 티하펫 자동 장난감, 펫파이 자동 스마트 공놀이, 딩동펫 롤링볼, KONG 퍼피, 스타마크 디스펜싱 밥어랏, 펫긱 플레이본을 추천해요."
    },
@@ -4624,6 +5045,7 @@
     "바잇미-점핑부기-노즈워크-플레이볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4640,6 +5062,7 @@
     "포즐러-레인보우-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4652,6 +5075,9 @@
     "트릭시-trixie-지능개발-퍼즐-장난감"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4665,6 +5091,10 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
    "say": {
     "kong-classic": "제일 먼저 추천하는 건 KONG 클래식이에요."
@@ -4683,6 +5113,7 @@
     "랩릿-스너플-파인애플"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4698,6 +5129,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4712,6 +5146,9 @@
     "냥품멍품-노즈워크-멍티슈"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4730,12 +5167,11 @@
     "페스룸-노즈워크-스틱-홀더",
     "레토-강아지-노즈워크-장난감-간식-퍼즐"
    ],
-   "toys": [
-    "kong-puppy"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
-   "say": {
-    "kong-puppy": "분리불안 완화에는 버디부 버디볼, 포우퀘스트 아보카도, 슈퍼포우 덴탈츄 부스터, KONG 시니어, 딩동펫 노즈워크 담요, 펫토 새싹매트, 옙퍼피 단계별 퍼즐, 페스룸 노즈워크 스틱 홀더가 적합해요."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -4746,6 +5182,7 @@
     "지렁이댄스-스프레이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4760,6 +5197,7 @@
     "빌리네집-대형견-터그"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4776,6 +5214,7 @@
     "개달당-뼈다귀-로프-터그-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4787,6 +5226,9 @@
     "kong-시그니처-듀얼매듭-로프"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4802,6 +5244,7 @@
     "개달당-양갈래-터그놀이-핸드메이드-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4816,6 +5259,7 @@
     "디톡스펫-멍스토이-로프-이갈이-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4830,6 +5274,9 @@
     "탄탄펫-치발기-세트"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4841,6 +5288,9 @@
     "kong"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4858,6 +5308,7 @@
     "hgb"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4874,6 +5325,9 @@
     "기그위-플러쉬-프렌즈"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4888,6 +5342,9 @@
     "kong-wild-knots-bear"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -4901,6 +5358,7 @@
     "위제트-삑삑이-공-6종-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": [
     {
@@ -4922,8 +5380,9 @@
     "콩-kong-와일즈",
     "kong-시니어"
    ],
-   "toys": [
-    "kong-extreme"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": [
@@ -4947,6 +5406,7 @@
     "크로와상인형-강아지삑삑이인형-강아지인형-러블리토이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4966,6 +5426,7 @@
     "멍빅-몬스터-큐몬스터"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4975,6 +5436,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -4995,6 +5457,11 @@
     "kong-extreme",
     "goughnuts-ring",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "KONG Extreme: 가장 많이 추천되는 제품입니다.",
@@ -5025,8 +5492,12 @@
    "toys": [
     "kong-extreme"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
-    "kong-extreme": "특히 빨간색보다 더 단단한 검은색(Extreme) 라인은 웬만한 씹기 대장들도 쉽게 망가뜨리지 못합니다."
+    "kong-extreme": "콩(KONG) 장난감 (블랙 콩): '파괴왕' 강아지들의 필수품으로 불리는 오리지널 고무 장난감입니다."
    },
    "colors": [
     {
@@ -5052,6 +5523,10 @@
    "toys": [
     "kong-extreme"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
     "kong-extreme": "잘 물어뜯는 강아지라면 KONG Extreme(검정색)부터 추천해요."
    },
@@ -5076,6 +5551,7 @@
     "닥터설-플레이-멀티볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5095,9 +5571,12 @@
     "kong-classic",
     "kong-extreme"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
-    "kong-classic": "[콩 KONG 클래식 강아지 노즈워크 장난감 (미니/소/중/대) - 콩코리아] — 천연 고무로 제작되어 씹고 놀기 좋은 장난감 입니다 탄성이 좋아 물어오기 놀이에 효과적이며 흥미 유발에 좋습니다 전세계적으로 수의사 조련사, 견주들이 적극 추천하는 상품입니다.",
-    "kong-extreme": "특히 검은색인 '익스트림' 라인은 엄청난 턱 힘을 가진 파괴왕 강아지들을 위해 특수 제작된 극강의 내구성을 자랑합니다."
+    "kong-classic": "[콩 KONG 클래식 강아지 노즈워크 장난감 (미니/소/중/대) - 콩코리아] — 천연 고무로 제작되어 씹고 놀기 좋은 장난감 입니다 탄성이 좋아 물어오기 놀이에 효과적이며 흥미 유발에 좋습니다 전세계적으로 수의사 조련사, 견주들이 적극 추천하는 상품입니다."
    },
    "colors": [
     {
@@ -5114,6 +5593,7 @@
     "펫스테이지-스틱"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5131,6 +5611,7 @@
     "다퍼남-강아지-사커볼-장난감-삑삑이-공-손잡이-튼튼한-물어뜯는-애견-토이볼-tpr"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5139,9 +5620,8 @@
    "week": "2026-11-29",
    "ai": "serpapi/naver-ai-overview",
    "names": [],
-   "toys": [
-    "kong-extreme"
-   ],
+   "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5157,12 +5637,13 @@
     "benebone",
     "potaroma"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "Chuckit!: 공 던지기 놀이용으로 강세를 보입니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -5179,8 +5660,11 @@
     "catit"
    ],
    "toys": [
-    "kong-classic",
-    "chuckit-ultra-ball"
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -5194,11 +5678,12 @@
     "cat-dancer"
    ],
    "toys": [
-    "kong-classic",
     "kong-extreme"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
-    "kong-classic": "강아지라면 KONG, 특히 간식도 넣을 수 있는 클래식 고무 장난감이 무난한 첫 선택이에요.",
     "kong-extreme": "씹는 힘이 강하면 더 단단한 KONG Extreme 라인이 맞을 수 있습니다."
    },
    "colors": []
@@ -5220,8 +5705,11 @@
     "petsafe",
     "hagen"
    ],
-   "toys": [
-    "goughnuts-ring"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {},
    "colors": [
@@ -5250,8 +5738,11 @@
     "catit"
    ],
    "toys": [
-    "kong-classic",
-    "chuckit-ultra-ball"
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
    "say": {
     "kong-classic": "천연 고무 소재로 만들어져 내구성이 매우 뛰어나고, 안에 간식을 채워 넣는(콩 클래식 등) 터그·급식 겸용 장난감으로 유명합니다."
@@ -5274,6 +5765,9 @@
     "펀엔씨"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -5292,9 +5786,10 @@
    "toys": [
     "kong-puppy"
    ],
-   "say": {
-    "kong-puppy": "크기와 소재: 콩은 퍼피용 미니 제품이고 아아랜드는 4센티미터 미니볼입니다."
-   },
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
    "colors": []
   },
   {
@@ -5308,12 +5803,12 @@
     "doggyman",
     "petio"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "국내외에서 언급되는 장난감 브랜드로는 KONG, Chuckit!, Outward Hound 등이 있으며, 특정 브랜드의 순위는 조사 시점에 따라 다를 수 있습니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -5332,6 +5827,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-classic": "KONG Classic은 moderate chewers, crate and alone time에 맞는 제품으로 평가받으며, 사료나 간식을 넣어 얼려 주면 오래 씹게 할 수 있습니다."
@@ -5352,6 +5850,7 @@
     "펫킷-펫-피더-볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5366,6 +5865,7 @@
     "ma-ah"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5388,6 +5888,7 @@
     "rd-1645-셀프-터그놀이-비마이펫-라이프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5402,6 +5903,7 @@
     "스마트-케어봇-코지"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5415,6 +5917,7 @@
     "펫긱-오토매틱-롤링-트릿볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5432,6 +5935,7 @@
     "도기볼-자동-공놀이-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5443,6 +5947,7 @@
     "점핑부기"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5459,6 +5964,9 @@
     "kong"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -5474,6 +5982,9 @@
     "콩요요"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -5487,6 +5998,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-classic": "첫 장난감 하나만 고른다면 KONG Classic을 권해요."
@@ -5506,6 +6020,7 @@
     "트릭시-독-노즈워크-퍼즐-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5518,6 +6033,7 @@
     "펫모닝-우주선-노즈워크-푸드토이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5535,6 +6051,7 @@
     "펫프닝-공식몰"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5552,6 +6069,7 @@
     "네이버-쇼핑"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5561,6 +6079,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5578,6 +6097,7 @@
     "빌리네집-대형견-터그"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5592,6 +6112,7 @@
     "딩동펫-로프터크-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5604,12 +6125,12 @@
     "kong-puppy-goodie-bone-with-rope"
    ],
    "toys": [
-    "kong-classic",
-    "kong-puppy"
+    "kong-classic"
    ],
-   "say": {
-    "kong-puppy": "KONG Puppy Goodie Bone with Rope — 아주 작은 강아지용 XS 제품이 따로 있어요."
-   },
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
    "colors": []
   },
   {
@@ -5623,6 +6144,7 @@
     "petca-강아지-장난감-터그놀이-이갈이-밧줄-강아지장난감-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5637,6 +6159,7 @@
     "all-for-paws-강아지-터그폴-삑삑이볼-로프-아웃도어-소중대형견-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5646,6 +6169,7 @@
    "ai": "serpapi/google-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5660,6 +6184,7 @@
     "공공-강아지-장난감-로프-애견이갈이-강아지밧줄"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": [
     {
@@ -5678,6 +6203,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5693,6 +6219,7 @@
     "셀럽펫-라텍스-계란후라이-삑삑이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5714,6 +6241,9 @@
     "하겐-지그잭-삑삑이-본"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -5729,6 +6259,9 @@
    ],
    "toys": [
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-extreme": "인형보다 내구성이 우선이고 씹어 뜯는 편: 삑삑이 인형 대신 KONG Extreme(검은색) 같은 고무 장난감이 더 적합해요."
@@ -5750,6 +6283,7 @@
     "펫스테이지-스터핑프리-원숭이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5772,6 +6306,9 @@
     "도그아이-터그-삑삑이-인형"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -5784,6 +6321,7 @@
     "보들이-화이트퍼피-삑삑이-인형-강아지장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5801,6 +6339,7 @@
     "웨어위빌롱-강아지-삑삑이-동물-인형-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5814,6 +6353,9 @@
     "kong"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -5831,12 +6373,17 @@
     "터피-tuffy-s-장난감"
    ],
    "toys": [
-    "kong-extreme",
-    "goughnuts-ring"
+    "kong-classic",
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {
-    "kong-extreme": "콩(KONG) 익스트림: 일반 빨간 콩보다 검은색 고무 배합이 더 단단해서, 기본 콩을 며칠 만에 망가뜨리는 강아지용으로 만들어졌습니다.",
-    "goughnuts-ring": "고그넛(GoughNuts): 안쪽 붉은 층까지 씹히면 교체해 주는 보증이 있어 부담이 적습니다."
+    "kong-classic": "콩(KONG) 익스트림: 일반 빨간 콩보다 검은색 고무 배합이 더 단단해서, 기본 콩을 며칠 만에 망가뜨리는 강아지용으로 만들어졌습니다.",
+    "kong-extreme": "콩(KONG) 익스트림: 일반 빨간 콩보다 검은색 고무 배합이 더 단단해서, 기본 콩을 며칠 만에 망가뜨리는 강아지용으로 만들어졌습니다."
    },
    "colors": [
     {
@@ -5866,8 +6413,12 @@
     "조고플렉스-zogoflex-라인"
    ],
    "toys": [
-    "kong-classic",
     "chuckit-ultra-ball"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {},
    "colors": [
@@ -5889,6 +6440,10 @@
    "toys": [
     "kong-extreme"
    ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {
     "kong-extreme": "잘 물어뜯는 강아지라면 KONG Extreme(검은색)부터 살펴보세요."
    },
@@ -5905,6 +6460,7 @@
    "ai": "serpapi/google-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5920,6 +6476,7 @@
     "카노페헤라-올리브나무-우드-스틱"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5929,6 +6486,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -5952,12 +6510,15 @@
     "버디부"
    ],
    "toys": [
-    "kong-extreme",
-    "chuckit-ultra-ball"
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {
-    "kong-extreme": "포브스 리뷰도 Kong Extreme을 헤비 츄어용 최고 제품으로 골랐습니다.",
-    "chuckit-ultra-ball": "Chuckit!은 물건 던지기(fetch) 놀이에 특화되어 있다고 평가됩니다."
+    "kong-extreme": "포브스 리뷰도 Kong Extreme을 헤비 츄어용 최고 제품으로 골랐습니다."
    },
    "colors": []
   },
@@ -5975,8 +6536,10 @@
     "바잇미",
     "울리"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -5991,6 +6554,9 @@
     "gocat-2"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6006,12 +6572,11 @@
     "펫토리아",
     "cat-dancer"
    ],
-   "toys": [
-    "kong-extreme"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
-   "say": {
-    "kong-extreme": "강아지용, 시니어용, 잘 부수는 아이들을 위한 익스트림 등 강도별 선택이 가능하며, 콩코리아 온라인 스토어 나 쿠팡 콩 장난감 페이지 에서 라인업을 확인할 수 있습니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -6028,12 +6593,12 @@
     "워블-와그"
    ],
    "toys": [
-    "kong-puppy",
-    "kong-extreme"
+    "kong-puppy"
    ],
-   "say": {
-    "kong-extreme": "익스트림 구디 본 파워 츄어는 고무·실리콘 소재로, 간식을 넣을 수 있는 중형견용 씹기 장난감입니다."
-   },
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
    "colors": [
     {
      "kind": "grade",
@@ -6052,9 +6617,12 @@
     "west-paw-2"
    ],
    "toys": [
-    "kong-classic",
-    "west-paw-hurley",
-    "chuckit-ultra-ball"
+    "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -6072,6 +6640,7 @@
     "내새끼코리아-도기볼-비마이펫-라이프-1"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6086,6 +6655,9 @@
     "콩-kong-퍼즐-장난감"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6097,6 +6669,7 @@
     "로이코-자동-트릿토이-공"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6111,6 +6684,7 @@
     "ma-ah-셀프-자동-공놀이-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6126,6 +6700,7 @@
     "펫긱-플레이본-ver-1"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6140,6 +6715,7 @@
     "펫긱-오토매틱-롤링-트릿볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6161,6 +6737,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-classic": "강하게 씹는 강아지라면 내구성이 좋은 KONG Classic을 고르는 것이 좋습니다."
    },
@@ -6180,6 +6759,9 @@
     "멍티슈-노즈워크-장난감"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6193,6 +6775,9 @@
    ],
    "toys": [
     "kong-classic"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": []
@@ -6208,6 +6793,7 @@
     "버디부-토리볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6223,6 +6809,7 @@
     "버디부-버디볼-프로"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6236,6 +6823,7 @@
     "꿀단지-노즈워크"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6256,6 +6844,9 @@
    "toys": [
     "kong-puppy"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-puppy": "이갈이 중에는 로프 외에 고무 재질의 KONG Puppy나 얼려서 쓰는 치발기도 함께 준비해 두시면 좋아요."
    },
@@ -6273,6 +6864,7 @@
     "뽀시래기-오링-치실장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6282,6 +6874,7 @@
    "ai": "openai/gpt-6-luna",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6293,6 +6886,7 @@
     "펫코노미-강아지-이갈이-로프-9종-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6307,8 +6901,9 @@
     "온기-담다-순면-츄러스",
     "kong-퍼피-구디본-로프"
    ],
-   "toys": [
-    "kong-puppy"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": []
@@ -6322,6 +6917,9 @@
     "kong-시그니처-듀얼매듭-로프"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6336,6 +6934,7 @@
     "포켄스-터그놀이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6355,6 +6954,9 @@
     "콩-kong-류-고무-장난감"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6367,6 +6969,9 @@
     "터피"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6379,6 +6984,7 @@
     "요즘-강아지-덕구-중대형-인형-35cm"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6394,6 +7000,7 @@
     "비엘디펫-자이언트-문어"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6408,6 +7015,9 @@
     "멍템-대왕-삑삑이-장난감"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6421,6 +7031,9 @@
     "nylabone-power-chew"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6438,8 +7051,11 @@
     "터피스-tuffy-toys"
    ],
    "toys": [
-    "kong-classic",
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "특히 빨간색 일반 콩보다 더 강력한 ‘블랙 콩(Extreme Kong)’은 아주 강하게 씹는 중·대형견이나 파괴적인 씹기 습관을 가진 반려견을 위해 특수 고무로 제작되어 쉽게 찢어지지 않습니다."
@@ -6470,6 +7086,11 @@
     "goughnuts-ring",
     "west-paw-hurley"
    ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
+   ],
    "say": {
     "kong-extreme": "하나만 고른다면 간식을 넣어 얼릴 수도 있는 검은색 KONG Extreme이 무난한 편입니다.",
     "goughnuts-ring": "다른 후보로는 West Paw Zogoflex의 Hurley·Rumpus(강한 씹기에 적합한 제품군)나, 마모 상태를 확인할 수 있는 Goughnuts 링도 있어요.",
@@ -6497,6 +7118,9 @@
    "toys": [
     "kong-extreme"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-extreme": "두꺼운 천연고무 장난감 (콩 익스트림·블랙 라인 등): 탄성이 좋아 씹을 때 반발력이 있고, 솜이나 실밥이 없어 잘 찢어지지 않아요."
    },
@@ -6521,6 +7145,7 @@
     "도그벤처-터그놀이-3종-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6536,6 +7161,10 @@
    "toys": [
     "kong-extreme",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "잘 물어뜯는 강아지에게 적합한 튼튼한 장난감으로는 KONG Extreme, West Paw Hurley, Nylabone Power Chew 등이 추천됩니다.",
@@ -6558,12 +7187,14 @@
     "chuckit"
    ],
    "toys": [
-    "kong-classic",
-    "chuckit-ultra-ball"
+    "kong-classic"
    ],
-   "say": {
-    "chuckit-ultra-ball": "Chuckit!: Chuckit!은 던지기 놀이(fetch)에서 강점이 있는 브랜드입니다."
-   },
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
+   ],
+   "say": {},
    "colors": []
   },
   {
@@ -6580,8 +7211,10 @@
     "catit",
     "스마트캣"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -6596,6 +7229,9 @@
    ],
    "toys": [
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-extreme": "씹는 힘이 강하면 검은색 KONG Extreme을 고려하세요."
@@ -6624,6 +7260,10 @@
     "패리스독-반려동물-브랜드"
    ],
    "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
    "say": {},
    "colors": []
   },
@@ -6641,8 +7281,9 @@
     "토리토스",
     "페티오"
    ],
-   "toys": [
-    "kong-extreme"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": [
@@ -6665,8 +7306,10 @@
     "petstages",
     "chuckit"
    ],
-   "toys": [
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Chuckit!"
    ],
    "say": {},
    "colors": []
@@ -6686,6 +7329,9 @@
    "toys": [
     "kong-classic"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-classic": "자동 장난감만큼 효과적인 조합으로 KONG Classic이 꼽힙니다."
    },
@@ -6701,6 +7347,7 @@
     "버디부-버디볼-프로"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6714,6 +7361,7 @@
     "cheerble-wicked-ball-air-nano"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6725,6 +7373,7 @@
     "버디부-버디볼-프로"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6743,6 +7392,7 @@
     "샤인그린-공던져주는기계"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6757,6 +7407,7 @@
     "스마트코지-펫cctv"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6775,6 +7426,9 @@
     "kong"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6790,6 +7444,7 @@
     "트릭시-독-노즈워크-퍼즐-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6805,8 +7460,10 @@
     "kong-classic",
     "kong-extreme"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
-    "kong-classic": "보통 씹는 성견은 Classic, 장난감을 쉽게 망가뜨리는 강한 씹기견은 더 단단한 KONG Extreme을 고려하세요.",
     "kong-extreme": "보통 씹는 성견은 Classic, 장난감을 쉽게 망가뜨리는 강한 씹기견은 더 단단한 KONG Extreme을 고려하세요."
    },
    "colors": []
@@ -6823,6 +7480,7 @@
     "냥품멍품-노즈워크-멍티슈"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6838,6 +7496,7 @@
     "유스펫-당근밭-매트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6847,6 +7506,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6865,6 +7525,7 @@
     "펫스테이지-우드스틱"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6879,6 +7540,9 @@
     "kong"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -6891,6 +7555,7 @@
     "트로이진-knoty"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6904,6 +7569,7 @@
     "구텐샵-강아지-터그-장난감-뼈모양끈"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6923,12 +7589,11 @@
     "카카오독의-8자형-치실-완구",
     "하이트리mil의-폴리에스테르-제품"
    ],
-   "toys": [
-    "kong-puppy"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
-   "say": {
-    "kong-puppy": "면 밧줄 대신 다른 질감을 원한다면 콩 퍼피 구디본 로프처럼 고무·실리콘 소재를 살펴볼 만합니다."
-   },
+   "say": {},
    "colors": [
     {
      "kind": "name",
@@ -6942,6 +7607,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6956,6 +7622,7 @@
     "포켄스-터그놀이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -6977,9 +7644,10 @@
    "toys": [
     "kong-classic"
    ],
-   "say": {
-    "kong-classic": "특징: 전 세계 반려견 장난감의 클래식인 '콩(KONG)' 브랜드 제품입니다."
-   },
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
    "colors": []
   },
   {
@@ -6993,6 +7661,7 @@
     "터피"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7005,6 +7674,7 @@
     "이젠돌스-라잉독-뭉뭉이-부드러운-강아지인형-크림-32cm"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": [
     {
@@ -7030,6 +7700,7 @@
     "펫모닝-아이엠-옥수수-pmd-241"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7043,6 +7714,7 @@
     "차밍펫-astm-물리저항-인형"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7063,6 +7735,11 @@
     "kong-extreme",
     "goughnuts-ring",
     "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
    ],
    "say": {
     "kong-extreme": "KONG Extreme (콩 익스트림): 일반 KONG보다 훨씬 단단한 검은색 고무로 만들어졌고, 일반 빨간 고무보다 훨씬 단단하고 오래가도록 만들어진 헤비 체어 전용 버전입니다.",
@@ -7088,8 +7765,15 @@
     "kong",
     "블랙-콩"
    ],
-   "toys": [],
-   "say": {},
+   "toys": [
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
+   ],
+   "say": {
+    "kong-extreme": "특히 이빨로 물어뜯는 힘이 아주 강한 터프한 견종을 위해 나온 '블랙 콩' 라인은 천연고무로 만들어져 쉽게 찢어지지 않습니다."
+   },
    "colors": [
     {
      "kind": "grade",
@@ -7110,6 +7794,9 @@
    ],
    "toys": [
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-extreme": "잘 물어뜯는 성견이라면 KONG 익스트림(검은색 고무)부터 고려해 보세요."
@@ -7133,12 +7820,12 @@
     "goughnuts",
     "ruff-dawg"
    ],
-   "toys": [
-    "goughnuts-ring"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts"
    ],
-   "say": {
-    "goughnuts-ring": "검색 결과 기준으로는 해외·커뮤니티 후기에서 콩(KONG) 고무 장난감, 고너츠(Goughnuts)·러프도그(Ruff Dawg) 같은 고내구 고무 라인, 사슴뿔·버펄로 뿔 계열이 자주 언급돼요."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -7156,6 +7843,7 @@
     "펫스테이지-우드스틱"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7165,6 +7853,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7181,13 +7870,13 @@
     "petsta",
     "sodapup-2"
    ],
-   "toys": [
-    "kong-classic",
-    "chuckit-ultra-ball"
+   "toys": [],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
    ],
-   "say": {
-    "chuckit-ultra-ball": "공 던지기 놀이 부문에서는 Chuckit!이 대표적입니다."
-   },
+   "say": {},
    "colors": []
   },
   {
@@ -7205,11 +7894,15 @@
     "petstages"
    ],
    "toys": [
-    "kong-classic",
     "chuckit-ultra-ball"
    ],
+   "brands": [
+    "KONG",
+    "West Paw",
+    "Chuckit!"
+   ],
    "say": {
-    "kong-classic": "눈사람 모양의 클래식 장난감 내부가 비어 있어 간식이나 땅콩버터를 채워 얼려 주면(노즈워크 겸용) 오랜 시간 집중하게 만듭니다."
+    "chuckit-ultra-ball": "멀리 던질 수 있는 전용 런처(막대)와 물에 뜨고 탄성 좋은 '울트라 볼' 조합이 가장 유명합니다."
    },
    "colors": []
   },
@@ -7222,6 +7915,9 @@
    ],
    "toys": [
     "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
    ],
    "say": {
     "kong-extreme": "간식 넣는 고무 장난감부터 공·던지기용까지 종류가 다양하고, 특히 잘 씹는 강아지용 KONG Extreme이 내구성 좋은 제품으로 자주 추천됩니다."
@@ -7239,6 +7935,7 @@
     "바잇미"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7257,6 +7954,7 @@
     "페티오"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7275,6 +7973,9 @@
     "petstages"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -7296,6 +7997,7 @@
     "펫케어-춤추는-생선"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7308,6 +8010,7 @@
     "버디부-버디볼-프로"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7321,6 +8024,7 @@
     "petsafe"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7333,6 +8037,7 @@
     "digipic-반려동물-스마트-자동-장난감-토이볼"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7350,6 +8055,7 @@
     "maah-강아지-자동-장난감-혼자노는-스마트볼-scb-07"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7364,6 +8070,7 @@
     "제이셀르-자동-공놀이-장난감"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7381,6 +8088,9 @@
     "포즐러-레인보우-세트"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -7396,8 +8106,9 @@
     "냥품멍품-노즈워크-멍티슈",
     "버디부-토리볼"
    ],
-   "toys": [
-    "kong-classic"
+   "toys": [],
+   "brands": [
+    "KONG"
    ],
    "say": {},
    "colors": []
@@ -7416,6 +8127,9 @@
     "kong-classic",
     "kong-extreme"
    ],
+   "brands": [
+    "KONG"
+   ],
    "say": {
     "kong-extreme": "씹는 힘이 강한 아이는 더 튼튼한 KONG Extreme을 고려하세요."
    },
@@ -7433,6 +8147,7 @@
     "알록달록댕댕샵-킁킁챌린지-포테이토칩"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7449,6 +8164,7 @@
     "니나오토슨-도그-토네이도-비마이펫-라이프"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7458,6 +8174,7 @@
    "ai": "serpapi/naver-ai-overview",
    "names": [],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7472,6 +8189,7 @@
     "딩동펫-실타래-신발-장난감-3종-세트"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7486,6 +8204,7 @@
     "벨라앤팔-bella-pal"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": [
     {
@@ -7503,6 +8222,7 @@
     "패리스독-볼-핸들-로프토이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7516,6 +8236,7 @@
     "바잇미-이지바이트그립"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7532,6 +8253,9 @@
     "벨버드-댕댕이-치실-실타래로프-문어-인형"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -7545,6 +8269,9 @@
     "kong-시그니처-듀얼매듭-로프"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -7562,6 +8289,7 @@
     "vanfine-스퀴키-토이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7582,6 +8310,7 @@
     "아아랜드"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7594,6 +8323,9 @@
     "outward-hound-tough-seamz"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   },
@@ -7609,6 +8341,7 @@
     "티티펫-라텍스-꿈틀이-삑삑이"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7628,6 +8361,7 @@
     "디지펫-청둥오리"
    ],
    "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   },
@@ -7641,6 +8375,9 @@
     "푸메-강아지삑삑이-강아지장난감인형"
    ],
    "toys": [],
+   "brands": [
+    "KONG"
+   ],
    "say": {},
    "colors": []
   }

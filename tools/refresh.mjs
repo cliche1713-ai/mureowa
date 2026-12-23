@@ -23,10 +23,10 @@ try {
   const { results } = await get(`/questions/results?language=ko&slugs=${encodeURIComponent(slugs)}`);
   // 질문이 빠졌거나 답이 모자라면 반쪽 자료를 섞지 않고 지난 자료를 둔다
   for (const slug of Object.keys(store.questions)) {
-    const r = results.find((x) => x.question.slug === slug), good = r ? new Set(r.responses.filter((x) => x.status === 'ok' && x.week_start === done && (x.response_text || '').trim().length > 80).map((x) => x.model_id)).size : 0;
+    const r = results.find((x) => x.question.slug === slug), good = r ? new Set(r.responses.filter((x) => x.status === 'ok' && x.week_start === done && String(x.response_text || '').trim().length > 80).map((x) => x.model_id)).size : 0;
     if (good < 4) throw new Error(`${done} 주 답이 모자람(${slug}, AI ${good}곳). 다음 확인 때 다시 받음`);
   }
-  for (const r of results) ingest(store, r, toys);
+  for (const r of results) ingest(store, r, toys, { only: done, replace: process.argv.includes('--force') }); // 끝난 주의 답만 쌓는다
   fs.writeFileSync('data/genrank_toys.json.new', JSON.stringify(store, null, 1) + '\n'); fs.renameSync('data/genrank_toys.json.new', 'data/genrank_toys.json');
   save({ ok: true, note: `${store.weeks.at(-1)} 주 추가` }); console.log(`${store.weeks.at(-1)} 주를 더함`);
 } catch (e) { save({ ok: false, note: e.message }); console.error(`갱신 실패: ${e.message}. 지난 자료를 그대로 씁니다.`); process.exitCode = process.argv.includes('--strict') ? 1 : 0; }

@@ -4,17 +4,19 @@ const AI = { 'serpapi/google-ai-overview': 'Google AI 개요', 'serpapi/google-a
 export const aiName = (id) => AI[id] || (id.startsWith('openai/') ? 'ChatGPT' : id.startsWith('anthropic/') ? 'Claude' : id.startsWith('google/') ? 'Gemini' : id);
 export const FROM = '2026-10-25', QUESTIONS = ['durable-toys-dogs-chew-lot-ko', 'pets-toys-best-rope-dental', 'pets-toys-best-squeaky-plush', 'pets-toys-best-interactive-electric', 'pets-toys-best-nosework', 'pet-toy-brands-ko'];
 export const emptyStore = () => ({ category: 'products-pets-toys', questions: {}, weeks: [], entities: {}, answers: [] });
-export function ingest(store, d, toys) {
-  const q = d.question.slug; if (!QUESTIONS.includes(q)) return 0;
+/** @param only 이 주의 답만 쌓는다(갱신할 때). replace면 같은 주의 답을 새로 받은 것으로 바꾼다 */
+export function ingest(store, d, toys, { only = null, replace = false } = {}) {
+  const q = d.question?.slug; if (!QUESTIONS.includes(q)) return 0;
   store.questions[q] = { text: d.question.text, dogOnly: /강아지/.test(d.question.text) };
+  if (only && replace) store.answers = store.answers.filter((a) => !(a.q === q && a.week === only));
   let n = 0;
   for (const r of d.responses) {
-    if (r.status !== 'ok' || !r.response_text || r.week_start < FROM || store.answers.some((a) => a.q === q && a.week === r.week_start && a.ai === r.model_id)) continue;
-    const names = r.entities || [], say = {};
+    if (r.status !== 'ok' || typeof r.response_text !== 'string' || !r.response_text.trim() || typeof r.model_id !== 'string' || (only && r.week_start !== only) || r.week_start < FROM || store.answers.some((a) => a.q === q && a.week === r.week_start && a.ai === r.model_id)) continue;
+    const names = (Array.isArray(r.entities) ? r.entities : []).filter((e) => e?.slug && e?.name), say = {};
     for (const e of names) { store.entities[e.slug] = e.name; }
     const seen = toys.filter((t) => names.some((e) => new RegExp(t.match, 'i').test(e.name)) || new RegExp(t.match, 'i').test(r.response_text));
     for (const t of seen) { const s = sayAbout(r.response_text, new RegExp(t.match, 'i')); if (s) say[t.id] = s; }
-    store.answers.push({ q, week: r.week_start, ai: r.model_id, names: [...new Set(names.map((e) => e.slug))], toys: seen.map((t) => t.id), say, colors: colorSentences(r.response_text) }); n++;
+    store.answers.push({ q, week: r.week_start, ai: r.model_id, names: [...new Set(names.map((e) => e.slug))], toys: seen.map((t) => t.id), brands: [...new Set(toys.filter((t) => names.some((e) => new RegExp(t.brand, 'i').test(e.name)) || new RegExp(t.brand, 'i').test(r.response_text)).map((t) => t.maker))], say, colors: colorSentences(r.response_text) }); n++;
   }
   store.weeks = [...new Set(store.answers.map((a) => a.week))].sort();
   store.answers.sort((a, b) => a.week.localeCompare(b.week) || a.q.localeCompare(b.q) || a.ai.localeCompare(b.ai));

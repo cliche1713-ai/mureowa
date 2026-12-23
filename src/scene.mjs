@@ -57,6 +57,8 @@ export class Yard {
       sx.save(); if (fly < 1) { sx.translate(P, P); sx.rotate(fly * 7); sx.translate(-P, -P); } drawToy(sx, t.shape, t.colors, P, P, r, { dim, core: t.core, bite: t.bite }); sx.restore(); if (fly >= 1) tuft(sx, P, P, r, this.kind, t.seed || 3);
       if (view === 'dog') { const im = sx.getImageData(0, 0, P * 2, P * 2); dogPixels(im.data); sx.putImageData(im, 0, 0); } x.drawImage(s, X - P, Y - P); }
     for (const m of marks) paw(x, m.x * w, m.y * h, Math.max(9, h * 0.024) * grow(m.y * h, h) * 1.2, m.a, m.r); }
+  /** 키보드로 옮기는 코 */
+  nose(n) { const { x, w, h } = this, X = n.x * w, Y = n.y * h, s = Math.max(12, h * 0.03); x.strokeStyle = '#fff'; x.lineWidth = Math.max(2, h * 0.006); x.beginPath(); x.ellipse(X, Y, s * 1.2, s * 0.85, 0, 0, 6.3); x.stroke(); x.fillStyle = 'rgba(28,25,8,.85)'; x.beginPath(); x.ellipse(X, Y, s * 0.6, s * 0.42, 0, 0, 6.3); x.fill(); }
 }
 function paw(x, cx, cy, s, a, rot) { x.save(); x.translate(cx, cy); x.rotate(rot); x.fillStyle = `rgba(28,25,8,${0.62 * a})`; x.beginPath(); x.ellipse(0, s * 0.35, s * 0.62, s * 0.5, 0, 0, 6.3); for (const [dx, dy] of [[-0.72, -0.2], [-0.27, -0.62], [0.27, -0.62], [0.72, -0.2]]) { x.moveTo(dx * s + s * 0.24, dy * s); x.ellipse(dx * s, dy * s, s * 0.24, s * 0.3, 0, 0, 6.3); } x.fill(); x.restore(); }
 /** 장난감 하나를 바닥 가운데 놓은 네모 그림(사람 눈 색). 카메라 대신 쓰는 보기와 카드에 쓴다 */
