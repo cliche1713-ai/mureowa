@@ -1730,7 +1730,12 @@
    "say": {
     "kong-extreme": "대표 제품으로 KONG Extreme 계열이 자주 언급됩니다."
    },
-   "colors": []
+   "colors": [
+    {
+     "kind": "grade",
+     "quote": "Kong Company's \"Extreme\" toys are made of black heavy-duty rubber known for its durability."
+    }
+   ]
   },
   {
    "q": "durable-toys-dogs-chew-lot-ko",
@@ -1935,7 +1940,12 @@
     "Chuckit!"
    ],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "visible",
+     "quote": "장점: 특수 고무 재질로 탄성이 뛰어나고 물에 뜨며, 발색이 선명해 잘 보입니다."
+    }
+   ]
   },
   {
    "q": "pet-toy-brands-ko",
@@ -2691,6 +2701,10 @@
     {
      "kind": "grade",
      "quote": "KONG Extreme: 검은색 고강도 고무로 내구성이 높다고 알려져 있습니다."
+    },
+    {
+     "kind": "grade",
+     "quote": "Kong Company's \"Extreme\" toys are made of black heavy-duty rubber known for its durability."
     },
     {
      "kind": "grade",
@@ -3534,7 +3548,12 @@
    "toys": [],
    "brands": [],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "딩동펫 갈색 곰인형 (22×14cm): 속에 삑삑이가 들어 있고, 약간 두껍고 튼튼한 편이라 강아지가 물어뜯었을 때 쉽게 터지지 않는다는 소개가 있습니다."
+    }
+   ]
   },
   {
    "q": "pets-toys-best-squeaky-plush",
@@ -4803,7 +4822,12 @@
     "Chuckit!"
    ],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "look",
+     "quote": "알록달록하고 아기자기한 디자인이 많습니다."
+    }
+   ]
   },
   {
    "q": "pet-toy-brands-ko",
@@ -5408,7 +5432,12 @@
    "toys": [],
    "brands": [],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "보들이 화이트퍼피 삑삑이 인형 강아지장난감: 부드러운 촉감과 삑삑 소리가 결합된 인형으로, 꼴레트멍멍 에서 구매할 수 있습니다."
+    }
+   ]
   },
   {
    "q": "pets-toys-best-squeaky-plush",
@@ -6071,7 +6100,16 @@
    "toys": [],
    "brands": [],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "분리불안 완화용으로는 바잇미 노즈워크 장난감, 레토 간식 퍼즐, 더플래 스너플 매트, 옙퍼피 1단계 화이트퍼즐을 추천해요."
+    },
+    {
+     "kind": "name",
+     "quote": "[옙퍼피 노즈워크장난감 강아지퍼즐 1단계 초보견 반려견 장난감 화이트퍼즐]"
+    }
+   ]
   },
   {
    "q": "pets-toys-best-nosework",
@@ -6161,7 +6199,12 @@
    "toys": [],
    "brands": [],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "look",
+     "quote": "특징: 알록달록한 면실을 꼬아 당근이나 뼈다귀 모양으로 만든 장난감입니다."
+    }
+   ]
   },
   {
    "q": "pets-toys-best-rope-dental",
@@ -6323,7 +6366,12 @@
    "toys": [],
    "brands": [],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "보들이 화이트퍼피 삑삑이 인형 강아지장난감: 애착 인형처럼 물고 다니기 좋은 화이트퍼피 디자인의 봉제 삑삑이 인형이에요."
+    }
+   ]
   },
   {
    "q": "pets-toys-best-squeaky-plush",
@@ -7126,7 +7174,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "두꺼운 천연고무 장난감 (콩 익스트림·블랙 라인 등): 탄성이 좋아 씹을 때 반발력이 있고, 솜이나 실밥이 없어 잘 찢어지지 않아요."
     }
    ]
@@ -7544,7 +7592,12 @@
     "KONG"
    ],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "look",
+     "quote": "알록달록한 미니 실타래가 여러 개 들어있는 세트 제품을 사주면 다양한 질감을 느끼며 지루해하지 않습니다."
+    }
+   ]
   },
   {
    "q": "pets-toys-best-rope-dental",
@@ -8039,7 +8092,12 @@
    "toys": [],
    "brands": [],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "강아지장난감 자동 회오리볼 장난감 화이트"
+    }
+   ]
   },
   {
    "q": "pets-toys-best-interactive-electric",
@@ -8312,7 +8370,12 @@
    "toys": [],
    "brands": [],
    "say": {},
-   "colors": []
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "특징: 인형 안에 하얀 솜이 아예 들어있지 않고 납작한 형태를 유지하며, 머리와 꼬리 등에 삑삑이가 내장되어 있는 인형입니다."
+    }
+   ]
   },
   {
    "q": "pets-toys-best-squeaky-plush",
