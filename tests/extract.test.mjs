@@ -5,6 +5,8 @@ test('색 문장이 누구에게 하는 말인지 나눈다', () => {
   assert.deepEqual(k('안쪽 빨간 표시가 보이면 치우라는 안전 표시가 있어요.'), ['wear']);
   assert.deepEqual(k('**KONG Extreme(검은색)**은 일반 빨간색보다 단단합니다.'), ['grade']);
   assert.deepEqual(k('독보적인 천연고무 내구성을 자랑하며, 클래식한 빨간색 고무 콩 장난감은 필수품으로 꼽힙니다.'), ['name']); // 색 이름과 내구성이 나란히 있을 뿐
+  assert.deepEqual(k('색상별 씹는 강도는 분홍색이 가장 약하고 파란색이 가장 강합니다.'), ['grade']);
+  assert.deepEqual(k('두꺼운 천연고무 장난감 (콩 익스트림·블랙 라인 등): 솜이 없어 잘 찢어지지 않아요.'), ['grade']);
   assert.deepEqual(k('시인성이 높은 주황색/파란색 디자인입니다.'), ['visible']);
   assert.deepEqual(k('블루투스 스피커와 스레드, 이빨 간격은 색이 아닙니다.'), []);
 });

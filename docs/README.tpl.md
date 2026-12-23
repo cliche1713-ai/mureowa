@@ -42,14 +42,14 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 | 8. 첫 화면 한 줄 | [{{tools/build.mjs|지금 당신은 강아지입니다}}] | [/](https://mureowa.kms.hertalab.com/) |
 | 9. 바로 쓰고 다시 옴 | [{{src/app.mjs|function weekly}}] 새 측정 소식, [{{src/app.mjs|function today}}] 오늘 챙길 장난감 | [/#box](https://mureowa.kms.hertalab.com/#box) |
 | 10. 실제 자료로 의미 있는 결과 | [{{tools/build.mjs|개 눈으로 찾기`, one:}}] 제품 쪽, [{{src/view.mjs|export const betterHtml}}] | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
-| 11. 고른 것에 따라 달라짐 | [{{src/app.mjs|function setFloor}}] 바닥, 무는 힘, 몸무게, 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
+| 11. 고른 것에 따라 달라짐 | [{{src/app.mjs|const form = () =>}}] 바닥·무는 힘·몸무게·검색어를 읽음, [{{src/app.mjs|function setFloor}}] 바닥 바꾸기, [{{src/view.mjs|export function rows}}] 목록 순서 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 12. 결과 뒤 할 일 | [{{src/app.mjs|d.copy}}] 살 이름 복사, [{{src/app.mjs|async function dare}}] 친구에게 던지기, [{{src/card.mjs|export async function eyeCard}}] 카드 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
 | 13. 흔한 AI 디자인 회피 | [{{src/style.css|:root{}}] 두 색과 먹색만 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) |
 | 14. 구체적인 문구 | [{{src/view.mjs|export function verdict}}], [{{src/view.mjs|export const betterHtml}}] | [/](https://mureowa.kms.hertalab.com/) |
 | 15. 휴대폰 완성도 | [{{tools/build.mjs|${CSS}</style>}}] 첫 HTML에 꾸밈 규칙을 넣는 곳, [{{src/style.css|@media (max-width:359px)}}] 폭별 규칙 | 아래 표, [docs/phone-check.md](docs/phone-check.md) |
 | 16. 색인과 첫 HTML 본문 | [{{tools/build.mjs|function page(}}] 정적 생성, [{{tools/build.mjs|robots.txt}}] | [/robots.txt](https://mureowa.kms.hertalab.com/robots.txt) |
 | 17. 쪽마다 제목·설명·공유 그림 | [{{tools/build.mjs|<title>${esc(title)}}}] 제목과 설명, [{{tools/build.mjs|og:image" content}}] 공유 그림 | [/og/home.png](https://mureowa.kms.hertalab.com/og/home.png) |
-| 18. 브랜드·카테고리·질문별 주소 | [{{tools/build.mjs|for (const t of toys) { const L}}] | 아래 목록 |
+| 18. 브랜드·카테고리·질문별 주소 | [{{tools/build.mjs|for (const t of toys) { const L}}] 제품, [{{tools/build.mjs|{ const url = `/c/${CAT}/`}}] 카테고리, [{{tools/build.mjs|for (const [s, q] of Q) { const L}}] 질문 | 아래 목록 |
 | 19. GenRank.com 링크 | [{{src/view.mjs|export const gq}}] | 문장마다 |
 | 20. 측정 주 | [{{src/view.mjs|export const quoteHtml}}] | 문장마다 |
 | 21. 저장과 갱신 | [{{tools/refresh.mjs|store.weeks.includes(done)}}] 새 주만 받음 | [docs/refresh.md](docs/refresh.md) |
