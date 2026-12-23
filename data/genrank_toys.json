@@ -862,7 +862,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩 익스트림 (KONG Extreme - 검은색)"
     },
     {
@@ -937,7 +937,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "KONG(콩) 클래식 (블랙/레드 라인)"
     },
     {
@@ -967,7 +967,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "블랙 콩 (Black Kong)"
     }
    ]
@@ -1762,7 +1762,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩(KONG) 익스트림 (검은색 콩)"
     }
    ]
@@ -2728,7 +2728,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩 익스트림 (KONG Extreme - 블랙)"
     },
     {
@@ -2910,7 +2910,7 @@
    "say": {},
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "주요 제품: 천연 고무로 만든 KONG 클래식, 파워 츄어용 KONG 블랙."
     }
    ]
@@ -2997,7 +2997,7 @@
    "say": {},
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "대표 제품: KONG 클래식 (레드/블랙), KONG 워블러"
     }
    ]
@@ -3707,7 +3707,7 @@
    "say": {},
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩(KONG) 장난감 (블랙 라인 추천):"
     },
     {
@@ -3781,7 +3781,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩 익스트림 (KONG Extreme - 블랙 컬러)"
     },
     {
@@ -3813,7 +3813,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩 (KONG) 클래식 / 블랙 콩"
     },
     {
@@ -4697,7 +4697,7 @@
    "say": {},
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩 (KONG) 블랙 (익스트림)"
     },
     {
@@ -5714,7 +5714,7 @@
    "say": {},
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "빨간 고무 클래식 장난감으로 유명"
     },
     {
@@ -5749,7 +5749,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "→ KONG (블랙 레벨 등 고무 라인)이나 Nylabone 추천"
     }
    ]
@@ -6601,7 +6601,7 @@
    "say": {},
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "[콩 - 익스트림 구디 본 파워 츄어를 뛰어난 중형견용 가장 검은색 개 천연 뼈 고무 콩의 Medium (Pack of 1)]"
     }
    ]
@@ -7062,7 +7062,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩(KONG) 장난감 (특히 블랙 콩):"
     },
     {
@@ -7098,7 +7098,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "하나만 고른다면 간식을 넣어 얼릴 수도 있는 검은색 KONG Extreme이 무난한 편입니다."
     },
     {
@@ -7288,7 +7288,7 @@
    "say": {},
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "[콩 - 익스트림 구디 본 파워 츄어를 뛰어난 중형견용 가장 검은색 개 천연 뼈 고무 콩의 Medium (Pack of 1)]"
     }
    ]
@@ -7776,7 +7776,7 @@
    },
    "colors": [
     {
-     "kind": "grade",
+     "kind": "name",
      "quote": "콩(KONG) 장난감 (블랙 콩 등):"
     },
     {

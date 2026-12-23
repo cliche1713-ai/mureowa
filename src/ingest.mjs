@@ -5,13 +5,15 @@ export const aiName = (id) => AI[id] || (id.startsWith('openai/') ? 'ChatGPT' : 
 export const FROM = '2026-10-25', QUESTIONS = ['durable-toys-dogs-chew-lot-ko', 'pets-toys-best-rope-dental', 'pets-toys-best-squeaky-plush', 'pets-toys-best-interactive-electric', 'pets-toys-best-nosework', 'pet-toy-brands-ko'];
 export const emptyStore = () => ({ category: 'products-pets-toys', questions: {}, weeks: [], entities: {}, answers: [] });
 /** @param only 이 주의 답만 쌓는다(갱신할 때). replace면 같은 주의 답을 새로 받은 것으로 바꾼다 */
+/** 쌓을 수 있는 답인가. 갱신할 때 수를 세는 기준과 같다 */
+export const usable = (r, week = null) => r?.status === 'ok' && typeof r.response_text === 'string' && r.response_text.trim().length > 0 && typeof r.model_id === 'string' && /^\d{4}-\d\d-\d\d$/.test(r.week_start) && (!week || r.week_start === week);
 export function ingest(store, d, toys, { only = null, replace = false } = {}) {
   const q = d.question?.slug; if (!QUESTIONS.includes(q)) return 0;
-  store.questions[q] = { text: d.question.text, dogOnly: /강아지/.test(d.question.text) };
+  if (typeof d.question.text === 'string' && d.question.text.trim()) store.questions[q] = { text: d.question.text, dogOnly: /강아지/.test(d.question.text) }; else if (!store.questions[q]) return 0;
   if (only && replace) store.answers = store.answers.filter((a) => !(a.q === q && a.week === only));
   let n = 0;
   for (const r of d.responses) {
-    if (r.status !== 'ok' || typeof r.response_text !== 'string' || !r.response_text.trim() || typeof r.model_id !== 'string' || (only && r.week_start !== only) || r.week_start < FROM || store.answers.some((a) => a.q === q && a.week === r.week_start && a.ai === r.model_id)) continue;
+    if (!usable(r, only) || r.week_start < FROM || store.answers.some((a) => a.q === q && a.week === r.week_start && a.ai === r.model_id)) continue;
     const names = (Array.isArray(r.entities) ? r.entities : []).filter((e) => e?.slug && e?.name), say = {};
     for (const e of names) { store.entities[e.slug] = e.name; }
     const seen = toys.filter((t) => names.some((e) => new RegExp(t.match, 'i').test(e.name)) || new RegExp(t.match, 'i').test(r.response_text));

@@ -1,6 +1,6 @@
 // 새 측정 주가 나왔는지 GET /runs로 보고, 나왔을 때만 질문 6개의 답을 받아 data/genrank_toys.json에 더한다.
 // 키는 환경 변수 GENRANK_API_KEY에서만 읽는다. 실패하면 지난 자료를 그대로 두고 data/status.json에 까닭을 적는다.
-import fs from 'node:fs'; import { ingest } from '../src/ingest.mjs';
+import fs from 'node:fs'; import { ingest, usable } from '../src/ingest.mjs';
 const BASE = 'https://www.genrank.com/api/v2', key = process.env.GENRANK_API_KEY;
 const read = (f) => JSON.parse(fs.readFileSync(f)), store = read('data/genrank_toys.json'), { toys } = read('data/official_toys.json');
 const save = (o) => fs.writeFileSync('data/status.json', JSON.stringify({ checked: new Date().toISOString(), week: store.weeks.at(-1), ...o }, null, 1) + '\n');
@@ -23,7 +23,7 @@ try {
   const { results } = await get(`/questions/results?language=ko&slugs=${encodeURIComponent(slugs)}`);
   // 질문이 빠졌거나 답이 모자라면 반쪽 자료를 섞지 않고 지난 자료를 둔다
   for (const slug of Object.keys(store.questions)) {
-    const r = results.find((x) => x.question.slug === slug), good = r ? new Set(r.responses.filter((x) => x.status === 'ok' && x.week_start === done && String(x.response_text || '').trim().length > 80).map((x) => x.model_id)).size : 0;
+    const r = results.find((x) => x.question?.slug === slug), good = r ? new Set(r.responses.filter((x) => usable(x, done) && x.response_text.trim().length > 80).map((x) => x.model_id)).size : 0;
     if (good < 4) throw new Error(`${done} 주 답이 모자람(${slug}, AI ${good}곳). 다음 확인 때 다시 받음`);
   }
   for (const r of results) ingest(store, r, toys, { only: done, replace: process.argv.includes('--force') }); // 끝난 주의 답만 쌓는다

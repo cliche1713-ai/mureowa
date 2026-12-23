@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-24",
- "note": "색 이름과 크기는 제조사 또는 판매처 페이지에 적힌 것이다. hex는 화면에 그리려고 우리가 정한 대표 색이며 제조사가 준 값이 아니다.",
+ "note": "색 이름과 크기는 제조사 또는 판매처 페이지에 적힌 것이다. hex는 화면에 그리려고 우리가 정한 대표 색이며 제조사가 준 값이 아니다. chew(무는 힘)는 KONG과 Goughnuts는 제조사 안내를 따르고, 나머지는 판매처 설명과 AI 답변에 적힌 쓰임을 보고 우리가 나눴다.",
  "makerSays": [
   {
    "maker": "KONG",
@@ -66,7 +66,9 @@
    "src": "https://www.kongcompany.com/kong-classic/",
    "srcKind": "제조사",
    "srcText": "The KONG Classic comes in our traditional red color.",
-   "brand": "\\bkong|(?<!실리)콩(?!나물|닥)"
+   "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
+   "use": "씹기",
+   "chewBy": "제조사"
   },
   {
    "id": "kong-puppy",
@@ -119,7 +121,9 @@
    "src": "https://www.kongcompany.com/kong-puppy/",
    "srcKind": "제조사",
    "srcText": "The KONG puppy comes in baby pink and baby blue.",
-   "brand": "\\bkong|(?<!실리)콩(?!나물|닥)"
+   "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
+   "use": "씹기",
+   "chewBy": "제조사"
   },
   {
    "id": "kong-extreme",
@@ -167,7 +171,9 @@
    "src": "https://www.kongcompany.com/kong-extreme/",
    "srcKind": "제조사",
    "srcText": "the black extreme, the most durable rubber for power chewers",
-   "brand": "\\bkong|(?<!실리)콩(?!나물|닥)"
+   "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
+   "use": "씹기",
+   "chewBy": "제조사"
   },
   {
    "id": "goughnuts-ring",
@@ -229,7 +235,9 @@
    "src": "https://www.goughnuts.com/guarantee",
    "srcKind": "제조사",
    "srcText": "The red indicator is inside our Green, Orange and Yellow solid rings.",
-   "brand": "gough ?nuts|고넛|고그넛|구프넛"
+   "brand": "gough ?nuts|고넛|고그넛|구프넛",
+   "use": "씹기",
+   "chewBy": "제조사"
   },
   {
    "id": "west-paw-hurley",
@@ -272,7 +280,9 @@
    "src": "https://www.pawwire.com/item/hurley-dog-bone",
    "srcKind": "판매처",
    "srcText": "Aqua Blue, Tangerine, Granny Smith",
-   "brand": "west ?paw|웨스트 ?포"
+   "brand": "west ?paw|웨스트 ?포",
+   "use": "씹기",
+   "chewBy": "우리"
   },
   {
    "id": "chuckit-ultra-ball",
@@ -280,7 +290,6 @@
    "maker": "Chuckit!",
    "shape": "ball",
    "chew": [
-    "puppy",
     "mid"
    ],
    "genrank": "chuckit",
@@ -300,7 +309,10 @@
    "src": "https://www.petmate.com/products/chuckit-ultra-ball-dog-toy-1",
    "srcKind": "제조사",
    "srcText": "ORANGE/BLUE",
-   "brand": "chuckit|척잇|처킷"
+   "brand": "chuckit|척잇|처킷",
+   "use": "던지기",
+   "chewBy": "우리",
+   "note": "던지고 물어 오는 놀이로 소개되는 공입니다."
   }
  ]
 }
