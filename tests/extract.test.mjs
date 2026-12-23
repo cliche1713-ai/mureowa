@@ -11,13 +11,15 @@ test('색 문장이 누구에게 하는 말인지 나눈다', () => {
   assert.deepEqual(k('[KONG Extreme] 검은색이고 빨간색 클래식보다 더 단단합니다.'), ['grade']);
   assert.deepEqual(k('"Extreme" toys are made of black heavy-duty rubber.'), ['grade']);
   assert.deepEqual(k('물에 뜨며, 발색이 선명해 잘 보입니다.'), ['visible']);
+  assert.deepEqual(k('삑삑이 완구 아령 옐로우가 튼튼했습니다.'), ['name']);
+  assert.deepEqual(k('LED 불빛으로 흥미를 끕니다. 투명해서 간식이 보입니다.'), []);
   assert.deepEqual(k('딩동펫 갈색 곰인형입니다.'), ['name']);
   assert.deepEqual(k('알록달록한 면실을 꼬았습니다.'), ['look']);
   assert.deepEqual(k('시인성이 높은 주황색/파란색 디자인입니다.'), ['visible']);
   assert.deepEqual(k('블루투스 스피커와 스레드, 이빨 간격은 색이 아닙니다.'), []);
 });
 test('저장한 자료의 수', () => { const d = JSON.parse(fs.readFileSync('data/genrank_toys.json')), first = d.answers.filter((a) => a.week <= '2026-12-20'), has = (a, x) => a.colors.some((c) => c.kind === x);
-  assert.equal(first.length, 395); assert.equal(first.filter((a) => d.questions[a.q].dogOnly).length, 329); assert.equal(first.filter((a) => has(a, 'dogsight')).length, 1); assert.equal(first.filter((a) => has(a, 'dogsight') && d.questions[a.q].dogOnly).length, 0); assert.equal(first.filter((a) => has(a, 'wear')).length, 11); assert.equal(first.filter((a) => a.colors.length).length, 68); assert.equal(first.filter((a) => has(a, 'grade')).length, 31); });
+  assert.equal(first.length, 395); assert.equal(first.filter((a) => d.questions[a.q].dogOnly).length, 329); assert.equal(first.filter((a) => has(a, 'dogsight')).length, 1); assert.equal(first.filter((a) => has(a, 'dogsight') && d.questions[a.q].dogOnly).length, 0); assert.equal(first.filter((a) => has(a, 'wear')).length, 11); assert.equal(first.filter((a) => a.colors.length).length, 70); assert.equal(first.filter((a) => has(a, 'grade')).length, 31); });
 test('끝난 주의 답만 쌓고, 다시 받으면 바꾼다', () => { const s = emptyStore(), R = (w, m, t) => ({ status: 'ok', week_start: w, model_id: m, response_text: t }), d = (r) => ({ question: { slug: 'pets-toys-best-rope-dental', text: '강아지' }, responses: r });
   ingest(s, d([R('2026-12-27', 'a/b', '빨간 속이 보이면 바꾸세요.'), R('2027-01-03', 'a/b', '다음 주'), R('2026-12-27', undefined, 'x'), R('2026-12-27', 'a/c', { a: 1 })]), [], { only: '2026-12-27' }); assert.deepEqual(s.weeks, ['2026-12-27']); assert.equal(s.answers.length, 1);
   ingest(s, d([R('2026-12-27', 'a/b', '강아지는 파란색을 잘 봅니다.')]), [], { only: '2026-12-27', replace: true }); assert.equal(s.answers.length, 1); assert.equal(s.answers[0].colors[0].kind, 'dogsight'); });
