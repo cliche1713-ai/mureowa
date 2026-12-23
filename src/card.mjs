@@ -11,7 +11,7 @@ export async function eyeCard({ image, gap, title, week }) {
   tag('강아지 눈', 36); tag('사람 눈', 578);
   let size = 66; x.font = `${size}px Jua, sans-serif`; while (x.measureText(title).width > 970 && size > 34) x.font = `${(size -= 3)}px Jua, sans-serif`; T(title, 54, 1002, `${size}px Jua, sans-serif`);
   T(level(gap.dog)[0], 54, 1078, '600 42px Plex, sans-serif', '#174a96'); T(`가운데와 둘레의 색 차이  강아지 눈 ${gap.dog}  사람 눈 ${gap.human}`, 54, 1130, '400 32px Plex, sans-serif');
-  T('개의 눈에 가깝다고 알려진 색으로 바꾼 그림입니다. 개는 냄새와 움직임으로도 찾습니다.', 54, 1218, '400 26px Plex, sans-serif', '#5a5534'); T(`출처: GenRank.com ${dots(week)} 측정 주`, 54, 1258, '400 26px Plex, sans-serif', '#5a5534'); T(`물어 와!  ${location.host}`, 54, 1306, '34px Jua, sans-serif');
+  T('개의 눈에 가깝다고 알려진 색으로 바꾼 그림입니다. 개는 냄새와 움직임으로도 찾습니다.', 54, 1218, '400 26px Plex, sans-serif', '#5a5534'); T(`색 차이는 이 사진에서 잰 값. 장난감 자료 출처: GenRank.com ${dots(week)} 측정 주`, 54, 1258, '400 26px Plex, sans-serif', '#5a5534'); T(`물어 와!  ${location.host}`, 54, 1306, '34px Jua, sans-serif');
   const blob = await new Promise((s) => c.toBlob(s, 'image/png')); if (!blob) return '그림을 만들지 못했습니다.'; const file = new File([blob], 'mureowa.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: '물어 와!', text: `${title} ${location.origin}/` }); return ''; } catch (e) { if (e.name === 'AbortError') return ''; } }
   const l = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name }); l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 9000); return '그림을 내려받았습니다.';

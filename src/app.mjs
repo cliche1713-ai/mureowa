@@ -56,7 +56,7 @@ function paint(t = performance.now()) {
 const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
 function fit() { if (!yard) return; const b = yard.parentElement.getBoundingClientRect(); if (!b.width) return; view.size(b.width, b.height); view.floor(S.floor); ask(); }
 function throwToy(tid, cid, { same = false, keepFirst = false, said = null, friend = null } = {}) {
-  const t = toyOf(tid) || now.toys[0], c = colorOf(t, cid); if (!yard) { location.href = `/?t=${t.id}.${c.id}`; return; } S.said = said; S.friend = friend; if (!friend && $('.one').dataset.first) $('.one').textContent = $('.one').dataset.first;
+  const t = toyOf(tid) || now.toys[0], c = colorOf(t, cid); if (!yard) { location.href = `/?t=${t.id}.${c.id}&floor=${S.floor}`; return; } S.said = said; S.friend = friend; if (!friend && $('.one').dataset.first) $('.one').textContent = $('.one').dataset.first;
   yard.setAttribute('aria-label', `개 눈높이의 ${FLOORS[S.floor].name}. ${josa(`${t.name} ${c.name}`, '가', '이')} 떨어져 있습니다. 톡톡 치거나, 화살표로 코를 옮기고 Enter로 뭅니다.`); Object.assign(S, { t, c, look: { shape: t.shape, colors: c.hex }, phase: 'fly', misses: 0, marks: [], turn: S.turn + 1 }); if (!keepFirst) S.first = null; if (!same) [S.x, S.y] = spot();
   look('dog'); $('.hint').textContent = '던졌습니다'; document.body.dataset.phase = 'look'; flyFrom = performance.now(); view.floor(S.floor); $('#say').innerHTML = opening(t, c, said); ask();
 }
@@ -86,7 +86,7 @@ if (yard) { // 짧게 누르면 바뀐 채로 있고, 길게 누르면 누르는
   const on = () => { down = performance.now(); was = S.view; if (was === 'dog') { look('human'); if (S.phase === 'look') done('peek'); } };
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.focus(); try { b.setPointerCapture(e.pointerId); } catch { /* 없는 손가락 */ } on(); }); const up = () => { if (!down) return; const long = performance.now() - down > 420; down = 0; if (was === 'human' || long) look('dog'); }; // 길게 눌렀다 떼면 개 눈으로 돌아온다
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', (e) => e.preventDefault());
-  b.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (!e.repeat) on(); }); b.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } });
+  b.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (!e.repeat) on(); }); addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } });
   b.addEventListener('click', (e) => { if (e.detail === 0 && performance.now() - (b.last || 0) > 400) { on(); if (was === 'human') look('dog'); down = 0; } }); for (const k of ['pointerup', 'keydown', 'keyup']) b.addEventListener(k, () => { b.last = performance.now(); }); // 보조기기가 보내는 누름
 }
 
@@ -106,7 +106,7 @@ document.addEventListener('input', (e) => { const n = e.target; if (n.id === 'kg
 document.addEventListener('input', (e) => { if (e.target.id === 'find') list(); });
 const goYard = () => { yard?.focus({ preventScroll: true }); $('.hero')?.scrollIntoView({ behavior: still0 ? 'auto' : 'smooth', block: 'start' }); };
 /** 무는 힘, 바닥, 몸무게가 바뀌면 위의 답과 복사할 검색어도 함께 바꾼다 */
-const showFit = (chew) => { S.fit = chew; $('#say').innerHTML = betterHtml(now.toys, chew, S.floor, +saved.kg || 0, now.week, saved.box); }, refit = () => { if (S.fit && $('[data-answer]')) { const c = $('#chew')?.value || saved.chew || S.fit; showFit(c); } };
+const showFit = (chew) => { S.fit = chew; $('#say').innerHTML = betterHtml(now.toys, chew, S.floor, +saved.kg || 0, now.week, saved.box); }, refit = () => { if (!S.fit || !$('[data-answer]')) return; if (saved.chew) showFit(saved.chew); else { S.fit = ''; $('#say').innerHTML = fitAsk(); } };
 const say = (el, text) => { if (!el) return; el.textContent = text; };
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -155,7 +155,7 @@ async function dare(b) { const u = new URL('/', location.origin); u.search = new
   $('#cam-off').addEventListener('click', () => { stop(); preset('a'); });
   $('#photo').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { const b = await createImageBitmap(f); showStill(b, b.width, b.height, '우리 집'); $$('[data-pre]').forEach((k) => k.setAttribute('aria-pressed', false)); say($('#cam-note'), '사진은 이 휴대폰 안에서만 바꾸고 어디로도 보내지 않습니다.'); } catch { say($('#cam-note'), '이 사진 형식은 열지 못했습니다. 다른 사진을 골라 주세요.'); } e.target.value = ''; });
   const PRE = { a: ['lawn', 'kong-classic', 'red'], b: ['lawn', 'chuckit-ultra-ball', 'orange-blue'], c: ['wood', 'goughnuts-ring', 'green'], d: ['dry', 'west-paw-hurley', 'blue'] }, preset = (k) => { const [f, t, id] = PRE[k], T = toyOf(t), s = still(N, f, { shape: T.shape, colors: colorOf(T, id).hex }); showStill(s, N, N, `${FLOORS[f].name} 위 ${T.name}`); $$('[data-pre]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.pre === k)); };
-  $$('[data-pre]').forEach((b) => b.addEventListener('click', () => preset(b.dataset.pre))); $('#split').addEventListener('input', (e) => { C.split = e.target.value / 100; $$('.lensbox .eyes').forEach((n, i) => { n.hidden = i ? C.split > 0.8 : C.split < 0.2; }); redraw(); });
+  $$('[data-pre]').forEach((b) => b.addEventListener('click', () => preset(b.dataset.pre))); $('#split').addEventListener('input', (e) => { C.split = e.target.value / 100; $$('.lensbox .eyes').forEach((n, i) => { n.hidden = i ? C.split > 0.8 : C.split < 0.2; }); c.setAttribute('aria-label', C.split > 0.97 ? '전체가 개 눈 화면' : C.split < 0.03 ? '전체가 사람 눈 화면' : '왼쪽은 개 눈 화면, 오른쪽은 사람 눈'); redraw(); });
   $('#card').addEventListener('click', async () => { const b = $('#card'); b.disabled = true; try { const { eyeCard } = await import('./card.mjs'); say($('#cam-note'), await eyeCard({ image: C.clean, gap: C.gap, title: `${dogName()} 눈으로 본 ${C.name || '우리 집'}`, week: now.week })); } catch { say($('#cam-note'), '카드를 만들지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'); } b.disabled = false; });
   new IntersectionObserver((en) => { if (en.at(-1).isIntersecting) { if (!C.src && !C.stream) preset('a'); } else if (C.stream) { stop(); preset('a'); say($('#cam-note'), '화면에서 벗어나 카메라를 껐습니다.'); } else C.want++; }, { rootMargin: '120px' }).observe(c); // 지나치면 카메라를 끈다
   addEventListener('pagehide', stop);
@@ -173,8 +173,8 @@ $('#save')?.addEventListener('click', () => { saved.name = $('#name').value.trim
 
 /* ── 8. 시작 ────────────────────────────────────────────────────── */
 if (saved.chew && $('#chew')) $('#chew').value = saved.chew; if (saved.kg && $('#kg')) $('#kg').value = saved.kg;
-{ const p = new URLSearchParams(location.search), m = (p.get('t') || '').match(/^([a-z-]+)\.([a-z-]+)$/), a = (p.get('at') || '').match(/^(lawn|dry|wood|dusk)\.(\d{1,2})\.(\d{1,2})$/), s = /^\d{1,3}(\.\d)?$/.test(p.get('s')) && m && a ? Number(p.get('s')) : 0, friend = s > 0 ? { s, by: '친구' } : null;
-  if (a) S.floor = a[1]; else if (!boot.floor && saved.floor && yard) S.floor = saved.floor; fit(); if (a) { S.x = Math.min(0.9, Math.max(0.08, a[2] / 100)); S.y = Math.min(0.88, Math.max(0.36, a[3] / 100)); }
+{ const p = new URLSearchParams(location.search), m = (p.get('t') || '').match(/^([a-z-]+)\.([a-z-]+)$/), a = (p.get('at') || '').match(/^(lawn|dry|wood|dusk)\.(\d{1,2})\.(\d{1,2})$/), s = /^\d{1,3}(\.\d)?$/.test(p.get('s')) && m && a && toyOf(m[1])?.colors.some((k) => k.id === m[2]) ? Number(p.get('s')) : 0, friend = s > 0 ? { s, by: '친구' } : null;
+  if (a) S.floor = a[1]; else if (p.get('floor') in FLOORS) S.floor = p.get('floor'); else if (!boot.floor && saved.floor && yard) S.floor = saved.floor; fit(); if (a) { S.x = Math.min(0.9, Math.max(0.08, a[2] / 100)); S.y = Math.min(0.88, Math.max(0.36, a[3] / 100)); }
   if (friend && yard) $('.one').dataset.first = $('.one').textContent; if (friend && yard) $('.one').textContent = `친구의 기록은 ${s}초. 같은 자리에 던졌습니다`;
   setFloor(S.floor); if (yard) throwToy(m && toyOf(m[1]) ? m[1] : boot.toy, m ? m[2] : boot.color, { same: true, friend }); box(); weekly(); }
 if (yard) new ResizeObserver(fit).observe(yard.parentElement);

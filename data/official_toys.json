@@ -39,27 +39,33 @@
    ],
    "sizes": [
     [
+     0,
      2.3,
      "XS"
     ],
     [
+     2.3,
      9,
      "S"
     ],
     [
-     16,
+     6.8,
+     15.9,
      "M"
     ],
     [
-     30,
+     13.6,
+     29.5,
      "L"
     ],
     [
-     41,
+     27.2,
+     40.8,
      "XL"
     ],
     [
-     999,
+     38.6,
+     90,
      "XXL"
     ]
    ],
@@ -102,19 +108,23 @@
    ],
    "sizes": [
     [
+     0,
      2.3,
      "XS"
     ],
     [
+     2.3,
      9,
      "S"
     ],
     [
-     16,
+     6.8,
+     15.9,
      "M"
     ],
     [
-     30,
+     13.6,
+     29.5,
      "L"
     ]
    ],
@@ -148,23 +158,28 @@
    ],
    "sizes": [
     [
+     0,
      9,
      "S"
     ],
     [
-     16,
+     6.8,
+     15.9,
      "M"
     ],
     [
-     30,
+     13.6,
+     29.5,
      "L"
     ],
     [
-     41,
+     27.2,
+     40.8,
      "XL"
     ],
     [
-     999,
+     38.6,
+     90,
      "XXL"
     ]
    ],
@@ -224,11 +239,13 @@
    ],
    "sizes": [
     [
-     18,
+     4.5,
+     18.1,
      "Small"
     ],
     [
-     32,
+     13.6,
+     31.8,
      "Medium"
     ]
    ],
@@ -314,5 +331,10 @@
    "chewBy": "우리",
    "note": "던지고 물어 오는 놀이로 소개되는 공입니다."
   }
- ]
+ ],
+ "sizeNote": {
+  "KONG": "https://www.kongcompany.com/learn/size-guide",
+  "Goughnuts": "https://www.goughnuts.com/shop/small-rings",
+  "text": "If your dog is between sizes or you are uncertain, it’s always best to size up. (KONG)"
+ }
 }

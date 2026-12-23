@@ -9,7 +9,8 @@ export const CHEW = { puppy: '9개월이 안 된 강아지', mid: '보통으로 
 export const secs = (ms) => `${(Math.max(100, ms) / 1000).toFixed(1)}초`;
 /** 제조사 크기표에서 그 몸무게에 맞는 크기 */
 export const KG = [1, 90], kgOk = (kg) => kg >= KG[0] && kg <= KG[1];
-export const sizeFor = (t, kg) => (kgOk(kg) && t.sizes ? (t.sizes.find(([max]) => kg <= max) || [])[1] || '' : '');
+/** 두 크기에 걸치면 큰 쪽. KONG 안내가 그렇게 권한다. 크기표를 벗어나면 빈 값 */
+export const sizeFor = (t, kg) => (kgOk(kg) && t.sizes ? (t.sizes.filter(([min, max]) => kg >= min && kg <= max).at(-1) || [])[2] || '' : '');
 export const buyText = (t, c, kg) => [t.search.replace(/ (빨강|블루|검정|주황 파랑|Aqua Blue)$/, ''), c.id === 'orange-blue' ? '주황 파랑' : t.id === 'west-paw-hurley' ? c.why : c.name, sizeFor(t, kg)].filter(Boolean).join(' ');
 
 /** 바닥 위 색 두 칸: 개 눈 근사와 사람 눈 */
@@ -18,9 +19,9 @@ export const pair = (colors, floor) => { const F = FLOORS[floor], k = (h) => { c
 
 /** 색 목록. 이 바닥에서 개 눈 화면의 색 차이가 큰 것부터 */
 const ALSO = { blue: '파랑 파란색 하늘색 블루 blue', pink: '분홍 핑크 pink', red: '빨강 빨간색 레드 red', black: '검정 검은색 블랙 black', green: '초록 녹색 연두 그린 green', orange: '주황 오렌지 orange', yellow: '노랑 노란색 옐로 yellow' };
-const words = (t, c) => `${t.name} ${t.maker} ${c.name} ${c.why} ${c.id.split('-').map((k) => ALSO[k] || '').join(' ')}`.toLowerCase();
+const words = (t, c) => `${t.name} ${t.maker} ${t.maker === 'KONG' ? '콩 콩클래식' : ''} ${t.shape === 'ball' ? '공 볼' : ''} ${c.name} ${c.why} ${c.id.split('-').map((k) => ALSO[k] || '').join(' ')}`.toLowerCase();
 export function rows(toys, { floor, chew = '', kg = 0, find = '', box = [] }) {
-  const q = find.trim().toLowerCase(), list = toys.filter((t) => !chew || t.chew.includes(chew)).flatMap((t) => t.colors.map((c) => ({ t, c, g: gap(c.hex, floor) }))).filter(({ t, c }) => !q || words(t, c).includes(q)).sort((a, b) => b.g.dog - a.g.dog);
+  const q = find.trim().toLowerCase(), list = toys.filter((t) => !chew || t.chew.includes(chew)).flatMap((t) => t.colors.map((c) => ({ t, c, g: gap(c.hex, floor) }))).filter(({ t, c }) => !q || q.split(/\s+/).every((w) => words(t, c).includes(w))).sort((a, b) => b.g.dog - a.g.dog);
   if (!list.length) return `<div class="note" data-state="empty"><strong>“${esc(find)}”에 맞는 장난감이 없습니다</strong><p>색을 확인한 장난감은 ${toys.length}종입니다. 가진 장난감이라면 <a href="/#cam">카메라로 비춰 보세요</a>.</p></div>`;
   const li = ({ t, c, g }) => { const [w, n] = level(g.dog), size = sizeFor(t, kg); return `<li class="opt lv${n}">${pair(c.hex, floor)}<div class="opt-t"><h3><a href="/b/${t.id}/">${esc(t.name)}</a> ${esc(c.name)}</h3><p><strong>${w}</strong> <span class="nb">개 눈 화면 ${g.dog},</span> <span class="nb">사람 눈 ${g.human}</span>${c.hex.length > 1 ? `. <span class="nb">파란 줄 기준이고</span> <span class="nb">주황 바탕은 ${gap([c.hex[0]], floor).dog}</span>` : ''}</p><p class="src">${CHEW[t.chew[0]] && t.chew.length === 1 ? `${CHEW[t.chew[0]]}용. ` : ''}${t.use === '던지기' ? '던지기용. ' : ''}${size ? `이 몸무게는 ${size} 크기. ` : ''}<span class="nb">AI 답변 ${t.count}편에 등장.</span> <a href="${t.quote ? gq(t.quote.q) : ge(t.genrank)}" rel="noopener">GenRank.com 질문</a> <a href="${ge(t.genrank)}" rel="noopener">${esc(t.maker)}</a> <a href="${esc(t.src)}" rel="noopener">${t.srcKind} 색 안내</a></p></div><div class="opt-b"><button type="button" class="btn sm" data-throw="${t.id}.${c.id}" aria-label="${esc(`${t.name} ${c.name}`)} 던져 보기">던져 보기</button><button type="button" class="link" data-copy="${esc(buyText(t, c, kg))}" aria-label="${esc(`${t.name} ${c.name}`)} 구매 검색어 복사">구매 검색어 복사</button><button type="button" class="link" data-box="${t.id}.${c.id}" aria-label="${esc(`${t.name} ${c.name}`)} ${box.includes(`${t.id}.${c.id}`) ? '상자에 있음' : '상자에 넣기'}">${box.includes(`${t.id}.${c.id}`) ? '상자에 있음' : '상자에 넣기'}</button></div></li>`; }, cut = q || list.length < 8 ? list.length : 5;
   return `<ul class="opts">${list.slice(0, cut).map(li).join('')}</ul>${cut < list.length ? `<details class="rest"><summary>덜 튀는 색 ${list.length - cut}개 더 보기</summary><ul class="opts">${list.slice(cut).map(li).join('')}</ul></details>` : ''}`;
@@ -49,10 +50,10 @@ export const betterHtml = (toys, chew, floor, kg, week, box = []) => {
     const k = `${o.t.id}.${o.c.id}`, full = esc(`${o.t.name} ${o.c.name}`), size = sizeFor(o.t, kg), miss = kgOk(kg) && o.t.sizes && !size, inBox = box.includes(k) ? '상자에 있음' : '상자에 넣기';
     return `<li class="opt">${pair(o.c.hex, floor)}<div class="opt-t"><p class="src">${label}</p><h3>${full}</h3><p><strong>${level(o.d)[0]} ${o.d}</strong>${o.c.hex.length > 1 ? ` <span class="nb">파란 줄 기준,</span> <span class="nb">주황 바탕은 ${gap([o.c.hex[0]], floor).dog}</span>` : ''}</p><p class="src">제품 언급 ${o.t.count}편. ${size ? `${kg}kg는 ${size} 크기. ` : miss ? `크기표에 ${kg}kg가 없습니다. ` : ''}<a href="${ge(o.t.genrank)}" rel="noopener">GenRank.com</a> <a href="${esc(o.t.src)}" rel="noopener">${o.t.srcKind}</a></p></div><div class="opt-b"><button type="button" class="btn sm" data-copy="${esc(buyText(o.t, o.c, kg))}" aria-label="${full} 구매 검색어 복사">검색어 복사</button><button type="button" class="link" data-throw="${k}" aria-label="${full} 던져 보기">던져 보기</button><button type="button" class="link" data-box="${k}" aria-label="${full} ${inBox}">${inBox}</button></div></li>`;
   };
-  const name = esc(most.t.name), answer = noSize ? `${name}, ${kg}kg에 맞는 크기부터 확인하세요` : fine ? `${name}, ${esc(josa(own.c.name, '로', '으로'))} 사면 됩니다` : `${name}, 두고 씹게 할 거면 그대로 사도 됩니다`;
+  const name = esc(most.t.name), answer = noSize ? `${name}, ${kg}kg에 맞는 크기부터 확인하세요` : fine ? `${name}, ${at} ${esc(josa(own.c.name, '가', '이'))} 잘 드러납니다` : `${name}, 두고 씹게 할 거면 색은 덜 중요합니다`;
   const why = noSize ? `제조사 크기표에 ${kg}kg가 없습니다. 색보다 크기가 먼저입니다.`
     : !one && own.c !== most.c ? `같은 제품이라도 ${at} ${esc(josa(most.c.name, '는', '은'))} ${most.d}, ${esc(josa(own.c.name, '는', '은'))} ${own.d}입니다.`
-    : `${one ? `제조사 색은 ${esc(own.c.name)} 하나이고, ` : ''}${at} 색 차이가 ${own.d}입니다.${fine ? '' : ' 던지고 찾게 할 거면 색이 남는 것을 고르세요.'}`;
+    : `${one ? `제조사 색은 ${esc(own.c.name)} 하나이고, ` : ''}${at} 색 차이가 ${own.d}입니다.${fine ? '' : ' 씹는 용도라면 크기와 단단함을 먼저 보고, 던지고 찾게 할 거면 색이 남는 것을 고르세요.'}`;
   const list = [['답변에 가장 많이 나온 제품', own], ['색이 가장 남는 씹는 장난감', best], ['던지고 찾을 때', fetch]].filter(([, o], n, L) => o && L.findIndex(([, x]) => x && x.t === o.t && x.c === o.c) === n), ours = list.filter(([, o]) => o.t.chewBy === '우리').map(([, o]) => esc(o.t.name)), puppy = list.find(([, o]) => o.t.id === 'kong-puppy');
   return `${fitAsk(chew)}<p class="big" tabindex="-1" data-answer>${answer}</p><p>${why}</p><ul class="opts">${list.map(([l, o]) => card(l, o)).join('')}</ul><p class="src" style="margin-top:10px">언급은 ${dots(week)} 측정 주까지 제품 이름이 나온 답변 수이고, 그 색을 권한 수가 아닙니다. 색 차이는 모의 화면에서 우리가 계산했습니다.${ours.length ? ` ${ours.join(', ')}의 쓰임과 씹는 힘은 판매처 설명과 AI 답변을 참고해 우리가 나눴습니다.` : ''}</p>${puppy ? `<p class="src">${esc(puppy[1].t.note)}</p>` : ''}`;
 };
