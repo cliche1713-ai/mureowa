@@ -6,4 +6,4 @@ cd "$(dirname "$0")/.."
 node tools/build.mjs
 find dist -type d -exec chmod 755 {} +
 find dist -type f -exec chmod 644 {} +
-rsync -a --delete-after dist/ "$WEB_ROOT/"
+rsync -a dist/ "$WEB_ROOT/"

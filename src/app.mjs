@@ -11,7 +11,7 @@ const demo = new URLSearchParams(location.search).get('demo');
 const NOTICE = {
   empty: (word) => ['찾는 장난감이 없습니다', `“${word}” 이름은 색을 확인한 목록에 없습니다. 카메라로 직접 비춰 보세요.`],      // 빈 검색 결과
   slow: () => ['연결이 느립니다', '3초가 넘었습니다. 잔디밭은 그대로 쓸 수 있고, 이번 주 AI 답은 받는 대로 바꿉니다.'],        // 느린 응답(3초 초과)
-  api: (week) => ['GenRank.com의 새 답을 받지 못했습니다', `${week} 측정 주의 저장된 답으로 보여 드립니다. 내일 아침에 다시 받습니다.`], // API·네트워크 오류
+  api: ([week, here]) => (here ? ['이번 주 자료를 읽지 못했습니다', `연결을 확인하고 새로 고치면 다시 읽습니다. 지금은 ${week} 측정 주의 저장된 답을 보여 드립니다.`] : ['GenRank.com의 새 답을 받지 못했습니다', `${week} 측정 주의 저장된 답으로 보여 드립니다. 내일 아침에 다시 받습니다.`]), // API·네트워크 오류
   nocam: () => ['카메라를 켤 수 없습니다', '브라우저에서 카메라 권한이 꺼져 있거나 카메라가 없습니다. 사진을 고르거나 아래 보기 그림을 눌러 보세요.'], // 카메라 거부
 };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,7 +19,7 @@ function notice(kind, arg, where = $('#state')) { if (!where) return; const [tit
 const clearNotice = (kind, where = $('#state')) => { if (where?.querySelector(`[data-state=${kind}]`)) where.innerHTML = ''; };
 
 /** 화면이 쓰는 칸이 다 있는가. 하나라도 빠졌으면 첫 HTML에 든 자료를 그대로 쓴다 */
-const sound = (n) => !!n?.week && !!n.status && n.total > 0 && Array.isArray(n.log) && n.log.length > 0 && n.log.every((l) => l?.week && Number.isInteger(l.dogsight)) && Array.isArray(n.toys) && n.toys.length > 0 && n.toys.every((t) => t?.id && t.name && t.maker && t.search && t.src && Number.isInteger(t.count) && Array.isArray(t.chew) && Array.isArray(t.colors) && t.colors.length && t.colors.every((c) => c?.id && c.name && Array.isArray(c.hex) && c.hex.length)) && Array.isArray(n.picks) && n.picks.every((p) => p?.text && n.toys.some((t) => t.id === p.toy));
+const sound = (n) => !!n?.week && !!n.status && n.total > 0 && Number.isInteger(n.dogsight) && Array.isArray(n.log) && n.log.length > 0 && n.log.every((l) => l?.week && Number.isInteger(l.dogsight)) && Array.isArray(n.toys) && n.toys.length > 0 && n.toys.every((t) => t?.id && t.name && t.maker && t.search && t.src && Number.isInteger(t.count) && Array.isArray(t.chew) && Array.isArray(t.colors) && t.colors.length && t.colors.every((c) => c?.id && c.name && Array.isArray(c.hex) && c.hex.length)) && Array.isArray(n.picks) && n.picks.every((p) => p?.text && n.toys.some((t) => t.id === p.toy));
 
 /** 저장된 이번 주 답(/data/now.json)을 읽는다. 3초를 넘기면 느리다고, 20초를 넘기거나 끊기면 못 받았다고 알린다 */
 async function loadNow() {
@@ -28,8 +28,8 @@ async function loadNow() {
     if (demo === 'slow') await new Promise((s) => setTimeout(s, 6000));
     if (demo === 'api') throw new Error('시험: API 오류');
     const r = await fetch('/data/now.json', { signal: stop.signal, cache: 'no-cache' }); if (!r.ok) throw new Error(`응답 ${r.status}`);
-    const now = await r.json(); if (!sound(now)) throw new Error('자료 모양이 다름'); clearNotice('slow'); if (!now.status.ok) notice('api', dots(now.week)); return now;
-  } catch { clearTimeout(slow); notice('api', dots(boot.now.week)); return boot.now; } finally { clearTimeout(slow); clearTimeout(cut); }
+    const now = await r.json(); if (!sound(now)) throw new Error('자료 모양이 다름'); clearNotice('slow'); if (!now.status.ok) notice('api', [dots(now.week)]); return now;
+  } catch { clearTimeout(slow); notice('api', [dots(boot.now.week), demo !== 'api']); return boot.now; } finally { clearTimeout(slow); clearTimeout(cut); }
 }
 
 /* ── 2. 상태와 저장 ─────────────────────────────────────────────── */
@@ -56,7 +56,7 @@ function paint(t = performance.now()) {
 const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
 function fit() { if (!yard) return; const b = yard.parentElement.getBoundingClientRect(); if (!b.width) return; view.size(b.width, b.height); view.floor(S.floor); ask(); }
 function throwToy(tid, cid, { same = false, keepFirst = false, said = null, friend = null } = {}) {
-  const t = toyOf(tid) || now.toys[0], c = colorOf(t, cid); if (!yard) { location.href = `/?t=${t.id}.${c.id}`; return; } S.said = said; S.friend = friend;
+  const t = toyOf(tid) || now.toys[0], c = colorOf(t, cid); if (!yard) { location.href = `/?t=${t.id}.${c.id}`; return; } S.said = said; S.friend = friend; if (!friend && $('.one').dataset.first) $('.one').textContent = $('.one').dataset.first;
   yard.setAttribute('aria-label', `개 눈높이의 ${FLOORS[S.floor].name}. ${josa(`${t.name} ${c.name}`, '가', '이')} 떨어져 있습니다. 톡톡 치거나, 화살표로 코를 옮기고 Enter로 뭅니다.`); Object.assign(S, { t, c, look: { shape: t.shape, colors: c.hex }, phase: 'fly', misses: 0, marks: [], turn: S.turn + 1 }); if (!keepFirst) S.first = null; if (!same) [S.x, S.y] = spot();
   look('dog'); $('.hint').textContent = '던졌습니다'; document.body.dataset.phase = 'look'; flyFrom = performance.now(); view.floor(S.floor); $('#say').innerHTML = opening(t, c, said); ask();
 }
@@ -97,7 +97,7 @@ const rustle = () => { noise(0.16, 3400 + Math.random() * 1600, 0.8, 0.16); navi
 function chomp() { const a = audio(); navigator.vibrate?.([14, 40, 22]); if (!a) return; for (const [t, f] of [[0, 620], [0.09, 880]]) { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, a.currentTime + t); o.frequency.exponentialRampToValueAtTime(f * 1.5, a.currentTime + t + 0.09); g.gain.setValueAtTime(0.0001, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.13, a.currentTime + t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + 0.15); o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.17); } }
 
 /* ── 4. 색 고르기 ───────────────────────────────────────────────── */
-const form = () => ({ floor: S.floor, chew: $('#chew')?.value || '', kg: +($('#kg')?.value || 0), find: $('#find')?.value || '', week: now.week });
+const form = () => ({ floor: S.floor, chew: $('#chew')?.value || '', kg: +($('#kg')?.value || 0), find: $('#find')?.value || '', box: saved.box });
 function list() { const L = $('#list'); if (!L) return; const f = form(); L.innerHTML = rows(boot.only ? now.toys.filter((t) => boot.only.includes(t.id) || f.find) : now.toys, f); $$('[data-floor-name]').forEach((e) => { e.textContent = FLOORS[S.floor].at; }); }
 function setFloor(k) { S.floor = k; saved.floor = k; $$('input[name=floor],input[name=floor2]').forEach((i) => { i.checked = i.value === k; }); view?.floor(k); list(); today(); }
 document.addEventListener('change', (e) => { const n = e.target; if (n.name === 'floor' || n.name === 'floor2') { setFloor(n.value); const kept = S.fit && $('[data-answer]') ? S.fit : ''; if (yard) throwToy(S.t.id, S.c.id); if (kept) showFit(kept); if (saved.box.length || saved.name) save(); } if (n.id === 'chew') { saved.chew = n.value; if (saved.box.length || saved.name) save(); list(); weekly(); refit(); } });
@@ -106,7 +106,7 @@ document.addEventListener('input', (e) => { const n = e.target; if (n.id === 'kg
 document.addEventListener('input', (e) => { if (e.target.id === 'find') list(); });
 const goYard = () => { yard?.focus({ preventScroll: true }); $('.hero')?.scrollIntoView({ behavior: still0 ? 'auto' : 'smooth', block: 'start' }); };
 /** 무는 힘, 바닥, 몸무게가 바뀌면 위의 답과 복사할 검색어도 함께 바꾼다 */
-const showFit = (chew) => { S.fit = chew; $('#say').innerHTML = betterHtml(now.toys, chew, S.floor, +saved.kg || 0, now.week); }, refit = () => { if (S.fit && $('[data-answer]')) { const c = $('#chew')?.value || saved.chew || S.fit; showFit(c); } };
+const showFit = (chew) => { S.fit = chew; $('#say').innerHTML = betterHtml(now.toys, chew, S.floor, +saved.kg || 0, now.week, saved.box); }, refit = () => { if (S.fit && $('[data-answer]')) { const c = $('#chew')?.value || saved.chew || S.fit; showFit(c); } };
 const say = (el, text) => { if (!el) return; el.textContent = text; };
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -115,10 +115,12 @@ document.addEventListener('click', async (e) => {
   else if (d.pick) { const p = now.picks[d.pick], t = toyOf(p.toy), c = p.color ? colorOf(t, p.color) : [...t.colors].sort((a, z) => gap(a.hex, S.floor).dog - gap(z.hex, S.floor).dog)[0]; audio(); goYard(); throwToy(t.id, c.id, { said: p }); }
   else if (d.fit) { saved.chew = d.fit; if ($('#chew')) { $('#chew').value = d.fit; list(); } if (saved.box.length || saved.name) save(); weekly(); showFit(d.fit); $('[data-answer]')?.focus({ preventScroll: true }); }
   else if (d.copy) { const was = b.dataset.was ||= b.textContent, ok = await copy(d.copy); b.textContent = ok ? `“${d.copy}” 복사함` : d.copy; setTimeout(() => { b.textContent = was; }, 2600); }
-  else if (d.box) { if (!saved.box.includes(d.box)) saved.box.push(d.box); b.textContent = save() ? '상자에 있음' : '저장이 막혀 있습니다'; { const [t, c] = d.box.split('.'), T = toyOf(t); b.setAttribute('aria-label', `${T.name} ${colorOf(T, c).name} ${b.textContent}`); } box(); }
-  else if (d.out) { saved.box = saved.box.filter((x) => x !== d.out); save(); box(); }
+  else if (d.box) { if (!saved.box.includes(d.box)) saved.box.push(d.box); const ok = save(); marks(); if (!ok) { b.textContent = '저장이 막혀 있습니다'; b.setAttribute('aria-label', '저장이 막혀 있습니다'); } box(); }
+  else if (d.out) { saved.box = saved.box.filter((x) => x !== d.out); save(); marks(); box(); }
   else if ('dare' in d) dare(b);
 });
+/** 상자 단추의 글과 이름을 실제 상자와 맞춘다 */
+function marks() { $$('[data-box]').forEach((b) => { const [t, c] = b.dataset.box.split('.'), T = toyOf(t), text = saved.box.includes(b.dataset.box) ? '상자에 있음' : '상자에 넣기'; b.textContent = text; b.setAttribute('aria-label', `${T.name} ${colorOf(T, c).name} ${text}`); }); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const a = Object.assign(document.createElement('textarea'), { value: t }); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* 복사가 막힌 브라우저 */ } a.remove(); return ok; } }
 /** 도전 링크: 같은 장난감, 같은 자리, 내 기록 */
 async function dare(b) { const u = new URL('/', location.origin); u.search = new URLSearchParams({ t: `${S.t.id}.${S.c.id}`, at: `${S.floor}.${Math.round(S.x * 100)}.${Math.round(S.y * 100)}`, ...(S.last?.how === 'find' ? { s: (S.last.ms / 1000).toFixed(1) } : {}) }); const text = S.last?.how === 'find' ? `나는 ${secs(S.last.ms)} 만에 물어 왔어. 강아지 눈으로 찾아봐.` : '강아지 눈으로 장난감 찾아봐. 나는 못 찾았어.';
@@ -153,7 +155,7 @@ async function dare(b) { const u = new URL('/', location.origin); u.search = new
   $('#cam-off').addEventListener('click', () => { stop(); preset('a'); });
   $('#photo').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { const b = await createImageBitmap(f); showStill(b, b.width, b.height, '우리 집'); $$('[data-pre]').forEach((k) => k.setAttribute('aria-pressed', false)); say($('#cam-note'), '사진은 이 휴대폰 안에서만 바꾸고 어디로도 보내지 않습니다.'); } catch { say($('#cam-note'), '이 사진 형식은 열지 못했습니다. 다른 사진을 골라 주세요.'); } e.target.value = ''; });
   const PRE = { a: ['lawn', 'kong-classic', 'red'], b: ['lawn', 'chuckit-ultra-ball', 'orange-blue'], c: ['wood', 'goughnuts-ring', 'green'], d: ['dry', 'west-paw-hurley', 'blue'] }, preset = (k) => { const [f, t, id] = PRE[k], T = toyOf(t), s = still(N, f, { shape: T.shape, colors: colorOf(T, id).hex }); showStill(s, N, N, `${FLOORS[f].name} 위 ${T.name}`); $$('[data-pre]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.pre === k)); };
-  $$('[data-pre]').forEach((b) => b.addEventListener('click', () => preset(b.dataset.pre))); $('#split').addEventListener('input', (e) => { C.split = e.target.value / 100; redraw(); });
+  $$('[data-pre]').forEach((b) => b.addEventListener('click', () => preset(b.dataset.pre))); $('#split').addEventListener('input', (e) => { C.split = e.target.value / 100; $$('.lensbox .eyes').forEach((n, i) => { n.hidden = i ? C.split > 0.8 : C.split < 0.2; }); redraw(); });
   $('#card').addEventListener('click', async () => { const b = $('#card'); b.disabled = true; try { const { eyeCard } = await import('./card.mjs'); say($('#cam-note'), await eyeCard({ image: C.clean, gap: C.gap, title: `${dogName()} 눈으로 본 ${C.name || '우리 집'}`, week: now.week })); } catch { say($('#cam-note'), '카드를 만들지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'); } b.disabled = false; });
   new IntersectionObserver((en) => { if (en.at(-1).isIntersecting) { if (!C.src && !C.stream) preset('a'); } else if (C.stream) { stop(); preset('a'); say($('#cam-note'), '화면에서 벗어나 카메라를 껐습니다.'); } else C.want++; }, { rootMargin: '120px' }).observe(c); // 지나치면 카메라를 끈다
   addEventListener('pagehide', stop);
@@ -166,14 +168,14 @@ function today() { const b = $('#today'); if (!b) return; const L = saved.box.ma
 function box() { today(); const n = $('#name'); if (n && document.activeElement !== n) n.value = saved.name || ''; }
 /** 첫 화면 맨 위 한 줄: 새 측정 주에 개가 보는 색을 말한 답이 나왔나, 우리 개에게 맞는 파랑·노랑이 답에 나왔나 */
 function weekly() { const el = $('#weekly'); if (!el) return; const w = now.log.at(-1), chew = $('#chew')?.value || saved.chew || '', isNew = lastWeek && lastWeek < now.week, fits = now.toys.filter((t) => t.now && (!chew || t.chew.includes(chew)) && t.colors.some((c) => /blue|yellow/.test(c.id))).map((t) => `${t.name} ${t.colors.find((c) => /blue|yellow/.test(c.id)).name}`);
-  el.innerHTML = `<strong>${isNew ? `${esc(dogName())}, 새 측정이 나왔습니다. ` : ''}${dots(now.week)} 측정 주</strong> <span>개가 잘 보는 색을 설명한 답은 이번 주 ${w.dogsight}편, 지금까지 ${now.total}편 중 ${now.dogsight}편.</span> ${fits.length ? `<span>이번 주 AI가 부른 장난감 가운데 ${chew ? `${CHEW[chew]}에게 맞고 ` : ''}파랑이나 노랑으로 살 수 있는 것은 ${esc(fits.slice(0, 2).join(', '))}입니다.</span> ` : ''}<a href="/found/#log">주마다 보기</a>`; }
+  el.innerHTML = `<strong>${isNew ? `${esc(dogName())}, 새 측정이 나왔습니다. ` : ''}${dots(now.week)} 측정 주</strong> <span>개가 잘 보는 색을 설명한 답은 이번 주 ${w.dogsight}편, 지금까지 ${now.total}편 중 ${now.dogsight}편.</span> ${fits.length ? `<span>이번 주 AI가 부른 장난감 가운데 ${chew ? `${CHEW[chew]}에게 맞고 ` : ''}파랑이나 노랑으로 살 수 있는 것은 ${esc(fits.join(', '))}입니다.</span> ` : ''}<a href="/found/#log">주마다 보기</a>`; }
 $('#save')?.addEventListener('click', () => { saved.name = $('#name').value.trim().slice(0, 12); saved.chew = $('#chew')?.value || ''; saved.kg = kgOk(+($('#kg')?.value || 0)) ? $('#kg').value : ''; saved.floor = S.floor; say($('#save-note'), save() ? `저장했습니다. 다음에 열면 ${josa(dogName(), '', '이')}의 바닥과 새 측정 소식부터 보여 드립니다.` : '이 브라우저는 저장이 막혀 있습니다.'); weekly(); });
 
 /* ── 8. 시작 ────────────────────────────────────────────────────── */
 if (saved.chew && $('#chew')) $('#chew').value = saved.chew; if (saved.kg && $('#kg')) $('#kg').value = saved.kg;
 { const p = new URLSearchParams(location.search), m = (p.get('t') || '').match(/^([a-z-]+)\.([a-z-]+)$/), a = (p.get('at') || '').match(/^(lawn|dry|wood|dusk)\.(\d{1,2})\.(\d{1,2})$/), s = /^\d{1,3}(\.\d)?$/.test(p.get('s')) && m && a ? Number(p.get('s')) : 0, friend = s > 0 ? { s, by: '친구' } : null;
   if (a) S.floor = a[1]; else if (!boot.floor && saved.floor && yard) S.floor = saved.floor; fit(); if (a) { S.x = Math.min(0.9, Math.max(0.08, a[2] / 100)); S.y = Math.min(0.88, Math.max(0.36, a[3] / 100)); }
-  if (friend && yard) $('.one').textContent = `친구의 기록은 ${s}초. 같은 자리에 던졌습니다`;
+  if (friend && yard) $('.one').dataset.first = $('.one').textContent; if (friend && yard) $('.one').textContent = `친구의 기록은 ${s}초. 같은 자리에 던졌습니다`;
   setFloor(S.floor); if (yard) throwToy(m && toyOf(m[1]) ? m[1] : boot.toy, m ? m[2] : boot.color, { same: true, friend }); box(); weekly(); }
 if (yard) new ResizeObserver(fit).observe(yard.parentElement);
 if (demo === 'empty' && $('#find')) { $('#find').value = '없는 장난감'; list(); notice('empty', '없는 장난감'); }

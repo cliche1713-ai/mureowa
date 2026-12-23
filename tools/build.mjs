@@ -8,7 +8,7 @@ const read = (f) => JSON.parse(fs.readFileSync(f)), db = read('data/genrank_toys
 /* 1. 답변에서 세기 */
 const A = db.answers, week = db.weeks.at(-1), W = dots(week), next = new Date(Date.parse(week) + 7 * 864e5).toISOString().slice(0, 10), Q = Object.entries(db.questions), isDog = (a) => db.questions[a.q].dogOnly, dogA = A.filter(isDog);
 const has = (a, k) => a.colors.some((c) => c.kind === k), n = (k, L = A) => L.filter((a) => has(a, k)).length, sight = n('dogsight'), sightDog = n('dogsight', dogA), colored = A.filter((a) => a.colors.length).length, wear = n('wear'), grade = n('grade');
-const quotes = (k) => A.flatMap((a) => a.colors.filter((c) => c.kind === k).map((c) => ({ ...c, a }))).reverse(), by = (a) => aiName(a.ai), qText = (q) => db.questions[q].text;
+const quotes = (k) => A.flatMap((a) => a.colors.filter((c) => c.kind === k).map((c) => ({ ...c, a }))).reverse(), by = (a) => esc(aiName(a.ai)), qText = (q) => db.questions[q].text;
 const cite = (a) => `${by(a)}, ${dots(a.week)} 측정 주. 출처: GenRank.com <a href="${gq(a.q)}" rel="noopener">질문 “${esc(qText(a.q))}”</a>`;
 const PICK = { 'kong-classic': /단계별로 선택/, 'goughnuts-ring': /표시가 드러나면 치우도록/, 'chuckit-ultra-ball': /주황색\/파란색 디자인/, 'kong-extreme': /검은색 고무\)부터/, 'kong-puppy': /KONG Puppy.*핑크/ };
 const toys = off.toys.map((t) => { const L = A.filter((a) => a.toys.includes(t.id)), cand = [...A.flatMap((a) => a.colors.filter((c) => PICK[t.id]?.test(c.quote)).map((c) => ({ text: c.quote, a, s: 5 }))), ...L.flatMap((a) => a.colors.filter((c) => new RegExp(t.match, 'i').test(c.quote) && (c.kind !== 'name' || PICK[t.id]?.test(c.quote))).map((c) => ({ text: c.quote, a, s: PICK[t.id]?.test(c.quote) ? 3 : 1 }))), ...L.filter((a) => a.say[t.id]).map((a) => ({ text: a.say[t.id], a, s: PICK[t.id]?.test(a.say[t.id]) ? 2 : 0 }))].filter((c) => c.text.length < 130 && /[가-힣]/.test(c.text) && !/:$/.test(c.text) && !/moderate|\[|보다 /.test(c.text)).sort((x, y) => y.s - x.s || y.a.week.localeCompare(x.a.week));
@@ -63,7 +63,7 @@ const kindRow = (k, c, extra = '') => { const q = quotes(k)[0]; return `<li><b>$
 const found = (full = false) => `<section class="wrap" id="found"><h2>색 이야기가 나온 ${colored}편 중 개가 보는 색을 설명한 답은 ${sight}편</h2>
 <div class="count"><p class="n">${sightDog}<small>편</small></p><div><p class="lead">강아지 장난감을 추천해 달라는 질문에 나온 AI 답변 <strong>${dogA.length}편</strong> 가운데 분류 규칙으로 찾은, 개가 어떤 색을 잘 보는지 설명한 답의 수입니다. 반려동물 장난감 일반 질문까지 넓힌 <strong>${A.length}편</strong>에서는 ${sight}편이었습니다. 나머지 색 이야기는 씹는 강도, 바꿀 때를 알리는 표시, 제품 이름과 함께 나왔습니다.</p></div></div>
 <figure style="margin-top:20px">${field([...dogA, ...A.filter((a) => !isDog(a))], `답 ${A.length}편 중 개가 보는 색을 설명한 답 ${sight}편`)}<figcaption class="src">풀 한 포기가 답 한 편. 짙은 풀은 색이나 시인성 이야기가 나온 답 ${colored}편, 파란 풀은 개가 보는 색을 설명한 답. 한 답이 두 갈래에 들 수 있습니다.</figcaption></figure>
-<ul class="kinds">${kindRow('grade', grade)}${kindRow('wear', wear, `. 그중 ${A.filter((a) => a.colors.some((c) => c.kind === 'wear' && /빨간|붉은/.test(c.quote))).length}편이 빨간색이라고 말함`)}${kindRow('name', A.filter((a) => a.colors.length && !a.colors.some((c) => c.kind !== 'name')).length, '만 말함')}${kindRow('dogsight', sight)}</ul>
+<ul class="kinds">${kindRow('grade', grade)}${kindRow('wear', wear, `. 그중 ${A.filter((a) => a.colors.some((c) => c.kind === 'wear' && /빨간|붉은/.test(c.quote))).length}편이 빨간색이라고 말함`)}${kindRow('name', A.filter((a) => a.colors.length && !a.colors.some((c) => c.kind !== 'name')).length, '만 있음')}${kindRow('dogsight', sight)}</ul>
 <div class="maker">${off.makerSays.map((m) => `<div><blockquote lang="en">“${esc(m.quote)}”</blockquote><p>${esc(m.ko)}</p><p class="src">${esc(m.maker)} <a href="${m.url}" rel="noopener">제조사 페이지</a></p></div>`).join('')}</div>
 ${full ? '' : '<p style="margin-top:16px"><a class="link" href="/found/">문장과 세는 방법 모두 보기</a></p>'}</section>`;
 const said = picks.length ? `<section class="wrap" id="week"><h2>이번 주 AI의 말을 골라 던지기</h2><p class="lead">${W} 측정 주의 답에서 장난감을 말한 문장입니다. 고르면 그 장난감이 잔디에 떨어집니다. 매주 바뀝니다.</p><ul class="picks">${picks.map((p, i) => pickHtml(p, i, toys.find((t) => t.id === p.toy))).join('')}</ul></section>` : '';
@@ -115,7 +115,7 @@ page({ url: '/how/', crumbs: [['바꾼 방법', '/how/']], title: '개 눈에 �
 page({ url: '/404.html', hidden: true, title: '물고 올 것이 없습니다', desc: '주소가 바뀌었거나 없는 쪽입니다. 처음으로 돌아가 잔디밭에서 장난감을 찾아보세요.', og: { file: 'home' }, body: '<div class="wrap"><h1>여기는 풀뿐입니다</h1><p class="lead">주소가 바뀌었거나 없는 쪽입니다.</p><p style="margin-top:16px"><a class="btn" href="/">잔디밭으로 돌아가기</a></p></div>' });
 
 /* 6. 쓰기 */
-fs.rmSync(OUT, { recursive: true, force: true }); const put = (f, d) => { const p = path.join(OUT, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d); };
+/* 있던 파일은 덮어쓴다. 폴더를 지우지 않는다 */ const put = (f, d) => { const p = path.join(OUT, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d); };
 for (const p of pages) put(decodeURIComponent(p.url.endsWith('/') ? `${p.url}index.html` : p.url), p.html);
 for (const [f, s] of SRC) put(f, s.replace(/(from|import\() ?'\.\/([a-z]+)\.mjs'/g, (m, a, b) => `${a}${a === 'from' ? ' ' : ''}'./${b}.mjs?${V}'`));
 put('data/now.json', JSON.stringify(now)); put('data/genrank_toys.json', JSON.stringify(db)); put('data/official_toys.json', JSON.stringify(off));
