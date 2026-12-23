@@ -52,7 +52,7 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 | 18. 브랜드·카테고리·질문별 주소 | [{{tools/build.mjs|for (const t of toys) { const L}}] 제품, [{{tools/build.mjs|for (const e of ents) { const }}] 브랜드, [{{tools/build.mjs|{ const url = `/c/${CAT}/`}}] 카테고리, [{{tools/build.mjs|for (const [s, q] of Q) { const L}}] 질문 | 아래 목록 |
 | 19. GenRank.com 링크 | [{{src/view.mjs|export const gq}}] | 문장마다 |
 | 20. 측정 주 | [{{src/view.mjs|export const quoteHtml}}] | 문장마다 |
-| 21. 저장과 갱신 | [{{tools/refresh.mjs|store.weeks.includes(done)}}] 새 주만 받음 | [docs/refresh.md](docs/refresh.md) |
+| 21. 저장과 갱신 | [{{tools/refresh.mjs|store.weeks.includes(done)}}] 새 주만 받음, [{{tools/refresh.mjs|for (const slug of Object.ke}}] 쌓고 저장 | [docs/refresh.md](docs/refresh.md) |
 | 22. 키 비노출 | [{{tools/refresh.mjs|process.env.GENRANK_API_KEY}}] 환경 변수에서만 | |
 | 23. 빈 결과·느림·오류 안내 | [{{src/app.mjs|const NOTICE}}] 네 가지 문구, [{{src/app.mjs|async function loadNow}}] 판단 | 아래 표 |
 | 24. README | 이 문서 | |
