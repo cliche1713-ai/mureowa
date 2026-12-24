@@ -13,9 +13,48 @@ npm ci
 npm run build     # data/ → dist/ (키 없이 됩니다)
 npm start         # http://127.0.0.1:4120/
 npm test
+PLAYWRIGHT=... CHROMIUM=... node tools/phone-check.cjs https://mureowa.kms.hertalab.com   # 폭마다 배치 재기
 PLAYWRIGHT=... CHROMIUM=... node tests/browser.cjs   # 실제 브라우저로 모든 쪽과 안내 네 가지 확인
 GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습니다
 ```
+
+## 찾은 것
+
+- 강아지 장난감을 물은 AI 답 329편 가운데 규칙으로 찾은, 개가 잘 보는 색을 설명한 답은 0편. 반려동물 장난감 일반 질문까지 넓힌 395편에서는 1편.
+- 전체 395편 가운데 규칙으로 찾은, 색이나 시인성을 말한 답은 65편. 그중 31편은 한 문장 안에서 색을 단단함이나 세게 무는 개와 함께 말한 것(판매처 상품명을 그대로 옮긴 줄은 빼고 셈), 11편은 색을, 장난감을 치우거나 바꾸는 일과 함께 말한 것이었습니다. 모두 395편 기준이고, 한 답이 두 갈래에 함께 들 수 있고, 규칙이 놓친 문장이 있을 수 있습니다.
+- KONG은 제조사가 “each color represents a different chewing ability”라고 적었고, Goughnuts의 빨간 속은 “a mechanism for the dog owner to see”입니다.
+- 초록 잔디 위 빨강의 색 차이는 사람 눈 86, 개 눈 화면 15. 하늘색은 77과 73.
+
+개의 눈을 그대로 옮긴 것이 아니라 사람의 적록 색각 변환식(Machado 외, 2009)을 빌린 근사입니다. 개는 냄새와 움직임으로도 찾습니다. 한계는 [/how/](https://mureowa.kms.hertalab.com/how/)에 있습니다.
+
+## 휴대폰에서 잰 값
+
+| 폭 × 높이 | 가로 넘침 | 44px보다 낮은 단추 | 15px보다 작은 글자 | 제목 아래 | ‘사람 눈’ 단추 아래 | 첫 화면 안 |
+|---|---:|---:|---:|---:|---:|---|
+| 320 × 640 | 0 | 0 | 0 | 86px | 464px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
+| 360 × 800 | 0 | 0 | 0 | 91px | 589px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
+| 390 × 844 | 0 | 0 | 0 | 91px | 633px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
+| 414 × 896 | 0 | 0 | 0 | 91px | 679px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
+| 768 × 1024 | 0 | 0 | 0 | 104px | 751px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
+| 1280 × 800 | 0 | 0 | 0 | 104px | 571px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
+
+열 쪽을 모두 잰 값과 폭별 사진은 [docs/phone-check.md](docs/phone-check.md)에 있습니다. 재는 도구는 [tools/phone-check.cjs:31](tools/phone-check.cjs#L31)입니다.
+
+| 320 | 390 | 질문별 근거표(390) |
+|---|---|---|
+| ![320](docs/phone/home-320.png) | ![390](docs/phone/home-390.png) | ![표](docs/phone/table-390.png) |
+
+## 코드 구조
+
+| 파일 | 하는 일 |
+|---|---|
+| `tools/site/data.mjs` | GenRank.com 답에서 편수와 문장을 셈 |
+| `tools/site/layout.mjs` | 쪽마다 다른 제목, 설명, 대표 주소, 공유 그림을 넣는 틀 |
+| `tools/site/finding.mjs` | 질문별 근거표와 두 눈으로 잰 색 |
+| `tools/pages/*.mjs` | 첫 화면, 질문, 브랜드, 제품, 카테고리, 바닥 쪽 |
+| `tools/site/og.mjs` | 쪽마다 다른 `/og/<쪽>.png` |
+| `src/app.mjs`, `src/scene.mjs` | 화면 동작과 잔디밭 그림 |
+| `src/vision.mjs`, `src/extract.mjs` | 색각 변환과 색 차이, 색 문장 분류 |
 
 ## 쓴 GenRank.com API v2 경로
 
@@ -32,29 +71,29 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
 
 | 조건 | 코드 | 화면 |
 |---|---|---|
-| 1. 많이 나온 형식이 아님 | [src/app.mjs:58](src/app.mjs#L58) 던지고 찾는 잔디밭 | [/](https://mureowa.kms.hertalab.com/) |
-| 2. 다른 작품과 다른 결과 | [src/view.mjs:23](src/view.mjs#L23) 바닥마다 튀는 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
-| 3. 알리고 싶은 새로움 | [src/app.mjs:64](src/app.mjs#L64) 누르면 사람 눈 | [/](https://mureowa.kms.hertalab.com/) |
-| 4. 다른 자료·기기 기능과 엮음 | [src/vision.mjs:4](src/vision.mjs#L4) 색각 변환식, [src/app.mjs:154](src/app.mjs#L154) 카메라, [data/official_toys.json:30](data/official_toys.json#L30) 제조사 색 | [/#cam](https://mureowa.kms.hertalab.com/#cam) |
-| 5. 핵심 결과가 API 응답 | [tools/build.mjs:19](tools/build.mjs#L19) 이번 주 AI 문장, [src/app.mjs:116](src/app.mjs#L116) 고른 문장의 장난감을 던짐, [tools/refresh.mjs:23](tools/refresh.mjs#L23) 받기, [src/ingest.mjs:10](src/ingest.mjs#L10) 쌓기, [src/app.mjs:30](src/app.mjs#L30) 화면이 읽기 | [/#week](https://mureowa.kms.hertalab.com/#week), [/data/now.json](https://mureowa.kms.hertalab.com/data/now.json) |
-| 6. 고유 발견과 근거 | [src/extract.mjs:3](src/extract.mjs#L3) 색 문장 분류 | [/found/](https://mureowa.kms.hertalab.com/found/) |
+| 1. 많이 나온 형식이 아님 | [src/app.mjs:219](src/app.mjs#L219) 던지고 찾는 잔디밭 | [/](https://mureowa.kms.hertalab.com/) |
+| 2. 다른 작품과 다른 결과 | [src/view.mjs:96](src/view.mjs#L96) 바닥마다 튀는 색 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
+| 3. 알리고 싶은 새로움 | [src/app.mjs:274](src/app.mjs#L274) 누르면 사람 눈 | [/](https://mureowa.kms.hertalab.com/) |
+| 4. 다른 자료·기기 기능과 엮음 | [src/vision.mjs:4](src/vision.mjs#L4) 색각 변환식, [src/app.mjs:920](src/app.mjs#L920) 카메라, [data/official_toys.json:30](data/official_toys.json#L30) 제조사 색 | [/#cam](https://mureowa.kms.hertalab.com/#cam) |
+| 5. 핵심 결과가 API 응답 | [tools/site/data.mjs:124](tools/site/data.mjs#L124) 이번 주 AI 문장, [src/app.mjs:614](src/app.mjs#L614) 고른 문장의 장난감을 던짐, [tools/refresh.mjs:57](tools/refresh.mjs#L57) 받기, [src/ingest.mjs:44](src/ingest.mjs#L44) 쌓기, [src/app.mjs:104](src/app.mjs#L104) 화면이 읽기 | [/#week](https://mureowa.kms.hertalab.com/#week), [/data/now.json](https://mureowa.kms.hertalab.com/data/now.json) |
+| 6. 고유 발견과 근거 | [tools/site/finding.mjs:57](tools/site/finding.mjs#L57) 질문별 근거표, [tools/site/finding.mjs:88](tools/site/finding.mjs#L88) 두 눈으로 잰 색, [src/extract.mjs:16](src/extract.mjs#L16) 색 문장 분류 | [/#found](https://mureowa.kms.hertalab.com/#found), [/found/](https://mureowa.kms.hertalab.com/found/) |
 | 7. 사람과 순간 | 결제 직전 색 고르기, 산책 전 장난감 챙기기 | [/#box](https://mureowa.kms.hertalab.com/#box) |
-| 8. 첫 화면 한 줄 | [tools/build.mjs:85](tools/build.mjs#L85) | [/](https://mureowa.kms.hertalab.com/) |
-| 9. 바로 쓰고 다시 옴 | [src/app.mjs:172](src/app.mjs#L172) 새 측정 소식, [src/app.mjs:168](src/app.mjs#L168) 오늘 챙길 장난감 | [/#box](https://mureowa.kms.hertalab.com/#box) |
-| 10. 실제 자료로 의미 있는 결과 | [tools/build.mjs:90](tools/build.mjs#L90) 제품 쪽, [src/view.mjs:47](src/view.mjs#L47) | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
-| 11. 고른 것에 따라 달라짐 | [src/app.mjs:101](src/app.mjs#L101) 바닥·무는 힘·몸무게·검색어를 읽음, [src/app.mjs:103](src/app.mjs#L103) 바닥 바꾸기, [src/view.mjs:23](src/view.mjs#L23) 목록 순서 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
-| 12. 결과 뒤 할 일 | [src/app.mjs:118](src/app.mjs#L118) 살 이름 복사, [src/app.mjs:127](src/app.mjs#L127) 친구에게 던지기, [src/card.mjs:4](src/card.mjs#L4) 카드 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
-| 13. 흔한 AI 디자인 회피 | [src/style.css:7](src/style.css#L7) 두 색과 먹색만 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) |
-| 14. 구체적인 문구 | [src/view.mjs:34](src/view.mjs#L34), [src/view.mjs:47](src/view.mjs#L47) | [/](https://mureowa.kms.hertalab.com/) |
-| 15. 휴대폰 완성도 | [tools/build.mjs:42](tools/build.mjs#L42) 첫 HTML에 꾸밈 규칙을 넣는 곳, [src/style.css:55](src/style.css#L55) 폭별 규칙 | 아래 표, [docs/phone-check.md](docs/phone-check.md) |
-| 16. 색인과 첫 HTML 본문 | [tools/build.mjs:31](tools/build.mjs#L31) 정적 생성, [tools/build.mjs:122](tools/build.mjs#L122) | [/robots.txt](https://mureowa.kms.hertalab.com/robots.txt) |
-| 17. 쪽마다 제목·설명·공유 그림 | [tools/build.mjs:35](tools/build.mjs#L35) 제목과 설명, [tools/build.mjs:39](tools/build.mjs#L39) 공유 그림 | [/og/home.png](https://mureowa.kms.hertalab.com/og/home.png) |
-| 18. 브랜드·카테고리·질문별 주소 | [tools/build.mjs:88](tools/build.mjs#L88) 제품, [tools/build.mjs:91](tools/build.mjs#L91) 브랜드, [tools/build.mjs:94](tools/build.mjs#L94) 카테고리, [tools/build.mjs:96](tools/build.mjs#L96) 질문 | 아래 목록 |
-| 19. GenRank.com 링크 | [src/view.mjs:6](src/view.mjs#L6) | 문장마다 |
-| 20. 측정 주 | [src/view.mjs:63](src/view.mjs#L63) | 문장마다 |
-| 21. 저장과 갱신 | [tools/refresh.mjs:21](tools/refresh.mjs#L21) 새 주만 받음, [tools/refresh.mjs:30](tools/refresh.mjs#L30) 쌓기, [tools/refresh.mjs:31](tools/refresh.mjs#L31) 저장 | [docs/refresh.md](docs/refresh.md) |
-| 22. 키 비노출 | [tools/refresh.mjs:4](tools/refresh.mjs#L4) 환경 변수에서만 | |
-| 23. 빈 결과·느림·오류 안내 | [src/app.mjs:11](src/app.mjs#L11) 네 가지 문구, [src/app.mjs:25](src/app.mjs#L25) 판단 | 아래 표 |
+| 8. 첫 화면 한 줄 | [tools/pages/home.mjs:40](tools/pages/home.mjs#L40) | [/](https://mureowa.kms.hertalab.com/) |
+| 9. 바로 쓰고 다시 옴 | [tools/site/sections.mjs:40](tools/site/sections.mjs#L40) 칠 곳을 보여 주는 앞발, [tools/site/sections.mjs:54](tools/site/sections.mjs#L54) 오늘 갈 바닥, [src/app.mjs:1078](src/app.mjs#L1078) 상자에 담은 장난감의 주간 변화, [src/app.mjs:1035](src/app.mjs#L1035) 오늘 챙길 장난감 | [/](https://mureowa.kms.hertalab.com/), [/#box](https://mureowa.kms.hertalab.com/#box) |
+| 10. 실제 자료로 의미 있는 결과 | [tools/pages/toy.mjs:45](tools/pages/toy.mjs#L45) 제품 쪽, [src/view.mjs:231](src/view.mjs#L231) | [/b/kong-classic/](https://mureowa.kms.hertalab.com/b/kong-classic/) |
+| 11. 고른 것에 따라 달라짐 | [src/app.mjs:507](src/app.mjs#L507) 바닥·무는 힘·몸무게·검색어를 읽음, [src/app.mjs:529](src/app.mjs#L529) 바닥 바꾸기, [src/view.mjs:96](src/view.mjs#L96) 목록 순서 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
+| 12. 결과 뒤 할 일 | [src/app.mjs:633](src/app.mjs#L633) 살 이름 복사, [src/app.mjs:686](src/app.mjs#L686) 친구에게 던지기, [src/card.mjs:4](src/card.mjs#L4) 카드 | [/#colors](https://mureowa.kms.hertalab.com/#colors) |
+| 13. 흔한 AI 디자인 회피 | [src/style.css:23](src/style.css#L23) 두 색과 먹색만 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) |
+| 14. 구체적인 문구 | [src/view.mjs:181](src/view.mjs#L181), [src/view.mjs:231](src/view.mjs#L231) | [/](https://mureowa.kms.hertalab.com/) |
+| 15. 휴대폰 완성도 | [tools/site/layout.mjs:107](tools/site/layout.mjs#L107) 첫 HTML에 꾸밈 규칙을 넣는 곳, [src/style.css:819](src/style.css#L819) 폭별 규칙 | 위 표, [docs/phone-check.md](docs/phone-check.md) |
+| 16. 색인과 첫 HTML 본문 | [tools/site/layout.mjs:97](tools/site/layout.mjs#L97) 정적 생성, [tools/build.mjs:67](tools/build.mjs#L67) | [/robots.txt](https://mureowa.kms.hertalab.com/robots.txt) |
+| 17. 쪽마다 제목·설명·공유 그림 | [tools/site/layout.mjs:38](tools/site/layout.mjs#L38) 제목과 설명, [tools/site/layout.mjs:49](tools/site/layout.mjs#L49) 공유 그림 | [/og/home.png](https://mureowa.kms.hertalab.com/og/home.png) |
+| 18. 브랜드·카테고리·질문별 주소 | [tools/pages/question.mjs:20](tools/pages/question.mjs#L20) 질문, [tools/pages/questions.mjs:6](tools/pages/questions.mjs#L6) 질문 목록, [tools/pages/brand.mjs:8](tools/pages/brand.mjs#L8) 브랜드, [tools/pages/toy.mjs:15](tools/pages/toy.mjs#L15) 제품, [tools/pages/category.mjs:7](tools/pages/category.mjs#L7) 카테고리 | [/q/](https://mureowa.kms.hertalab.com/q/), 아래 목록 |
+| 19. GenRank.com 링크 | [src/view.mjs:12](src/view.mjs#L12) 정식 주소 세 가지, [src/view.mjs:17](src/view.mjs#L17) 구역마다 붙는 출처 줄 | 구역과 장난감, 문장마다 |
+| 20. 측정 주 | [src/view.mjs:309](src/view.mjs#L309) | 문장마다 |
+| 21. 저장과 갱신 | [tools/refresh.mjs:50](tools/refresh.mjs#L50) 새 주만 받음, [tools/refresh.mjs:74](tools/refresh.mjs#L74) 쌓기, [tools/refresh.mjs:80](tools/refresh.mjs#L80) 저장 | [docs/refresh.md](docs/refresh.md) |
+| 22. 키 비노출 | [tools/refresh.mjs:6](tools/refresh.mjs#L6) 환경 변수에서만 | |
+| 23. 빈 결과·느림·오류 안내 | [src/app.mjs:32](src/app.mjs#L32) 네 가지 문구, [src/app.mjs:97](src/app.mjs#L97) 판단 | 아래 표 |
 | 24. README | 이 문서 | |
 
 ## 안 될 때
@@ -94,28 +133,6 @@ GENRANK_API_KEY=... npm run refresh   # 새 측정 주가 있을 때만 받습�
   - [https://mureowa.kms.hertalab.com/floor/wood/](https://mureowa.kms.hertalab.com/floor/wood/)
   - [https://mureowa.kms.hertalab.com/floor/dusk/](https://mureowa.kms.hertalab.com/floor/dusk/)
 - 전체: [https://mureowa.kms.hertalab.com/sitemap.xml](https://mureowa.kms.hertalab.com/sitemap.xml)
-
-## 찾은 것
-
-- 강아지 장난감을 물은 AI 답 329편 가운데 개가 잘 보는 색을 설명한 답은 0편. 반려동물 장난감 일반 질문까지 넓힌 395편에서는 1편.
-- 전체 395편 가운데 규칙으로 찾은, 색이나 시인성을 말한 답은 65편. 그중 31편은 한 문장 안에서 색을 씹는 강도와 이어 말한 것(판매처 상품명을 그대로 옮긴 줄은 빼고 셈), 11편은 색으로 바꿀 때를 알린 것이었습니다. 모두 395편 기준이고, 한 답이 두 갈래에 함께 들 수 있습니다.
-- KONG은 제조사가 “each color represents a different chewing ability”라고 적었고, Goughnuts의 빨간 속은 “a mechanism for the dog owner to see”입니다.
-- 초록 잔디 위 빨강의 색 차이는 사람 눈 86, 개 눈 화면 15. 하늘색은 77과 73.
-
-개의 눈을 그대로 옮긴 것이 아니라 사람의 적록 색각 변환식(Machado 외, 2009)을 빌린 근사입니다. 개는 냄새와 움직임으로도 찾습니다. 한계는 [/how/](https://mureowa.kms.hertalab.com/how/)에 있습니다.
-
-## 휴대폰에서 잰 값
-
-| 폭 × 높이 | 가로 넘침 | 44px보다 낮은 단추 | 15px보다 작은 글자 | 제목 아래 | ‘사람 눈’ 단추 아래 | 첫 화면 안 |
-|---|---:|---:|---:|---:|---:|---|
-| 320 × 640 | 0 | 0 | 0 | 86px | 464px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
-| 360 × 800 | 0 | 0 | 0 | 91px | 589px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
-| 390 × 844 | 0 | 0 | 0 | 91px | 633px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
-| 414 × 896 | 0 | 0 | 0 | 91px | 679px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
-| 768 × 1024 | 0 | 0 | 0 | 104px | 751px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
-| 1280 × 800 | 0 | 0 | 0 | 104px | 571px | 제목, 잔디밭, 단추가 밀지 않고 보임 |
-
-여덟 쪽을 모두 잰 값은 [docs/phone-check.md](docs/phone-check.md)에 있습니다.
 
 ## 자료와 글꼴
 
