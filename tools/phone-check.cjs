@@ -22,6 +22,7 @@ const PAGES = [
   '/floor/wood/',
   '/found/',
   '/how/',
+  '/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/',
 ];
 const TAPS =
   'button, select, input:not([type=radio]):not([type=file]), .btn, .link, .chips label, ' +
@@ -41,7 +42,7 @@ function measure(taps) {
   const hasText = (e) =>
     [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
   const over = all.filter((e) => box(e).right > width + 0.5 || box(e).left < -0.5);
-  const tap = all.filter((e) => e.matches(taps) && box(e).height < 43.5);
+  const tap = all.filter((e) => e.matches(taps) && box(e).height < 44);
   const small = all.filter((e) => hasText(e) && parseFloat(getComputedStyle(e).fontSize) < 15);
   const cut = all.filter(
     (e) =>
@@ -69,6 +70,32 @@ function measure(taps) {
   };
 }
 
+/** 첫 화면, 근거표, 색 고르기, 카메라를 찍고, 어느 폭에서든 장난감을 찾은 상태로 끝낸다 */
+async function takePhotos(page, w) {
+  const save = (name) => page.screenshot({ path: `docs/phone/${name}-${w}.png` });
+  await page.evaluate(() => (document.documentElement.style.scrollBehavior = 'auto'));
+  await save('home');
+  const parts = [
+    ['.ask-table', 'table'],
+    ['#colors', 'colors'],
+    ['#cam', 'cam'],
+  ];
+  for (const [id, name] of w < 700 ? parts : []) {
+    const top = await page.evaluate((s) => {
+      const e = document.querySelector(s);
+      return (e.previousElementSibling.closest('h3') || e).offsetTop;
+    }, id);
+    await page.evaluate((y) => scrollTo(0, y - 12), top);
+    await page.waitForTimeout(700);
+    await save(name);
+  }
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click('#eye');
+  await page.waitForSelector('.duo');
+  await page.waitForTimeout(900);
+  if (w < 700) await save('result');
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
   fs.mkdirSync('docs/phone', { recursive: true });
@@ -87,10 +114,8 @@ function measure(taps) {
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(900);
         rows.push({ p, w, h, ...(await page.evaluate(measure, TAPS)) });
-        if (p === '/') await page.screenshot({ path: `docs/phone/home-${w}.png` });
-        if (p === '/' && w < 700) {
-          await page.locator('.ask-table').screenshot({ path: `docs/phone/table-${w}.png` });
-        }
+        if (p === '/') await takePhotos(page, w);
+        if (p === '/') rows.push({ p: '/ 찾은 뒤', w, h, ...(await page.evaluate(measure, TAPS)) });
       }
       return rows;
     }),

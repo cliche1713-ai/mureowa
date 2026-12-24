@@ -1,9 +1,13 @@
-// 물어 와! 화면 동작.
+// 물어 와! 화면 동작. 쪽마다 다른 시작값과 그 HTML을 만든 주는 #boot에 있다.
 import { FLOORS, dogPixels, deltaE, gap, level } from './vision.mjs';
 import { Yard, toyR, still, drawToy, HORIZON } from './scene.mjs';
 import {
   rows,
   verdict,
+  duoHtml,
+  versus,
+  record,
+  dareText,
   quoteHtml,
   nearly,
   betterHtml,
@@ -18,13 +22,57 @@ import {
   weekChange,
   sourceLine,
   genrankBrand,
-  genrankQuestion,
   genrankCategory,
+  origin,
   CATEGORY,
 } from './view.mjs';
 
+/* 이 HTML을 만든 답(/now-<주>-<판>.mjs). 판마다 파일이 따로라, 옛 HTML은 늘 자기 답을 읽는다 */
 const boot = JSON.parse(document.querySelector('#boot').textContent);
-let now = boot.now;
+if (boot.data) boot.now = await firstData();
+boot.week ||= boot.now.week; // 답을 HTML에 직접 넣던 옛 판이 열려 있을 때
+const now = boot.now;
+/** 답 파일을 못 받으면 같은 판의 now.json으로 갈음하고, 그것도 안 되면 다시 읽을 길을 보여 준다 */
+async function firstData() {
+  const hint = document.querySelector('.hint');
+  const slow = setTimeout(() => {
+    if (hint) hint.textContent = '장난감을 받아 오는 중입니다';
+  }, 2000);
+  const within = (work) => {
+    let timer;
+    const late = new Promise((_, no) => {
+      timer = setTimeout(no, 6000, new Error('6초를 넘김'));
+    });
+    return Promise.race([work, late]).finally(() => clearTimeout(timer));
+  };
+  const fit = (n) => {
+    if (!sound(n) || n.week !== boot.week || n.version !== boot.version)
+      throw new Error('이 쪽과 맞는 자료가 아님');
+    return n;
+  };
+  const saved = async () => {
+    const r = await fetch('/data/now.json', { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error(`응답 ${r.status}`);
+    return r.json();
+  };
+  try {
+    return fit((await within(import(boot.data))).default); // 이 HTML을 만든 주의 답
+  } catch {
+    try {
+      return fit(await within(saved()));
+    } catch (e) {
+      const again = '<a href="">다시 읽기</a>';
+      if (hint) hint.innerHTML = `장난감 자료를 읽지 못했습니다. ${again}`;
+      document.querySelector('#state').innerHTML =
+        '<div class="note" data-state="api" role="alert">' +
+        '<strong>장난감 자료를 읽지 못했습니다</strong><p>연결을 확인하고 ' +
+        `${again}를 눌러 주세요. 아래 글과 표는 그대로 볼 수 있습니다.</p></div>`;
+      throw e;
+    }
+  } finally {
+    clearTimeout(slow);
+  }
+}
 
 /* ── 1. 안 될 때 화면에 알리는 네 가지 ──────────────────────────────
    시험 주소: /?demo=empty  /?demo=slow  /?demo=api  /?demo=nocam  */
@@ -36,7 +84,7 @@ const NOTICE = {
   ], // 빈 검색 결과
   slow: () => [
     '연결이 느립니다',
-    '3초가 넘었습니다. 잔디밭은 그대로 쓸 수 있고, 이번 주 AI 답은 받는 대로 바꿉니다.',
+    '3초가 넘었습니다. 지금 보이는 답은 그대로 쓸 수 있고, 새 측정이 나왔는지 확인하는 중입니다.',
   ], // 느린 응답(3초 초과)
   api: ([week, here]) =>
     here
@@ -67,35 +115,39 @@ const clearNotice = (kind, where = $('#state')) => {
 };
 
 /** 화면이 쓰는 칸이 다 있는가. 하나라도 빠졌으면 첫 HTML에 든 자료를 그대로 쓴다 */
-const sound = (n) =>
-  !!n?.week &&
-  !!n.status &&
-  n.total > 0 &&
-  Number.isInteger(n.dogsight) &&
-  Array.isArray(n.log) &&
-  n.log.length > 0 &&
-  n.log.every((l) => l?.week && Number.isInteger(l.dogsight)) &&
-  Array.isArray(n.toys) &&
-  n.toys.length > 0 &&
-  n.toys.every(
-    (t) =>
-      t?.id &&
-      t.name &&
-      t.maker &&
-      t.search &&
-      t.src &&
-      Number.isInteger(t.count) &&
-      Array.isArray(t.chew) &&
-      Array.isArray(t.colors) &&
-      t.colors.length &&
-      t.colors.every((c) => c?.id && c.name && Array.isArray(c.hex) && c.hex.length),
-  ) &&
-  Array.isArray(n.picks) &&
-  n.picks.every((p) => p?.text && n.toys.some((t) => t.id === p.toy));
+function sound(n) {
+  return (
+    !!n?.week &&
+    !!n.status &&
+    n.total > 0 &&
+    [n.dogsight, n.dogOnly, n.sightDog].every(Number.isInteger) &&
+    Array.isArray(n.log) &&
+    n.log.length > 0 &&
+    n.log.every((l) => l?.week && Number.isInteger(l.dogsight)) &&
+    Array.isArray(n.toys) &&
+    n.toys.length > 0 &&
+    n.toys.every(
+      (t) =>
+        t?.id &&
+        t.name &&
+        t.maker &&
+        t.search &&
+        t.src &&
+        Number.isInteger(t.count) &&
+        Array.isArray(t.chew) &&
+        Array.isArray(t.colors) &&
+        t.colors.length &&
+        t.colors.every((c) => c?.id && c.name && Array.isArray(c.hex) && c.hex.length),
+    ) &&
+    Array.isArray(n.picks) &&
+    n.picks.every((p) => p?.text && n.toys.some((t) => t.id === p.toy))
+  );
+}
 
 /** 저장된 이번 주 답(/data/now.json)을 읽는다. 3초를 넘기면 느리다고, 20초를 넘기거나 끊기면 못 받았다고 알린다 */
 async function loadNow() {
-  const slow = setTimeout(() => notice('slow'), demo === 'slow' ? 0 : 3000);
+  // 다른 안내가 떠 있으면 덮지 않는다
+  const slow = setTimeout(() => $('#state')?.innerHTML.trim() || notice('slow'), 3000);
   const stop = new AbortController();
   const cut = setTimeout(() => stop.abort(), 20000);
   try {
@@ -106,7 +158,7 @@ async function loadNow() {
     const now = await r.json();
     if (!sound(now)) throw new Error('자료 모양이 다름');
     clearNotice('slow');
-    if (!now.status.ok) notice('api', [dots(now.week)]);
+    if (!now.status.ok && now.week === boot.week) notice('api', [dots(now.week)]);
     return now;
   } catch {
     clearTimeout(slow);
@@ -284,6 +336,9 @@ function done(how) {
   S.phase = 'done';
   $('#paw')?.remove();
   document.body.dataset.phase = 'done';
+  // 한 번 찾은 뒤로는 결과가 잔디밭에 붙고, 바닥 고르기는 그 아래에 머문다. 키보드 순서도 같다
+  if (!('found' in $('.hero').dataset)) $('.hero').append($('.walk'));
+  $('.hero').dataset.found = '';
   const v = verdict({ t: S.t, c: S.c, floor: S.floor, how, ms, first: S.first });
   const dogGap = gap(S.c.hex, S.floor).dog;
   $('.hint').textContent = how === 'peek' ? '여기 있었습니다' : `찾았습니다, ${secs(ms)}`;
@@ -292,22 +347,21 @@ function done(how) {
   const friend =
     S.friend && how === 'find'
       ? '<p><strong>' +
-        (ms / 1000 < S.friend.s
-          ? `${esc(S.friend.by)}보다 빨랐습니다`
-          : `${esc(josa(S.friend.by, '가', '이'))} 더 빨랐습니다`) +
+        versus(ms, S.friend) +
         '</strong></p>'
       : '';
   $('#say').innerHTML =
-    `<p class="big">${esc(v.big)}</p><p>${esc(v.sub)}</p>${friend}` +
-    (next ? '' : foundLine(now) + fitAsk()) +
-    '<div class="go">' +
+    `<p class="big">${esc(v.big)}</p>${duoHtml(S.t, S.c, S.floor)}` +
+    `<p class="told">${esc(v.sub)}</p>${friend}<div class="go">` +
     (next
       ? `<button type="button" class="btn" data-again="${next.t.id}.${next.c.id}` +
         `">같은 자리에 ${esc(next.c.name)} 던지기</button>`
       : '') +
-    '<button type="button" class="btn line" data-dare>친구에게 던지기</button></div>' +
+    `<button type="button" class="btn line" data-dare>${dareLabel()}</button></div>` +
+    (next ? '' : foundLine(now) + fitAsk()) +
     (next && next.t.chew.length === 1 && next.t !== S.t
-      ? `<p class="src">색을 견주려고 던지는 ${esc(next.t.name)}입니다. ${CHEW[next.t.chew[0]]}` +
+      ? '<p class="src" style="margin-top:12px">색을 견주려고 던지는 ' +
+        `${esc(next.t.name)}입니다. ${CHEW[next.t.chew[0]]}` +
         '용이라 살 때는 무는 힘에 맞는 것을 고르세요.</p>'
       : '') +
     `${nearly}` +
@@ -315,10 +369,14 @@ function done(how) {
   S.last = { how, ms };
   if (!S.first) S.first = { name: S.c.name, ms: how === 'find' ? ms : 0 };
   else S.first = null;
-  // 다음에 고를 단추가 화면 아래에 걸리지 않게
-  if (!next)
-    $('.fit')?.scrollIntoView({ behavior: still0 ? 'auto' : 'smooth', block: 'nearest' });
+  // 두 눈을 견준 칸과 다음에 누를 단추가 화면 아래에 걸리지 않게
+  $(next ? '#say .go' : '.fit')?.scrollIntoView({
+    behavior: still0 ? 'auto' : 'smooth',
+    block: 'nearest',
+  });
 }
+const GROUND = { lawn: '이 잔디밭', dry: '이 풀밭', wood: '이 마루', dusk: '이 공원' };
+const dareLabel = () => `친구에게 ${GROUND[S.floor]} 던지기`;
 /** 지금 장난감과 모양이 같고 개 눈 화면에서 가장 튀는 색. 없으면 전체에서 고른다 */
 function pickLoud() {
   const chew = $('#chew')?.value || saved.chew;
@@ -511,13 +569,14 @@ const form = () => ({
   kg: +($('#kg')?.value || 0),
   find: $('#find')?.value || '',
   box: saved.box,
+  total: now.toys.length,
 });
 function list() {
   const L = $('#list');
   if (!L) return;
   const f = form();
   L.innerHTML = rows(
-    boot.only ? now.toys.filter((t) => boot.only.includes(t.id) || f.find) : now.toys,
+    boot.only ? now.toys.filter((t) => boot.only.includes(t.id) || f.find.trim()) : now.toys,
     f,
   );
   $$('[data-floor-name]').forEach((e) => {
@@ -682,18 +741,16 @@ async function copy(t) {
     return ok;
   }
 }
-/** 도전 링크: 같은 장난감, 같은 자리, 내 기록 */
+/** 친구에게 던지기: 같은 바닥, 같은 장난감, 같은 자리로 열리는 주소와 두 눈의 색 차이를 보낸다 */
 async function dare(b) {
+  const ms = S.last?.how === 'find' ? S.last.ms : 0;
   const u = new URL('/', location.origin);
   u.search = new URLSearchParams({
     t: `${S.t.id}.${S.c.id}`,
     at: `${S.floor}.${Math.round(S.x * 100)}.${Math.round(S.y * 100)}`,
-    ...(S.last?.how === 'find' ? { s: (S.last.ms / 1000).toFixed(1) } : {}),
+    ...(record(ms) ? { s: record(ms) } : {}),
   });
-  const text =
-    S.last?.how === 'find'
-      ? `나는 ${secs(S.last.ms)} 만에 물어 왔어. 강아지 눈으로 찾아봐.`
-      : '강아지 눈으로 장난감 찾아봐. 나는 못 찾았어.';
+  const text = dareText(S.t, S.c, S.floor, ms);
   if (navigator.share) {
     try {
       await navigator.share({ title: '물어 와!', text, url: u.href });
@@ -704,7 +761,7 @@ async function dare(b) {
   }
   b.textContent = (await copy(`${text} ${u.href}`)) ? '링크를 복사했습니다' : u.href;
   setTimeout(() => {
-    b.textContent = '친구에게 던지기';
+    b.textContent = dareLabel();
   }, 2600);
 }
 
@@ -1056,10 +1113,11 @@ function today() {
       `${esc(L[0].c.name)}</p><p>${pickWhy(L)}</p><ul class="mine">` +
       L.map(
         (o) =>
-          `<li><span>${esc(o.T.name)} ${esc(o.c.name)}` +
+          `<li><span>${esc(o.T.name)} ${esc(o.c.name)} ` +
           (weekChange(o.T)
             ? `<a class="src" href="${genrankBrand(o.T.genrank)}">` +
-              `GenRank.com AI 답 ${weekChange(o.T)}</a>`
+              `GenRank.com AI 답 ${weekChange(o.T)}</a>` +
+              `<span class="src nb">${dots(now.week)} 측정 주</span>`
             : '') +
           '</span><span class="src">' +
           (o.off ? '무는 힘이 다름' : `${level(o.g.dog)[0]} ${o.g.dog}`) +
@@ -1079,7 +1137,9 @@ const boxNews = () => {
   const ids = [...new Set(saved.box.map((k) => k.split('.')[0]))];
   const news = ids.map(toyOf).filter((t) => t && weekChange(t));
   if (!news.length) return '';
-  const lines = news.map((t) => `${esc(t.name)} ${weekChange(t)}`);
+  const lines = news.map(
+    (t) => `${esc(t.name)} ${weekChange(t)} ${origin(genrankBrand(t.genrank), t.maker)}`,
+  );
   return `<span>상자에 담은 장난감이 나온 AI 답은 ${lines.join('. ')}.</span> `;
 };
 function weekly() {
@@ -1105,7 +1165,7 @@ function weekly() {
     (!news && fits.length
       ? '<span>이번 주 AI가 부른 장난감 가운데 ' +
         (chew ? `${CHEW[chew]}에게 맞고 ` : '') +
-        `파랑이나 노랑으로 살 수 있는 것은 ${esc(fits.join(', '))}입니다.</span> `
+        `파랑이나 노랑이 든 것은 ${esc(fits.join(', '))}입니다.</span> `
       : '') +
     '<a href="/found/#log">주마다 보기</a>';
 }
@@ -1160,9 +1220,11 @@ if (demo === 'empty' && $('#find')) {
   list();
   notice('empty', '없는 장난감');
 }
+// 옛 판 /found/에 있던 단추. 새로 읽으면 문장이 모두 든 쪽이 온다
+$('#more')?.addEventListener('click', () => location.reload());
 loadNow().then((n) => {
-  // 새 주가 나온 뒤 옛 화면이 열려 있으면 한 번만 새로 읽어, 한 화면의 숫자가 같은 주를 가리키게 한다
-  if (n.week !== boot.now.week) {
+  // 새 주가 나온 뒤 옛 HTML이 열려 있으면 한 번만 새로 읽는다. 화면의 답은 늘 이 HTML과 같은 판을 쓴다
+  if (n.week > boot.week) {
     try {
       if (!sessionStorage.getItem(`mureowa-${n.week}`)) {
         sessionStorage.setItem(`mureowa-${n.week}`, '1');
@@ -1172,40 +1234,6 @@ loadNow().then((n) => {
     } catch {
       /* 저장이 막힌 브라우저 */
     }
-    n = boot.now;
-  } // 그래도 옛 화면이면 그 화면의 자료를 쓴다
-  if (n !== now) {
-    now = n;
-    list();
-    box();
-    weekly();
   }
   document.documentElement.dataset.ready = '1';
-});
-/* 문장 더 보기: 저장된 답 기록(/data/genrank_toys.json)을 그때 읽어 보여 준다 */
-$('#more')?.addEventListener('click', async (e) => {
-  const b = e.currentTarget;
-  const o = $('#more-out');
-  b.disabled = true;
-  b.textContent = '받는 중';
-  try {
-    const r = await fetch('/data/genrank_toys.json');
-    if (!r.ok) throw 0;
-    const d = await r.json();
-    const L = d.answers
-      .flatMap((a) => a.colors.map((c) => ({ ...c, a })))
-      .filter((c) => c.kind === b.dataset.kind)
-      .reverse();
-    o.innerHTML = L.map(
-      (c) =>
-        `<li><blockquote>“${esc(c.quote)}”</blockquote><p class="src">${dots(c.a.week)}` +
-        ' 측정 주. 출처: GenRank.com <a href="' +
-        `${genrankQuestion(c.a.q)}">질문 “` +
-        `${esc(d.questions[c.a.q].text)}”</a></p></li>`,
-    ).join('');
-    b.hidden = true;
-  } catch {
-    b.disabled = false;
-    b.textContent = '받지 못했습니다. 다시 누르기';
-  }
 });

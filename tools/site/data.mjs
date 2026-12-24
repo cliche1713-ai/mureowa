@@ -1,7 +1,8 @@
 // GenRank.com 답변 기록에서 편수와 문장을 세어, 모든 쪽이 함께 쓰는 값으로 내놓는다.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { aiName } from '../../src/ingest.mjs';
-import { CATEGORY, dots, esc, genrankQuestion } from '../../src/view.mjs';
+import { CATEGORY, dots, esc, genrankBrand, genrankQuestion, segment } from '../../src/view.mjs';
 import { gap } from '../../src/vision.mjs';
 
 export const SITE = (process.env.SITE_URL || 'https://mureowa.kms.hertalab.com').replace(
@@ -39,9 +40,22 @@ export const quotes = (k) =>
   ).reverse();
 export const aiLabel = (a) => esc(aiName(a.ai));
 export const qText = (q) => db.questions[q].text;
-export const cite = (a) =>
-  `${aiLabel(a)}, ${dots(a.week)} 측정 주. 출처: GenRank.com <a href="${genrankQuestion(a.q)}` +
-  `">질문 “${esc(qText(a.q))}”</a>`;
+/** 문장이 이름을 부른 브랜드. ‘익스트림’만 적힌 줄은 그 답이 KONG을 말했을 때만 KONG으로 본다.
+    아무 이름도 없는 문장에는 짐작으로 붙이지 않는다 */
+const namedBrand = (a, quote) =>
+  official.toys.find((t) => new RegExp(t.brand, 'i').test(quote)) ||
+  (/익스트림|extreme/i.test(quote) &&
+    a.brands.includes('KONG') &&
+    official.toys.find((t) => t.id === 'kong-extreme'));
+/** 인용문 옆의 출처: 말한 AI, 측정 주, 나온 질문. 문장이 부른 브랜드가 있으면 그 주소도 붙인다 */
+export const cite = (a, quote = '') => {
+  const named = namedBrand(a, quote);
+  return (
+    `${aiLabel(a)}, ${dots(a.week)} 측정 주. 출처: GenRank.com ` +
+    `<a href="${genrankQuestion(a.q)}">질문 “${esc(qText(a.q))}”</a>` +
+    (named ? `, <a href="${genrankBrand(named.genrank)}">${esc(named.maker)}</a>` : '')
+  );
+};
 const PICK = {
   'kong-classic': /클래식한 빨간색 고무 콩/,
   'goughnuts-ring': /표시가 드러나면 치우도록/,
@@ -148,17 +162,22 @@ export const picks = toys
   })
   .filter(Boolean)
   .sort((x, y) => !!y.told - !!x.told);
-export const now = {
+/* 화면이 쓰는 답 한 묶음. version은 내용이 바뀌면 달라져, HTML과 답이 같은 판인지 가린다 */
+const answers = {
   week,
   next,
   total: ANSWERS.length,
   dogOnly: DOG_ANSWERS.length,
   dogsight: sightAll,
   sightDog,
-  status: { ok: status.ok !== false, note: status.note || '', checked: status.checked || null },
   log,
   picks,
   toys,
+};
+export const now = {
+  ...answers,
+  version: crypto.createHash('sha256').update(JSON.stringify(answers)).digest('hex').slice(0, 8),
+  status: { ok: status.ok !== false, note: status.note || '', checked: status.checked || null },
 };
 export const LOUD = {
   t: toys.find((t) => t.id === 'kong-puppy'),
@@ -180,7 +199,16 @@ export const brands = Object.entries(db.entities)
   .sort((a, b) => b.L.length - a.L.length)
   .slice(0, 40);
 
-export const brandUrl = (s) => `/b/${encodeURIComponent(s)}/`;
+export const brandUrl = (s) => `/b/${segment(s)}/`;
+/** 그 이름에 해당하는, 색을 확인한 장난감. 제품 이름이면 그 제품만, 제조사 이름이면 그 제조사 것 모두 */
+export const toysOf = (name) => {
+  const exact = official.toys.filter((t) => new RegExp(t.match, 'i').test(name));
+  return toys.filter((t) =>
+    exact.length
+      ? exact.some((e) => e.id === t.id)
+      : name.toLowerCase().includes(t.maker.toLowerCase().replace('!', '')),
+  );
+};
 
 /* 3. 질문마다 세기: 색을 말한 답이 무엇을 말하려고 색을 꺼냈나 */
 const tally = (list) => ({

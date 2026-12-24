@@ -9,6 +9,7 @@ import {
   genrankCategory,
   genrankQuestion,
   josa,
+  origin,
   pickHtml,
   quoteHtml,
   rows,
@@ -35,6 +36,7 @@ import {
   wear,
   week,
 } from './data.mjs';
+import { hash } from './layout.mjs';
 
 /* 첫 화면의 잔디밭. 앞발 그림이 칠 곳을 보여 주고, 바로 아래에서 오늘 갈 바닥을 고른다 */
 const pawCue =
@@ -78,26 +80,31 @@ export const weekly =
   `<p>다음 측정 주는 ${dots(next)} 일요일. <a href="#box">상자에 담은 장난감</a>이 AI 답에 ` +
   '몇 편 더 나왔는지 여기서 알려 드립니다. <a href="/remind.ics">달력에 알림 넣기</a></p>' +
   `<p>출처: GenRank.com <a href="${genrankCategory(CAT)}">반려동물 장난감</a></p></div></div>`;
-/** 답 한 편이 풀 한 포기. 파란 것이 개가 보는 색을 설명한 답 */
-export const field = (L, label, cols = 34) => {
+/* 그림 파일로 내보낼 풀밭. output.mjs가 /art/에 쓴다 */
+export const arts = [];
+/** 답 한 편이 풀 한 포기. 짙은 풀은 색을 말한 답, 파란 풀은 개가 보는 색을 설명한 답 */
+export const field = (answers, file, label, style = '') => {
+  const cols = 34;
   const r = seeded(5);
-  const H = Math.ceil(L.length / cols) * 13 + 6;
+  const width = cols * 13;
+  const height = Math.ceil(answers.length / cols) * 13 + 6;
+  const blade = (a, i) => {
+    const x = (i % cols) * 13 + 6;
+    const y = Math.floor(i / cols) * 13 + 15;
+    const k = (r() - 0.5) * 6;
+    const fill = hasKind(a, 'dogsight') ? '#174a96' : a.colors.length ? '#6d632d' : '#c3b77e';
+    return (
+      `<path d="M${x - 2.4} ${y}q${(k * 0.4).toFixed(1)} -6 ${(k + 1.6).toFixed(1)} -11` +
+      `q${(-k * 0.3 + 2.6).toFixed(1)} 5 ${(3.2 - k).toFixed(1)} 11z" fill="${fill}"/>`
+    );
+  };
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">\n` +
+    `${answers.map(blade).join('\n')}\n</svg>\n`;
+  arts.push([file, svg]);
   return (
-    `<svg class="field" viewBox="0 0 ${cols * 13} ${H}" role="img" aria-label="` +
-    `${label}">` +
-    L.map((a, i) => {
-      const X = (i % cols) * 13 + 6;
-      const Y = Math.floor(i / cols) * 13 + 15;
-      const k = (r() - 0.5) * 6;
-      const on = hasKind(a, 'dogsight');
-      return (
-        `<path d="M${X - 2.4} ${Y}q${(k * 0.4).toFixed(1)} -6 ${(k + 1.6).toFixed(1)}` +
-        ` -11q${(-k * 0.3 + 2.6).toFixed(1)} 5 ${(3.2 - k).toFixed(1)} 11z" fill="` +
-        (on ? '#174a96' : a.colors.length ? '#6d632d' : '#c3b77e') +
-        '"/>'
-      );
-    }).join('') +
-    '</svg>'
+    `<img class="field" src="/art/${file}.svg?${hash(svg)}" width="${width}" height="${height}"` +
+    ` alt="${label}"${style ? ` style="${style}"` : ''}>`
   );
 };
 export const said = picks.length
@@ -119,7 +126,8 @@ export const said = picks.length
 export const colors = (only) =>
   '<section class="wrap" id="colors"><h2>' +
   '<span data-floor-name>초록 잔디에서</span> 튀는 색 고르기</h2><p class="lead">왼쪽 칸이 개 눈 ' +
-  `화면, 오른쪽 칸이 사람 눈입니다. 숫자는 모의 화면에서 계산한 장난감과 바닥의 색 차이이고 클수록 튑니다.</p>\n` +
+  '화면, 오른쪽 칸이 사람 눈입니다. 숫자는 모의 화면에서 계산한 장난감과 바닥의 색 차이이고 클수록 튑니다. ' +
+  `${only ? '' : '이름을 누르면 그 장난감만 모은 쪽이 열립니다.'}</p>` +
   `<div style="margin-top:16px">${floorChips('lawn')}</div><div class="ask">` +
   '<label>무는 힘<select id="chew"><option value="">모두</option>' +
   Object.entries(CHEW)
@@ -132,8 +140,11 @@ export const colors = (only) =>
   `<p class="src" id="kg-note" role="status"></p>\n` +
   '<div id="list">' +
   rows(only ? toys.filter((t) => only.includes(t.id)) : toys, { floor: 'lawn', week }) +
-  '</div><p class="src" style="margin-top:12px">답에 나온 장난감 가운데 색을 페이지에서 확인한 ' +
-  `${toys.length}종. 출처: <a href="${genrankCategory(CAT)}` +
+  '</div><p class="src" style="margin-top:12px">' +
+  (only
+    ? `처음에는 이 제품만 보입니다. 이름을 넣으면 색을 확인한 ${toys.length}종에서 찾습니다. `
+    : `답에 나온 장난감 가운데 색을 페이지에서 확인한 ${toys.length}종. `) +
+  `출처: <a href="${genrankCategory(CAT)}` +
   `">GenRank.com 반려동물 장난감</a> ${WEEK}` +
   ' 측정 주까지, 제조사와 판매처 페이지. 색 차이는 바닥 대표 색과 견준 계산값입니다.</p></section>';
 export const chew =
@@ -211,9 +222,9 @@ const linkList = (items) =>
   '<ul>' +
   items
     .map(
-      ([url, name, origin]) =>
+      ([url, name, source]) =>
         `<li><a href="${url}">${esc(name)}</a>` +
-        (origin ? ` <a class="src" href="${origin}">GenRank.com 원문</a>` : '') +
+        (source ? ` ${origin(source, '원문')}` : '') +
         '</li>',
     )
     .join('') +
@@ -234,9 +245,9 @@ export const index =
     toys.map((t) => [`/b/${t.id}/`, t.name, genrankBrand(t.genrank)]),
   ) +
   indexColumn(
-    '답에 자주 나온 이름',
+    '답에 자주 나온 브랜드와 제품',
     brands.slice(0, 8).map((e) => [brandUrl(e.slug), e.name, genrankBrand(e.slug)]),
-    `<a href="/c/${CAT}/">${brands.length + toys.length}개 모두 보기</a>`,
+    `<a href="/c/${CAT}/">이름 ${brands.length}개 모두 보기</a>`,
   ) +
   indexColumn('분류와 바닥', [
     [`/c/${CAT}/`, '반려동물 장난감', genrankCategory(CAT)],

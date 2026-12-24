@@ -14,6 +14,20 @@
   "walk": 622
  },
  {
+  "p": "/ 찾은 뒤",
+  "w": 320,
+  "h": 640,
+  "scroll": 320,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 86,
+  "eye": 464,
+  "walk": 1278
+ },
+ {
   "p": "/b/kong-classic/",
   "w": 320,
   "h": 640,
@@ -23,9 +37,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 173,
-  "eye": 605,
-  "walk": 764
+  "h1": 172,
+  "eye": 604,
+  "walk": 763
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -37,9 +51,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 173,
-  "eye": 605,
-  "walk": 764
+  "h1": 172,
+  "eye": 604,
+  "walk": 763
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -51,7 +65,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 147,
+  "h1": 145,
   "eye": null,
   "walk": null
  },
@@ -65,7 +79,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 171,
+  "h1": 170,
   "eye": null,
   "walk": null
  },
@@ -79,7 +93,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 139,
+  "h1": 137,
   "eye": null,
   "walk": null
  },
@@ -93,7 +107,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 203,
+  "h1": 201,
   "eye": null,
   "walk": null
  },
@@ -107,9 +121,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 141,
-  "eye": 546,
-  "walk": 704
+  "h1": 139,
+  "eye": 545,
+  "walk": 703
  },
  {
   "p": "/found/",
@@ -121,7 +135,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 171,
+  "h1": 170,
   "eye": null,
   "walk": null
  },
@@ -135,7 +149,21 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 171,
+  "h1": 170,
+  "eye": null,
+  "walk": null
+ },
+ {
+  "p": "/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/",
+  "w": 320,
+  "h": 640,
+  "scroll": 320,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 201,
   "eye": null,
   "walk": null
  },
@@ -154,6 +182,20 @@
   "walk": 695
  },
  {
+  "p": "/ 찾은 뒤",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 91,
+  "eye": 589,
+  "walk": 1354
+ },
+ {
   "p": "/b/kong-classic/",
   "w": 360,
   "h": 800,
@@ -163,9 +205,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 183,
-  "eye": 735,
-  "walk": 842
+  "h1": 182,
+  "eye": 734,
+  "walk": 841
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -177,9 +219,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 183,
-  "eye": 735,
-  "walk": 842
+  "h1": 182,
+  "eye": 734,
+  "walk": 841
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -191,7 +233,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 151,
+  "h1": 150,
   "eye": null,
   "walk": null
  },
@@ -205,7 +247,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 181,
+  "h1": 180,
   "eye": null,
   "walk": null
  },
@@ -219,7 +261,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 143,
+  "h1": 142,
   "eye": null,
   "walk": null
  },
@@ -233,7 +275,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 213,
+  "h1": 211,
   "eye": null,
   "walk": null
  },
@@ -247,9 +289,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 145,
-  "eye": 671,
-  "walk": 777
+  "h1": 144,
+  "eye": 670,
+  "walk": 776
  },
  {
   "p": "/found/",
@@ -261,7 +303,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 181,
+  "h1": 180,
   "eye": null,
   "walk": null
  },
@@ -275,7 +317,21 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 181,
+  "h1": 180,
+  "eye": null,
+  "walk": null
+ },
+ {
+  "p": "/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 211,
   "eye": null,
   "walk": null
  },
@@ -294,6 +350,20 @@
   "walk": 739
  },
  {
+  "p": "/ 찾은 뒤",
+  "w": 390,
+  "h": 844,
+  "scroll": 390,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 91,
+  "eye": 633,
+  "walk": 1374
+ },
+ {
   "p": "/b/kong-classic/",
   "w": 390,
   "h": 844,
@@ -303,9 +373,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 145,
-  "eye": 715,
-  "walk": 821
+  "h1": 144,
+  "eye": 714,
+  "walk": 820
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -317,9 +387,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 183,
-  "eye": 779,
-  "walk": 886
+  "h1": 182,
+  "eye": 778,
+  "walk": 885
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -331,7 +401,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 151,
+  "h1": 150,
   "eye": null,
   "walk": null
  },
@@ -345,7 +415,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 181,
+  "h1": 180,
   "eye": null,
   "walk": null
  },
@@ -359,7 +429,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 143,
+  "h1": 142,
   "eye": null,
   "walk": null
  },
@@ -373,7 +443,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 213,
+  "h1": 211,
   "eye": null,
   "walk": null
  },
@@ -387,9 +457,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 145,
-  "eye": 687,
-  "walk": 793
+  "h1": 144,
+  "eye": 686,
+  "walk": 792
  },
  {
   "p": "/found/",
@@ -401,7 +471,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 181,
+  "h1": 180,
   "eye": null,
   "walk": null
  },
@@ -415,7 +485,21 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 181,
+  "h1": 180,
+  "eye": null,
+  "walk": null
+ },
+ {
+  "p": "/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/",
+  "w": 390,
+  "h": 844,
+  "scroll": 390,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 211,
   "eye": null,
   "walk": null
  },
@@ -434,6 +518,20 @@
   "walk": 785
  },
  {
+  "p": "/ 찾은 뒤",
+  "w": 414,
+  "h": 896,
+  "scroll": 414,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 91,
+  "eye": 679,
+  "walk": 1397
+ },
+ {
   "p": "/b/kong-classic/",
   "w": 414,
   "h": 896,
@@ -443,9 +541,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 145,
-  "eye": 761,
-  "walk": 867
+  "h1": 144,
+  "eye": 760,
+  "walk": 866
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -457,9 +555,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 145,
-  "eye": 761,
-  "walk": 867
+  "h1": 144,
+  "eye": 760,
+  "walk": 866
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -471,7 +569,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 151,
+  "h1": 150,
   "eye": null,
   "walk": null
  },
@@ -485,7 +583,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 181,
+  "h1": 180,
   "eye": null,
   "walk": null
  },
@@ -499,7 +597,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 143,
+  "h1": 142,
   "eye": null,
   "walk": null
  },
@@ -513,7 +611,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 213,
+  "h1": 211,
   "eye": null,
   "walk": null
  },
@@ -527,9 +625,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 145,
-  "eye": 733,
-  "walk": 839
+  "h1": 144,
+  "eye": 732,
+  "walk": 838
  },
  {
   "p": "/found/",
@@ -541,7 +639,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 181,
+  "h1": 180,
   "eye": null,
   "walk": null
  },
@@ -555,7 +653,21 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 143,
+  "h1": 142,
+  "eye": null,
+  "walk": null
+ },
+ {
+  "p": "/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/",
+  "w": 414,
+  "h": 896,
+  "scroll": 414,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 211,
   "eye": null,
   "walk": null
  },
@@ -574,6 +686,20 @@
   "walk": 857
  },
  {
+  "p": "/ 찾은 뒤",
+  "w": 768,
+  "h": 1024,
+  "scroll": 768,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 104,
+  "eye": 751,
+  "walk": 1267
+ },
+ {
   "p": "/b/kong-classic/",
   "w": 768,
   "h": 1024,
@@ -583,9 +709,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 158,
-  "eye": 805,
-  "walk": 912
+  "h1": 157,
+  "eye": 804,
+  "walk": 911
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -597,9 +723,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 158,
-  "eye": 805,
-  "walk": 912
+  "h1": 157,
+  "eye": 804,
+  "walk": 911
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -611,7 +737,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 164,
+  "h1": 163,
   "eye": null,
   "walk": null
  },
@@ -625,7 +751,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 156,
+  "h1": 155,
   "eye": null,
   "walk": null
  },
@@ -639,7 +765,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 156,
+  "h1": 155,
   "eye": null,
   "walk": null
  },
@@ -653,7 +779,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 213,
+  "h1": 212,
   "eye": null,
   "walk": null
  },
@@ -667,9 +793,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 158,
-  "eye": 805,
-  "walk": 912
+  "h1": 157,
+  "eye": 804,
+  "walk": 911
  },
  {
   "p": "/found/",
@@ -681,7 +807,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 156,
+  "h1": 155,
   "eye": null,
   "walk": null
  },
@@ -695,7 +821,21 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 156,
+  "h1": 155,
+  "eye": null,
+  "walk": null
+ },
+ {
+  "p": "/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/",
+  "w": 768,
+  "h": 1024,
+  "scroll": 768,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 163,
   "eye": null,
   "walk": null
  },
@@ -714,6 +854,20 @@
   "walk": 677
  },
  {
+  "p": "/ 찾은 뒤",
+  "w": 1280,
+  "h": 800,
+  "scroll": 1280,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 104,
+  "eye": 571,
+  "walk": 1087
+ },
+ {
   "p": "/b/kong-classic/",
   "w": 1280,
   "h": 800,
@@ -723,9 +877,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 158,
-  "eye": 625,
-  "walk": 732
+  "h1": 157,
+  "eye": 624,
+  "walk": 731
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -737,9 +891,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 158,
-  "eye": 625,
-  "walk": 732
+  "h1": 157,
+  "eye": 624,
+  "walk": 731
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -751,7 +905,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 164,
+  "h1": 163,
   "eye": null,
   "walk": null
  },
@@ -765,7 +919,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 156,
+  "h1": 155,
   "eye": null,
   "walk": null
  },
@@ -779,7 +933,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 156,
+  "h1": 155,
   "eye": null,
   "walk": null
  },
@@ -793,7 +947,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 164,
+  "h1": 163,
   "eye": null,
   "walk": null
  },
@@ -807,9 +961,9 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 158,
-  "eye": 625,
-  "walk": 732
+  "h1": 157,
+  "eye": 624,
+  "walk": 731
  },
  {
   "p": "/found/",
@@ -821,7 +975,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 156,
+  "h1": 155,
   "eye": null,
   "walk": null
  },
@@ -835,7 +989,21 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "h1": 156,
+  "h1": 155,
+  "eye": null,
+  "walk": null
+ },
+ {
+  "p": "/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/",
+  "w": 1280,
+  "h": 800,
+  "scroll": 1280,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "h1": 163,
   "eye": null,
   "walk": null
  }

@@ -43,6 +43,7 @@ test('색 문장이 누구에게 하는 말인지 나눈다', () => {
   assert.deepEqual(k('딩동펫 갈색 곰인형입니다.'), ['name']);
   assert.deepEqual(k('알록달록한 면실을 꼬았습니다.'), ['look']);
   assert.deepEqual(k('시인성이 높은 주황색/파란색 디자인입니다.'), ['visible']);
+  assert.deepEqual(k('Spunky Pup — 야간 발광·친환경 소재 등 독창적 기능'), []); // 빛은 색이 아니다
   assert.deepEqual(k('블루투스 스피커와 스레드, 이빨 간격은 색이 아닙니다.'), []);
 });
 test('저장한 자료의 수', () => {
@@ -54,7 +55,7 @@ test('저장한 자료의 수', () => {
   assert.equal(first.filter((a) => has(a, 'dogsight')).length, 1);
   assert.equal(first.filter((a) => has(a, 'dogsight') && d.questions[a.q].dogOnly).length, 0);
   assert.equal(first.filter((a) => has(a, 'wear')).length, 11);
-  assert.equal(first.filter((a) => a.colors.length).length, 65);
+  assert.equal(first.filter((a) => a.colors.length).length, 64);
   assert.equal(first.filter((a) => has(a, 'grade')).length, 31);
 });
 test('끝난 주의 답만 쌓고, 다시 받으면 바꾼다', () => {

@@ -7,6 +7,7 @@ import {
   genrankBrand,
   genrankCategory,
   genrankQuestion,
+  origin,
   pair,
   sourceLine,
 } from '../../src/view.mjs';
@@ -23,7 +24,6 @@ import {
   classic,
   db,
   dogStats,
-  hasKind,
   isDog,
   lead,
   official,
@@ -50,14 +50,15 @@ const cells = (stats) =>
 const questionRow = (q) =>
   '<tr role="row"><th role="rowheader" scope="row">' +
   `<a href="/q/${q.slug}/">${esc(q.text)}</a> ` +
-  `<a class="src" href="${genrankQuestion(q.slug)}">GenRank.com 질문</a></th>` +
+  `${origin(genrankQuestion(q.slug), '질문')}</th>` +
   `${cells(q)}</tr>`;
 const sumRow = (label, stats) =>
   `<tr class="sum" role="row"><th role="rowheader" scope="row">${label}</th>${cells(stats)}</tr>`;
 export const questionTable = () =>
   '<table class="ask-table" role="table"><caption class="src">' +
   `${dots(db.weeks[0])}~${WEEK} 측정 주, ${db.weeks.length}주. ` +
-  '단단함과 치우기(바꾸기)는 색과 함께 말한 답이고, 한 답이 여러 칸에 들 수 있습니다.</caption>' +
+  '단단함과 치우기(바꾸기)는 색과 함께 말한 답이고, 한 답이 여러 칸에 들 수 있습니다. ' +
+  '질문을 누르면 그 질문만 모은 쪽이 열립니다.</caption>' +
   '<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">질문</th>' +
   COLUMNS.map(([, label]) => `<th role="columnheader" scope="col">${label}</th>`).join('') +
   '</tr></thead><tbody role="rowgroup">' +
@@ -78,8 +79,8 @@ export const questionTable = () =>
 const eyeRow = (toy, color) => {
   const g = gap(color.hex, 'lawn');
   return (
-    `<tr><th scope="row">${esc(toy.name)} ${esc(color.name)}` +
-    ` <a class="src" href="${genrankBrand(toy.genrank)}">GenRank.com ${esc(toy.maker)}</a>` +
+    `<tr><th scope="row"><a href="/b/${toy.id}/">${esc(toy.name)}</a> ${esc(color.name)} ` +
+    `${origin(genrankBrand(toy.genrank), toy.maker)}` +
     ` <a class="src" href="${esc(toy.src)}">${toy.srcKind} 색 안내</a></th>` +
     `<td>${pair(color.hex, 'lawn')}</td>` +
     `<td class="nb">${g.human}</td><td class="nb key">${g.dog}</td></tr>`
@@ -99,7 +100,7 @@ const kindRow = (kind, count, extra = '') => {
   const text = q && (q.quote.length > 96 ? `${q.quote.slice(0, 95)}…` : q.quote);
   return (
     `<li><b>${count}편</b><span>${KINDS[kind]}${extra}</span>` +
-    (q ? `<p class="src">“${esc(text)}” ${cite(q.a)}</p>` : '') +
+    (q ? `<p class="src">“${esc(text)}” ${cite(q.a, q.quote)}</p>` : '') +
     '</li>'
   );
 };
@@ -131,11 +132,12 @@ const answerField = () =>
   '<figure class="answers">' +
   field(
     [...DOG_ANSWERS, ...ANSWERS.filter((a) => !isDog(a))],
+    'answers',
     `답 ${allStats.total}편 중 개가 보는 색을 설명한 답 ${allStats.sight}편`,
   ) +
-  `<figcaption class="src">풀 한 포기가 답 한 편. 짙은 풀은 색이나 시인성을 말한 ` +
-  `${allStats.colored}편, 파란 풀은 개가 보는 색을 설명한 ` +
-  `${ANSWERS.filter((a) => hasKind(a, 'dogsight')).length}편.</figcaption></figure>`;
+  '<figcaption class="src">풀 한 포기가 답 한 편입니다. 색이나 시인성을 말한 ' +
+  `${allStats.colored}편은 짙은 풀 ${allStats.colored - allStats.sight}포기와, ` +
+  `개가 보는 색까지 설명한 파란 풀 ${allStats.sight}포기입니다.</figcaption></figure>`;
 
 /** 첫 화면과 /found/가 함께 쓰는 발견. full이면 /found/ 본문 */
 export const found = (full = false) =>

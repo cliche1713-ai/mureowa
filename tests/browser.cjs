@@ -62,9 +62,42 @@ const part = process.argv[3] || 'abc';
     ok(await p.$('#yard'), '분류에서 던지기');
     p = await open('/found/');
     await ready(p);
-    await p.click('#more');
-    await p.waitForFunction(() => document.querySelectorAll('#more-out li').length > 20);
-    n++;
+    await p.click('.rest summary');
+    ok(
+      await p.$$eval(
+        '.rest li',
+        (L) =>
+          L.length > 20 &&
+          L.every(
+            (e) =>
+              /, \d{4}\.\d\d\.\d\d 측정 주/.test(e.innerText) &&
+              e.querySelector('a[href*="genrank.com/ko-kr/q/"]') &&
+              (!/KONG|콩|Goughnuts|익스트림|Extreme/.test(e.innerText.split('”')[0]) ||
+                e.querySelector('a[href*="genrank.com/ko-kr/e/"]')),
+          ),
+      ),
+      '나머지 문장마다 출처가 보임',
+    );
+    // 그 주의 답 파일이 끊기면 저장된 답으로, 둘 다 끊기면 다시 읽을 길을 보여 준다
+    p = await open('/how/');
+    await p.route('**/now-*.mjs*', (r) => r.abort());
+    await p.goto(`${U}/`);
+    await ready(p);
+    ok((await p.textContent('#today')).includes('비어'), '답 파일이 끊겨도 켜짐');
+    p.removeAllListeners('pageerror');
+    for (const [name, json] of [
+      ['빈 자료', {}],
+      ['지난주 자료', { ...JSON.parse(fs.readFileSync('dist/data/now.json')), week: '2026-12-13' }],
+      ['같은 주의 다른 판', { ...JSON.parse(fs.readFileSync('dist/data/now.json')), version: 'x' }],
+      ['끊김', null],
+    ]) {
+      await p.unroute('**/data/now.json');
+      await p.route('**/data/now.json', (r) => (json ? r.fulfill({ json }) : r.abort()));
+      await p.reload();
+      const note = await p.waitForSelector('#state [data-state=api]');
+      ok((await note.textContent()).includes('다시 읽기'), `답 파일이 끊기고 ${name}`);
+      ok(await p.isVisible('.hint a'), `${name}: 잔디밭 위에서도 다시 읽기`);
+    }
     for (const s of [
       '{"box":null}',
       '{"box":[null]}',
@@ -124,6 +157,20 @@ const part = process.argv[3] || 'abc';
       await q.waitForTimeout(1500);
       await ready(q);
       ok((await q.textContent('#weekly')).includes('395편'), '새 주 자료와 옛 화면');
+      // 새 주가 나왔는데 옛 HTML이면 한 번만 새로 읽고, 그래도 옛 HTML이면 그 HTML의 주로 그린다
+      ok(
+        await q.evaluate(() => {
+          const boot = JSON.parse(document.querySelector('#boot').textContent);
+          const own = `now-${boot.week}-${boot.version}.mjs`;
+          const [week] = document.querySelector('#weekly').textContent.trim().split(' ');
+          return (
+            boot.data.includes(own) &&
+            week === boot.week.replaceAll('-', '.') &&
+            sessionStorage.getItem('mureowa-2026-12-27') === '1'
+          );
+        }),
+        '옛 HTML은 자기 주의 답만 보여 줌',
+      );
       await q.click('[data-pick="0"]');
       await q.waitForTimeout(300);
       ok((await q.textContent('#say')).includes('익스트림'), '옛 화면에서 골라 던지기');
@@ -149,6 +196,40 @@ const part = process.argv[3] || 'abc';
       (await p.textContent('#say')).includes('만에 물었습니다') &&
         (await p.textContent('#say')).includes('친구'),
       '찾기와 친구 기록',
+    );
+    ok(
+      /강아지 눈\s*15\s*바닥에 묻힘/.test(await p.textContent('.duo .key')) &&
+        /사람 눈\s*86\s*또렷하게 튐/.test(await p.textContent('.duo li:last-child')),
+      '두 눈으로 견준 두 칸',
+    );
+    ok(
+      await p.evaluate(() => {
+        const box = document.querySelector('.duo').getBoundingClientRect();
+        return box.top >= 0 && box.bottom <= innerHeight;
+      }),
+      '두 칸이 밀지 않아도 보임',
+    );
+    await p.evaluate(() => {
+      window.sent = '';
+      const write = async (text) => (window.sent = text);
+      Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: write } });
+    });
+    ok(
+      await p.evaluate(() => {
+        const [say, walk] = ['#say', '.walk'].map((x) => document.querySelector(x));
+        const after = say.compareDocumentPosition(walk) & Node.DOCUMENT_POSITION_FOLLOWING;
+        return after && say.getBoundingClientRect().top < walk.getBoundingClientRect().top;
+      }),
+      '찾은 뒤 바닥 고르기는 화면에서도 키보드에서도 결과 다음',
+    );
+    ok((await p.textContent('[data-dare]')) === '친구에게 이 잔디밭 던지기', '던지기 단추 이름');
+    await p.click('[data-dare]');
+    const sent = await p.evaluate(() => window.sent);
+    ok(
+      sent.includes('사람 눈엔 색 차이 86, 강아지 눈 화면에선 15') &&
+        sent.includes('t=kong-classic.red&at=lawn.36.63&s='),
+      `친구에게 보내는 글: ${sent}`,
     );
     await p.click('[data-again]');
     await p.waitForTimeout(1600);
@@ -326,6 +407,13 @@ const part = process.argv[3] || 'abc';
         (await p.textContent('#ring-say')).includes('드러나 있습니다'),
       '링 물어뜯기',
     );
+    {
+      const q = await open('/how/');
+      await q.route('**/data/now.json', (r) => setTimeout(() => r.continue(), 4000));
+      await q.goto(`${U}/?demo=empty`);
+      await q.waitForTimeout(3500);
+      ok(await q.$('#state [data-state=empty]'), '느린 연결 안내가 다른 안내를 덮지 않음');
+    }
     for (const [k, t] of [
       ['slow', '느립니다'],
       ['api', '받지 못했습니다'],
