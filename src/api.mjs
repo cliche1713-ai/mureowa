@@ -1,5 +1,5 @@
 // GenRank.com API v2에서 답을 받아 data/genrank_toys.json에 쌓는다. 화면의 편수, 인용, 장난감은 모두 여기서 나온다.
-// 키는 환경 변수 GENRANK_API_KEY에서만 읽는다. 부르는 곳은 tools/refresh.mjs(매일 06:35)다.
+// 키는 GENRANK_API_KEY에서만 읽는다. 부르는 곳은 tools/refresh.mjs(매일 06:35)다.
 import fs from 'node:fs'
 import {colorSentences, sayAbout} from './extract.mjs'
 import {CATEGORY} from './view.mjs'
@@ -132,7 +132,7 @@ const write = (file, data) => {
 export async function refresh({force = false, seed = false} = {}) {
 	let store = emptyStore()
 	const finish = (ok, note) => {
-		const week = store.weeks.at(-1) ?? null
+		const week = store?.weeks?.at(-1) ?? null
 		write('data/status.json', {checked: new Date().toISOString(), week, ok, note})
 		return {ok, note, week}
 	}
@@ -150,6 +150,7 @@ export async function refresh({force = false, seed = false} = {}) {
 				}
 		for (const result of checkWhole(await latestAnswers(QUESTIONS), done))
 			ingest(store, result, toys, {only: done, replace: force})
+		if (!store.weeks.includes(done)) throw new Error(`${done} 주 답을 쌓지 못함`)
 		write(STORE, store)
 		return finish(true, `${done} 주 추가`)
 	} catch (e) {

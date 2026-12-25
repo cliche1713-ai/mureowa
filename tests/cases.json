@@ -181,7 +181,7 @@
    "name": "마지막 주 집계가 빠지면 쓰지 않는다",
    "open": "/",
    "file": "cut",
-   "now": {"log": [{}]},
+   "now": {"log": [{"dogsight": null}]},
    "early": true,
    "steps": [["text", "#state [data-state=api]", "다시 읽기"]]
   },

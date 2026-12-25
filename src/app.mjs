@@ -64,11 +64,11 @@ const goodToy = t =>
 	full(t.colors) &&
 	t.colors.every(c => full(c.hex))
 const sound = n =>
-	[n?.total, n?.dogsight, n?.dogOnly, n?.sightDog].every(Number.isInteger) &&
+	[n?.total, n?.dogsight, n?.dogOnly, n?.sightDog, n?.log?.at(-1)?.dogsight].every(
+		Number.isInteger
+	) &&
 	!!n.status &&
 	!!n.parts &&
-	full(n.log) &&
-	n.log.at(-1).dogsight >= 0 &&
 	full(n.toys) &&
 	n.toys.every(goodToy) &&
 	!!n.picks?.every(p => n.toys.some(t => t.id === p.toy))
