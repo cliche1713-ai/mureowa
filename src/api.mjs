@@ -130,14 +130,15 @@ const write = (file, data) => {
 }
 /** 새 측정 주가 나왔을 때만 받는다. 실패하면 지난 자료를 두고 까닭을 적어 화면이 알리게 한다 */
 export async function refresh({force = false, seed = false} = {}) {
-	const store = seed ? emptyStore() : read(STORE)
-	const {toys} = read('data/official_toys.json')
+	let store = emptyStore()
 	const finish = (ok, note) => {
 		const week = store.weeks.at(-1) ?? null
 		write('data/status.json', {checked: new Date().toISOString(), week, ok, note})
 		return {ok, note, week}
 	}
 	try {
+		const {toys} = read('data/official_toys.json')
+		if (!seed) store = read(STORE)
 		const done = await latestWeek()
 		if (store.weeks.includes(done) && !force) return finish(true, '새 측정 없음')
 		if (seed)

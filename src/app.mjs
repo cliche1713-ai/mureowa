@@ -55,15 +55,23 @@ const clearNotice = (kind, where = $('#state')) => {
 
 /* 2. 자료 읽기 */
 const full = list => Array.isArray(list) && list.length > 0
-const goodToy = t => t?.id && t.name && t.genrank && full(t.chew) && full(t.colors) && t.count >= 0
+const goodToy = t =>
+	t?.id &&
+	t.name &&
+	t.genrank &&
+	t.count >= 0 &&
+	full(t.chew) &&
+	full(t.colors) &&
+	t.colors.every(c => full(c.hex))
 const sound = n =>
 	[n?.total, n?.dogsight, n?.dogOnly, n?.sightDog].every(Number.isInteger) &&
 	!!n.status &&
 	!!n.parts &&
 	full(n.log) &&
+	n.log.at(-1).dogsight >= 0 &&
 	full(n.toys) &&
 	n.toys.every(goodToy) &&
-	Array.isArray(n.picks)
+	!!n.picks?.every(p => n.toys.some(t => t.id === p.toy))
 async function saved(ms, cache) {
 	const response = await fetch('/data/now.json', {signal: AbortSignal.timeout(ms), cache})
 	if (!response.ok) throw new Error(`응답 ${response.status}`)

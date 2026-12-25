@@ -170,6 +170,30 @@
    "steps": [["text", "#state [data-state=api]", "다시 읽기"], ["has", ".hint a"]]
   },
   {
+   "name": "색 값이 빠진 장난감이 있으면 쓰지 않는다",
+   "open": "/",
+   "file": "cut",
+   "now": {"toys": [{"id": "a", "name": "a", "genrank": "a", "count": 1, "chew": ["mid"], "colors": [{"id": "red"}]}], "picks": []},
+   "early": true,
+   "steps": [["text", "#state [data-state=api]", "다시 읽기"]]
+  },
+  {
+   "name": "마지막 주 집계가 빠지면 쓰지 않는다",
+   "open": "/",
+   "file": "cut",
+   "now": {"log": [{}]},
+   "early": true,
+   "steps": [["text", "#state [data-state=api]", "다시 읽기"]]
+  },
+  {
+   "name": "없는 장난감을 권하면 쓰지 않는다",
+   "open": "/",
+   "file": "cut",
+   "now": {"picks": [{"toy": "없음"}]},
+   "early": true,
+   "steps": [["text", "#state [data-state=api]", "다시 읽기"]]
+  },
+  {
    "name": "새 답의 모양이 다르면 알린다",
    "open": "/",
    "now": { "toys": [{}] },

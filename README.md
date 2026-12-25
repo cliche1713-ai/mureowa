@@ -29,7 +29,8 @@ GENRANK_API_KEY=... npm run refresh
 1. 키는 환경 변수 `GENRANK_API_KEY`에서만 읽습니다.
 2. 서버 타이머가 매일 06:35에 `/runs`를 먼저 보고, 새 주가 끝났을 때만 답을 받아
    [data/genrank_toys.json](data/genrank_toys.json)에 쌓습니다.
-3. 떨어지는 장난감, 던지는 AI 문장, 편수, 인용은 모두 이 파일에서 나옵니다.
+3. 장난감이 답에 나온 편수, 던지는 AI 문장, 인용은 모두 이 파일에서 셉니다.
+   장난감의 색과 크기는 제조사와 판매처에서 옮긴 것입니다.
 4. 받지 못하면 지난 자료를 그대로 두고 까닭을 [data/status.json](data/status.json)에 적습니다.
    화면은 그 사실을 알립니다. 자세한 순서는 [docs/refresh.md](docs/refresh.md)에 있습니다.
 
