@@ -1,0 +1,32 @@
+<table class="ask-table" role="table">
+  <caption class="src">
+    {{first}}~{{week}} 측정 주, {{weeks}}주. 단단함과 치우기(바꾸기)는 색과 함께 말한 답이고, 한 답이 여러 칸에 들 수
+    있습니다. 질문을 누르면 그 질문만 모은 쪽이 열립니다.
+  </caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader" scope="col">질문</th>
+      <th role="columnheader" scope="col">AI 답</th>
+      <th role="columnheader" scope="col">개 눈 설명</th>
+      <th role="columnheader" scope="col">색 언급</th>
+      <th role="columnheader" scope="col">단단함</th>
+      <th role="columnheader" scope="col">치우기</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {{#rows}}
+    <tr {{{sum}}} role="row">
+      <th role="rowheader" scope="row">
+        {{#link}}<a href="/q/{{slug}}/">{{text}}</a> <a class="src nb" href="{{url}}">GenRank.com 질문</a>{{/link}}
+        {{^link}}{{text}}{{/link}}
+      </th>
+      <td role="cell" data-label="AI 답">{{total}}편</td>
+      <td role="cell" data-label="개 눈 설명" class="key">{{sight}}편</td>
+      <td role="cell" data-label="색 언급">{{colored}}편</td>
+      <td role="cell" data-label="단단함">{{grade}}편</td>
+      <td role="cell" data-label="치우기">{{wear}}편</td>
+    </tr>
+    {{/rows}}
+  </tbody>
+</table>
+{{{source}}}

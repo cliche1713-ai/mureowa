@@ -1,0 +1,6 @@
+{
+ "kong": "<g fill='{{color}}'><ellipse cy='24.36' rx='58' ry='38.28'/><ellipse cy='-18.56' rx='45.24' ry='30.16'/><ellipse cy='-51.04' rx='30.16' ry='20.3'/></g>",
+ "ring": "<ellipse rx='58' ry='41.76' fill='none' stroke='{{color}}' stroke-width='26.68'/>",
+ "bone": "<g transform='rotate(-12)' fill='{{color}}'><rect x='-58' y='-19.72' width='116' height='39.44'/><circle cx='-58' cy='-17.4' r='25.52'/><circle cx='-58' cy='17.4' r='25.52'/><circle cx='58' cy='-17.4' r='25.52'/><circle cx='58' cy='17.4' r='25.52'/></g>",
+ "ball": "<circle r='58' fill='{{color}}'/><path d='M-56.26 11.6Q0 -29 56.26 -11.6' fill='none' stroke='{{band}}' stroke-width='23.2'/>"
+}

@@ -18,6 +18,7 @@
  "toys": [
   {
    "id": "kong-classic",
+   "pick": "클래식한 빨간색 고무 콩",
    "name": "KONG 클래식",
    "maker": "KONG",
    "shape": "kong",
@@ -30,6 +31,7 @@
    "colors": [
     {
      "id": "red",
+     "also": "빨강 빨간색 레드 red",
      "name": "빨강",
      "hex": [
       "#c82828"
@@ -75,10 +77,11 @@
    "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
    "use": "씹기",
    "chewBy": "제조사",
-   "also": "KONG Classic 콩클래식 일반"
+   "also": "콩 KONG Classic 콩클래식 일반"
   },
   {
    "id": "kong-puppy",
+   "pick": "KONG Puppy.*핑크",
    "name": "KONG 퍼피",
    "maker": "KONG",
    "shape": "kong",
@@ -92,6 +95,7 @@
    "colors": [
     {
      "id": "blue",
+     "also": "파랑 파란색 하늘색 블루 blue",
      "name": "하늘색",
      "hex": [
       "#5f9fdc"
@@ -100,6 +104,7 @@
     },
     {
      "id": "pink",
+     "also": "분홍 핑크 pink",
      "name": "분홍",
      "hex": [
       "#eda3b4"
@@ -135,10 +140,11 @@
    "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
    "use": "씹기",
    "chewBy": "제조사",
-   "also": "KONG Puppy 콩퍼피"
+   "also": "콩 KONG Puppy 콩퍼피"
   },
   {
    "id": "kong-extreme",
+   "pick": "검은색 고무\\)부터",
    "name": "KONG 익스트림",
    "maker": "KONG",
    "shape": "kong",
@@ -151,6 +157,7 @@
    "colors": [
     {
      "id": "black",
+     "also": "검정 검은색 블랙 black",
      "name": "검정",
      "hex": [
       "#232326"
@@ -191,10 +198,11 @@
    "brand": "\\bkong|(?<!실리)콩(?!나물|닥)",
    "use": "씹기",
    "chewBy": "제조사",
-   "also": "KONG Extreme 콩익스트림"
+   "also": "콩 KONG Extreme 콩익스트림"
   },
   {
    "id": "goughnuts-ring",
+   "pick": "표시가 드러나면 치우도록",
    "name": "Goughnuts 링",
    "maker": "Goughnuts",
    "shape": "ring",
@@ -209,6 +217,7 @@
    "colors": [
     {
      "id": "green",
+     "also": "초록 녹색 연두 그린 green",
      "name": "초록",
      "hex": [
       "#3f9442"
@@ -217,6 +226,7 @@
     },
     {
      "id": "orange",
+     "also": "주황 오렌지 orange",
      "name": "주황",
      "hex": [
       "#ea7422"
@@ -225,6 +235,7 @@
     },
     {
      "id": "yellow",
+     "also": "노랑 노란색 옐로 yellow",
      "name": "노랑",
      "hex": [
       "#eecb2c"
@@ -233,6 +244,7 @@
     },
     {
      "id": "black",
+     "also": "검정 검은색 블랙 black",
      "name": "검정",
      "hex": [
       "#232326"
@@ -275,6 +287,7 @@
    "colors": [
     {
      "id": "blue",
+     "also": "파랑 파란색 하늘색 블루 blue",
      "name": "아쿠아 블루",
      "hex": [
       "#1f8fc6"
@@ -283,6 +296,7 @@
     },
     {
      "id": "orange",
+     "also": "주황 오렌지 orange",
      "name": "탠저린",
      "hex": [
       "#ef7a2a"
@@ -291,6 +305,7 @@
     },
     {
      "id": "green",
+     "also": "초록 녹색 연두 그린 green",
      "name": "그래니스미스",
      "hex": [
       "#8cc63e"
@@ -308,6 +323,7 @@
   },
   {
    "id": "chuckit-ultra-ball",
+   "pick": "주황색\\/파란색 디자인",
    "name": "척잇 울트라볼",
    "maker": "Chuckit!",
    "shape": "ball",
@@ -320,6 +336,7 @@
    "colors": [
     {
      "id": "orange-blue",
+     "also": "주황 오렌지 orange 파랑 파란색 하늘색 블루 blue",
      "name": "주황에 파란 줄",
      "hex": [
       "#f07a24",
@@ -335,7 +352,7 @@
    "use": "던지기",
    "chewBy": "우리",
    "note": "던지고 물어 오는 놀이로 소개되는 공입니다.",
-   "also": "Chuckit Ultra Ball 척잇 처킷 울트라볼"
+   "also": "공 볼 Chuckit Ultra Ball 척잇 처킷 울트라볼"
   }
  ],
  "sizeNote": {

@@ -1,0 +1,17 @@
+<div class="wrap" style="padding-top:8px">
+  <h1>{{name}}</h1>
+  <p class="lead">
+    AI 답 {{all}}편 중 GenRank.com이 <strong>‘{{name}}’</strong>이라는 이름으로 뽑은 답은
+    <strong>{{count}}편</strong>입니다. 다른 제품 이름으로 나온 답은 따로 셉니다. {{^said}}이 이름의 색이 개에게 어떻게 보이는지 말한 답은 없습니다.{{/said}}{{#hasSaid}}색을 말한 문장도 있습니다.{{/hasSaid}}
+  </p>
+  {{#said}}<blockquote>“{{quote}}”</blockquote><p class="src">{{kind}}. {{{cite}}}</p>{{/said}}
+  {{{record}}}
+  {{{from}}}
+  {{#kin}}<p style="margin-top:16px">색을 확인한 제품: {{{kin}}}</p>{{/kin}}
+  {{^kin}}
+  <p class="src" style="margin-top:12px">
+    이 이름의 제품 색은 제조사나 판매처 쪽에서 아직 확인하지 못했습니다. 아래에서 직접 비춰 보세요.
+  </p>
+  {{/kin}}
+</div>
+{{{cam}}}

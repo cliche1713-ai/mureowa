@@ -6,11 +6,11 @@
   "description": "AI가 고른 강아지 장난감을 개의 눈에 가까운 색으로 찾아보는 정적 사이트. GenRank.com 답변과 제조사 색 자료를 씁니다.",
   "scripts": {
     "build": "node tools/build.mjs",
-    "start": "node tools/serve.mjs",
+    "start": "node tools/build.mjs --serve",
     "refresh": "node tools/refresh.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "engines": { "node": "^22.22.2 || ^24.15.0 || >=26.0.0" },
-  "dependencies": { "@resvg/resvg-js": "^2.6.2", "fontverter": "^2.1.0", "subset-font": "^2.4.0" },
+  "dependencies": { "@resvg/resvg-js": "^2.6.2", "subset-font": "^2.4.0" },
   "devDependencies": { "jsdom": "^31.3.0" }
 }

@@ -1,0 +1,14 @@
+{{#top}}<p class="big">오늘 {{at}}는 {{top}}</p><p>{{why}}</p>{{/top}}
+{{^top}}
+<p>아직 비어 있습니다. 위 목록에서 ‘상자에 넣기’를 누르면, 바닥을 바꿀 때마다 오늘 챙길 장난감을 골라 드립니다.</p>
+{{/top}}
+<ul class="mine" {{hidden}}>
+  {{#kept}}
+  <li>
+    <span>{{full}} <a class="src" href="{{brand}}">GenRank.com AI 답 {{change}}</a>
+    <span class="src nb">{{day}} 측정 주</span></span>
+    <span class="src">{{word}}</span>
+    <button type="button" class="link" data-out="{{key}}" aria-label="{{full}} 빼기">빼기</button>
+  </li>
+  {{/kept}}
+</ul>

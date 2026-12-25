@@ -1,0 +1,33 @@
+<section class="wrap" id="chew-test">
+  <h2>빨간 속이 보이면 바꾸라는데, 누가 보나요</h2>
+  <p class="lead">AI 답 {{wear}}편이 색을, 장난감을 치우거나 바꾸는 일과 함께 말했습니다. 강아지가 되어 직접 물어뜯어 보세요.</p>
+  {{{asked}}}
+  <div class="two">
+    <div class="ringbox">
+      <canvas id="ring" width="520" height="374" role="img" aria-label="링 장난감. 누르면 물어뜯습니다">
+      </canvas>
+      <span class="eyes" id="ring-eye">강아지 눈</span>
+    </div>
+    <div>
+      <div class="chips" role="radiogroup" aria-label="링 색">
+        {{#ringColors}}
+        <label>
+          <input type="radio" name="ringc" value="{{id}}"{{checked}}>
+          <span>{{name}} 링</span>
+        </label>
+        {{/ringColors}}
+      </div>
+      <p id="ring-say" style="margin-top:16px" aria-live="polite">링을 눌러 네 번 물어뜯어 보세요.</p>
+      <div class="go">
+        <button type="button" class="btn" id="bite">물어뜯기</button>
+        <span id="ring-q" hidden><button type="button" class="btn" data-a="no">안 보인다</button>
+        <button type="button" class="btn line" data-a="yes">보인다</button></span>
+        <button type="button" class="btn line" id="ring-flip" hidden>강아지 눈과 번갈아 보기</button>
+      </div>
+      {{{quote}}}
+      <p class="src">
+        빨간 속은 초록·주황·노랑 링에 들어 있습니다. <a href="https://www.goughnuts.com/guarantee">Goughnuts 안내</a>
+      </p>
+    </div>
+  </div>
+</section>

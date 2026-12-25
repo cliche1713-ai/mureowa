@@ -1,0 +1,12 @@
+<p class="big">{{toy}}</p>
+<p>
+  {{^said}}{{day}} 측정 주까지 AI 답 {{total}}편 중 {{count}}편에 등장한 장난감입니다.{{/said}}
+  {{#said}}
+  {{#color}}AI가 {{told}} 말한 문장에서 골랐습니다.{{/color}}
+  {{^color}}
+  {{#told}}AI가 {{told}} 말한 장난감입니다. 겉이 가장 묻히는 색으로 던졌습니다.{{/told}}
+  {{^told}}AI는 색을 말하지 않았습니다. 이 제품에서 가장 묻히는 색으로 던졌습니다.{{/told}}
+  {{/color}}
+  {{/said}}
+</p>
+{{{source}}}

@@ -1,0 +1,15 @@
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "물어 와!",
+ "url": "{{site}}/",
+ "applicationCategory": "LifestyleApplication",
+ "operatingSystem": "Web",
+ "inLanguage": "ko",
+ "offers": {
+  "@type": "Offer",
+  "price": 0,
+  "priceCurrency": "KRW"
+ },
+ "description": "AI가 고른 강아지 장난감을 개 눈에 가까운 색으로 찾고 바닥에서 튀는 색을 고릅니다."
+}
