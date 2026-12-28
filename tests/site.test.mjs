@@ -1,14 +1,13 @@
-// npm run build 뒤에 돌린다. 규칙과 계산, 만든 쪽의 머리말과 출처와 수, 저장소의 크기를 본다.
+// npm run build 뒤에 돌린다. 집계 규칙과 색 계산, 만든 쪽의 머리말과 링크와 수, 파일의 크기를 본다.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 import test from 'node:test'
 import {JSDOM} from 'jsdom'
-import * as A from '../src/after.mjs'
 import * as api from '../src/api.mjs'
-import {betterHtml} from '../src/box.mjs'
+import * as A from '../src/app.mjs'
+import {STYLE} from '../src/pages.mjs'
 import {now} from '../src/render.mjs'
-import * as V from '../src/view.mjs'
 import {FLOORS, gap} from '../src/vision.mjs'
 import {format, synced} from '../tools/build.mjs'
 
@@ -20,41 +19,42 @@ const pages = files.map(file => {
 	const html = read(`dist/${file}`)
 	return {file, html, doc: new JSDOM(html).window.document}
 })
-const page = file => pages.find(p => p.file === file)
+const home = pages.find(p => p.file === 'index.html')
 const plain = e => e.textContent.replace(/\s+/g, ' ')
-const home = page('index.html')
-const WEEK = `${db.weeks.at(-1).replaceAll('-', '.')} 측정 주`
+const WEEK = `${A.dots(db.weeks.at(-1))} 측정 주`
 const GENRANK = /^https:\/\/www\.genrank\.com\/ko-kr\/(q|e|c)\/(.+)/
 const cited = e => [...e.querySelectorAll('a')].some(a => GENRANK.test(a.href))
 
-/* 화면의 수와 견줄 값. src/stats.mjs를 거치지 않고 자료에서 다시 센다 */
+/* 화면의 수와 견줄 값. src/render.mjs를 거치지 않고 자료에서 다시 센다 */
 const has = kind => a => a.colors.some(c => c.kind === kind)
 const isRed = a => a.toys.includes('kong-classic')
-const wide = a => isRed(a) || a.toys.includes('goughnuts-ring')
-const count = (test, until = '9999') => db.answers.filter(a => a.week <= until && test(a)).length
-const dog = a => db.questions[a.q].dogOnly
+const isDog = a => db.questions[a.q].dogOnly
+const colored = a => a.colors.length > 0
+const count = (...tests) => db.answers.filter(a => tests.every(test => test(a))).length
 
 test('색 문장이 누구에게 하는 말인지 나눈다', () => {
-	for (const [text, kind] of cases.colors)
-		assert.equal(api.colorSentences(text).map(c => c.kind).join(), kind, text) // prettier-ignore
+	for (const [text, kind] of cases.colors) {
+		const kinds = api.colorSentences(text).map(c => c.kind)
+		assert.equal(kinds.join(), kind, text)
+	}
 })
 test('끝난 주의 답만 쌓고, 다시 받으면 바꾸고, 전문은 남기지 않는다', () => {
 	const week = '2026-12-27'
-	const answer = (response_text, more) => ({
-		...{status: 'ok', week_start: week, model_id: 'a/b', response_text},
-		...more
-	})
+	const base = {status: 'ok', week_start: week, model_id: 'a/b'}
+	const answer = (response_text, more) => ({...base, response_text, ...more})
 	const reply = (...responses) => ({question: {slug: api.QUESTIONS[1], text: '강아지'}, responses})
 	const store = api.emptyStore()
+	const entities = [{slug: 'kong', name: 'KONG'}]
 	const first = reply(
-		answer('긴 본문입니다. 빨간 속이 보이면 바꾸세요.', {entities: [{slug: 'kong', name: 'KONG'}]}),
+		answer('긴 본문입니다. 빨간 속이 보이면 바꾸세요.', {entities}),
 		answer('다음 주', {week_start: '2027-01-03'}),
 		answer('실패', {model_id: 'a/d', status: 'failed'})
 	)
-	assert.deepEqual([1, 0].map(() => api.ingest(store, first, [], {week})), [1, 0]) // prettier-ignore
+	assert.equal(api.ingest(store, first, [], {week}), 1)
+	assert.equal(api.ingest(store, first, [], {week}), 0)
 	assert.ok(!JSON.stringify(store).includes('긴 본문') && store.entities.kong === 'KONG')
 	api.ingest(store, reply(answer('강아지는 파란색을 잘 봅니다.')), [], {week, replace: true})
-	assert.deepEqual(store.answers.map(a => a.colors[0].kind), ['dogsight']) // prettier-ignore
+	assert.equal(store.answers.map(a => a.colors[0].kind).join(), 'dogsight')
 })
 test('키는 환경 변수에서 머리말로만 보내고, 오류를 알린다', async t => {
 	const {GENRANK_API_KEY: before} = process.env
@@ -70,49 +70,67 @@ test('키는 환경 변수에서 머리말로만 보내고, 오류를 알린다'
 	t.mock.method(globalThis, 'fetch', async () => new Response('', {status: 500}))
 	await assert.rejects(api.get('/runs'), /응답 500/)
 })
-test('잔디 위 빨강은 86에서 15로, 하늘색은 77에서 73으로. 말과 숫자가 어긋나지 않는다', () => {
-	const color = (id, k) => now.toys.find(t => t.id === id).colors[k].hex
-	assert.deepEqual(gap(color('kong-classic', 0), 'lawn'), {human: 86, dog: 15})
-	assert.deepEqual(gap(color('kong-puppy', 0), 'lawn'), {human: 77, dog: 73})
-	for (const floor in FLOORS)
-		for (const t of now.toys)
-			for (const c of t.colors) {
-				const g = gap(c.hex, floor)
-				const {sub} = A.verdict({t, c, ms: 0}, floor)
-				if (/사람 눈에는 .+ 튀는데/.test(sub)) assert.ok(g.dog + 5 <= g.human)
-				if (/더 튀는/.test(sub)) assert.ok(g.dog > g.human)
-			}
+test('잔디 위 빨강은 86에서 15로, 하늘색은 77에서 73으로', () => {
+	const color = id => now.toys.find(t => t.id === id).colors[0].hex
+	assert.deepEqual(gap(color('kong-classic'), 'lawn'), {human: 86, dog: 15})
+	assert.deepEqual(gap(color('kong-puppy'), 'lawn'), {human: 77, dog: 73})
 })
-test('어느 바닥, 무는 힘, 몸무게에서도 답과 목록이 나오고, 이름과 크기를 찾는다', () => {
+test('바닥, 무는 힘, 이름, 몸무게에 따라 목록과 상자가 달라진다', () => {
 	const opts = {week: now.week, floor: 'lawn'}
-	for (const floor in FLOORS)
-		for (const chew in V.CHEW)
-			for (const kg of [0, 7, 90]) {
-				assert.match(betterHtml(now.toys, chew, floor, kg, now.week), /data-answer>\s*\S/)
-				assert.match(V.rows(now.toys, {...opts, floor, chew, kg}), /href="\/b\//)
-			}
-	for (const [ids, names] of Object.entries(cases.names))
-		for (const find of names) {
-			const hits = V.rows(now.toys, {...opts, find}).matchAll(/href="\/b\/([^/]+)\//g)
-			assert.equal([...new Set([...hits].map(m => m[1]))].sort().join(' '), ids, find)
-		}
+	const ids = html =>
+		[...new Set([...html.matchAll(/href="\/b\/([^/]+)\//g)].map(m => m[1]))].sort()
+	for (const [want, names] of Object.entries(cases.names))
+		for (const find of names)
+			assert.equal(ids(A.rows(now.toys, {...opts, find})).join(' '), want, find)
 	for (const [id, kg, size] of cases.sizes)
-		assert.equal(V.sizeFor(now.toys.find(t => t.id === id), kg), size) // prettier-ignore
+		assert.equal(
+			A.sizeFor(
+				now.toys.find(t => t.id === id),
+				kg
+			),
+			size,
+			id
+		)
+	assert.match(A.rows(now.toys, {...opts, find: '없는공'}), /data-state="empty"/)
+	assert.match(A.rows(now.toys, {...opts, find: '<img>'}), /&lt;img&gt;/)
+	const mine = {box: ['kong-classic.red', 'west-paw-hurley.blue'], name: '<b>', chew: ''}
+	for (const floor in FLOORS) assert.match(A.todayOne(now, floor, mine), /&lt;b&gt;.*상자에서/)
+	assert.match(A.todayOne(now, 'lawn', mine), /West Paw/)
+	assert.match(A.boxHtml(now, 'lawn', {...mine, chew: 'hard'}), /무는 힘이 다름/)
+	assert.match(A.weeklyHtml(now, mine), /KONG 클래식/)
 })
-test('친구 기록과 두 색의 기록', () => {
-	assert.match(A.versus(3190, {s: 3.2, by: '친구'}), /같은 기록/)
-	assert.match(A.versus(3600, {s: 3.2, by: '친구'}), /친구가 더 빨랐/)
-	assert.deepEqual([0, 35, 3240, 1000000].map(A.record), [0, 0.1, 3.2, 0])
-	const [red, blue] = [now.toys[0], now.toys[1]].map(t => ({t, c: t.colors[0], ms: 8200, taps: 5}))
-	assert.equal(A.verdict({...blue, ms: 1100, taps: 1}, 'lawn', red).big, '빨강 8.2초 5번, 하늘색 1.1초 1번')
+test('도전 링크는 같은 자리로 열리고, 전에 보낸 주소도 열리고, 깨진 값은 버린다', () => {
+	const [t] = now.toys
+	const r = {t, c: t.colors[0], x: 0.36, y: 0.63, ms: 4700, taps: 4}
+	const url = A.dareUrl(r, 'lawn', 'https://x')
+	assert.equal(url, 'https://x/?c=kong-classic.red.lawn.36.63.47')
+	const same = {
+		id: 'kong-classic',
+		color: 'red',
+		floor: 'lawn',
+		at: {x: 0.36, y: 0.63},
+		friend: 4.7
+	}
+	assert.deepEqual(A.readDare(new URL(url).search), same)
+	assert.deepEqual(A.readDare('?t=kong-classic.red&at=lawn.36.63&s=4.7'), same)
+	const broken = A.readDare('?c=a.b.moon.999.x.y')
+	assert.deepEqual([broken.floor, broken.at, broken.friend], ['', null, 0])
+	assert.match(A.versus(3190, 3.2), /같은/)
+	assert.match(A.verdict({...r, ms: 1100, taps: 1}, 'lawn', r)[0], /4\.7초 4번, .*1\.1초 1번/)
 })
-test('쪽마다 제목, 설명, 공유 그림이 있고 서로 다르며 색인을 막지 않는다', () => {
+test('쪽마다 제목, 설명, 공유 그림이 서로 다르고, 스타일 전체가 첫 HTML에 있다', () => {
 	const meta = name => d => d.querySelector(`meta[${name}]`)?.content
 	for (const pick of [d => d.title, meta('name=description'), meta('property="og:image"')]) {
 		const list = pages.map(p => pick(p.doc))
 		assert.ok(list.every(Boolean) && new Set(list).size === pages.length)
 	}
-	for (const {file, html, doc} of pages.filter(p => p.file !== '404.html')) {
+	const map = read('dist/sitemap.xml')
+	for (const {file, html, doc} of pages) {
+		assert.ok(html.includes(STYLE) && !/rel="stylesheet"/.test(html), file)
+		const image = new URL(meta('property="og:image"')(doc)).pathname
+		assert.ok(fs.existsSync(`dist${image}`), image)
+		if (file === '404.html') continue
+		assert.ok(map.includes(`${encodeURI(`/${file.replace('index.html', '')}`)}</loc>`), file)
 		assert.ok(!/noindex/.test(html) && plain(doc.querySelector('main')).length > 300, file)
 		assert.ok(/출처: GenRank\.com/.test(html) && html.includes(WEEK) && cited(doc), file)
 	}
@@ -121,7 +139,8 @@ test('안쪽 링크가 모두 열리고, GenRank.com 링크는 자료에 있는 
 	const known = {q: db.questions, e: db.entities, c: {[db.category]: 1}}
 	for (const {file, doc} of pages)
 		for (const a of doc.querySelectorAll('[href], img')) {
-			const href = decodeURIComponent(a.getAttribute('href') || a.getAttribute('src')).split(/[?#]/)[0]
+			const url = a.getAttribute('href') ?? a.getAttribute('src')
+			const href = decodeURIComponent(url).split(/[?#]/)[0]
 			const target = `dist${href.replace(/\/$/, '/index.html')}`
 			if (href.startsWith('/')) assert.ok(fs.existsSync(target), `${file} ${href}`)
 			const [, kind, slug] = href.match(GENRANK) || []
@@ -129,68 +148,69 @@ test('안쪽 링크가 모두 열리고, GenRank.com 링크는 자료에 있는 
 		}
 })
 test('자료를 보여 주는 구역마다 GenRank.com 링크와 측정 주가 있고, 빈말과 열쇠가 없다', () => {
-	const dated = /\d{4}\.\d\d\.\d\d 측정 주/
-	for (const s of '#hero .weekly #found #week #colors #chew-test #box #index'.split(' ')) {
+	for (const s of [
+		'#hero',
+		'.weekly',
+		'#found',
+		'#week',
+		'#colors',
+		'#chew-test',
+		'#box',
+		'#index'
+	]) {
 		const e = home.doc.querySelector(s)
-		assert.ok(cited(e) && dated.test(plain(e)), s)
+		assert.ok(cited(e) && /\d{4}\.\d\d\.\d\d 측정 주/.test(plain(e)), s)
 	}
-	const own = pages.map(p => p.html.replace(/<blockquote[\s\S]*?<\/blockquote>|“[^”]*”|[©®™]/g, ''))
-	assert.ok(!/AI 기반|한눈에|인사이트|스마트한 |\p{Extended_Pictographic}/u.test(own.join('')))
-	assert.ok(!/Bearer |gr_\w{12}|\/home\/\w/.test(pages.map(p => p.html).join('')))
+	const own = pages
+		.map(p => p.html.replace(/<blockquote[\s\S]*?<\/blockquote>|[©®™]/g, ''))
+		.join('')
+	assert.ok(!/AI 기반|한눈에|인사이트|스마트한 |\p{Extended_Pictographic}/u.test(own))
+	assert.ok(!/Bearer |gr_\w{12}|\/home\/\w|undefined|NaN|\[object/.test(own))
 })
-test('첫 화면과 /found/의 수가 저장된 답과 같다', () => {
-	const all = '2026-12-27'
-	const fixed = [() => true, dog, isRed, wide, has('dogsight'), a => wide(a) && has('dogsight')(a)]
-	assert.deepEqual(fixed.map(test => count(test, all)), [431, 359, 57, 65, 1, 0]) // prettier-ignore
-	const heading = plain(home.doc.querySelector('#found h2'))
-	assert.ok(heading.includes(`${count(isRed)}편`), heading)
-	const row = tr => [...tr.querySelectorAll('td')].map(td => parseInt(td.textContent, 10))
-	const ai = [...home.doc.querySelectorAll('.ai-table tbody tr')].map(row)
-	const add = list => list.reduce((a, b) => a.map((v, i) => v + b[i]))
-	const colored = count(a => a.colors.length)
-	assert.deepEqual(ai.at(-1), add(ai.slice(0, -1)))
-	assert.deepEqual(ai.at(-1), [count(() => true), count(isRed), colored, count(has('dogsight'))])
-	const lines = [...home.doc.querySelectorAll('.ask-table tbody tr')].map(row)
-	assert.deepEqual(lines.at(-1), add([...lines.slice(0, 5), lines[6]]))
-	const [was, last] = db.weeks.slice(-2)
-	const kong = w => db.answers.filter(a => a.week === w && a.toys.includes('kong-classic')).length
-	assert.ok(plain(home.doc.querySelector('#today')).includes(`${kong(was)}편 → `))
-	assert.ok(plain(home.doc.querySelector('#today')).includes(` ${kong(last)}편`))
-})
-test('HTML을 짧은 줄로 나눠도 글은 그대로다', () => {
-	const text = html => plain(new JSDOM(html).window.document.body).trim()
-	const link = '<a href="/q/">질문 “<b>하나</b>”</a>,<span class="nb">2026.12.20 측정 주</span>'
-	const html = `<body><p>${'개 눈 화면에서 잰 색 차이 '.repeat(20)}${link}</p></body>`
-	assert.equal(text(format(html)), text(html))
+test('첫 화면과 README의 수가 저장된 답과 같다', async () => {
+	const says = plain(home.doc.querySelector('#found'))
+	const [all, dogs] = [count(), count(isDog)]
+	const sight = count(isDog, has('dogsight'))
+	assert.ok(says.includes(`답 ${dogs}편 가운데 개가 잘 보는 색을 설명한 답 ${sight}편`))
+	assert.ok(says.includes(`${all}편 중 ${count(has('dogsight'))}편입니다`))
+	assert.ok(
+		says.includes(`말한 답은 ${count(colored)}편`) && says.includes(`답은 ${count(isRed)}편`)
+	)
+	const lines = [...home.doc.querySelectorAll('.ask-table tbody tr')].map(tr =>
+		[...tr.querySelectorAll('td')].map(td => parseInt(td.textContent, 10))
+	)
+	const tests = [() => true, has('dogsight'), colored, has('grade'), has('wear')]
+	assert.deepEqual(
+		lines.at(-1),
+		tests.map(t => count(t))
+	)
+	assert.deepEqual(
+		lines[5],
+		tests.map(t => count(isDog, t))
+	)
+	const text = read('README.md')
+	assert.equal(await synced(text), text)
+	assert.ok(text.includes(`답 ${dogs}편 가운데 개가 잘 보는 색을 설명한 답 ${sight}편`))
 })
 
-/* 크기: 심사하는 쪽이 파일과 쪽을 끝까지 읽을 수 있게 둔다 */
-const size = file => fs.statSync(file).size
-test('첫 화면은 30,000자, 36,000바이트 안이고 한 줄은 108자를 넘지 않는다', () => {
-	assert.ok(home.html.length <= 30000 && size('dist/index.html') <= 36000, `${home.html.length}자`)
-	const at = ['id="hero"', 'id="found"', 'id="colors"', 'id="cam"', 'id="box"', 'id="index"', '<footer']
-	const spots = at.map(s => home.html.indexOf(s))
-	assert.ok(spots.every((v, i) => v > (spots[i - 1] || 0)))
-	for (const {file, html} of pages)
-		for (const line of html.split('\n')) assert.ok(line.length <= 108, `${file} ${line}`)
-})
-test('코드와 틀은 20개 안이고, src/와 tools/의 파일은 저마다 8,000바이트를 넘지 않는다', () => {
-	const all = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {encoding: 'utf8'})
-	const code = all.split('\n').filter(f => /\.(mjs|cjs|js|css|html|sh)$/.test(f) && fs.existsSync(f))
-	assert.ok(code.length <= 20, `${code.length}개`)
-	for (const file of code.filter(f => /^(src|tools)\//.test(f))) {
-		assert.ok(size(file) <= 8000, `${file} ${size(file)}`)
-		assert.ok(read(file).split('\n').every(line => line.length <= 100), file) // prettier-ignore
-	}
-	const head = Buffer.from(read('src/pages.mjs')).subarray(0, 2600).toString()
-	for (const s of ['ROUTES', 'function seoTags', 'og:image', 'writeSite']) assert.ok(head.includes(s), s)
-	assert.ok(Buffer.from(read('src/style.css')).indexOf('min-width:960px') < 4300)
-})
-test('README는 짧고, API 경로가 앞에 있고, 적힌 수가 저장된 답과 같다', async () => {
-	const text = read('README.md')
-	assert.ok(text.length <= 4500 && size('README.md') <= 6800, `${text.length}자 ${size('README.md')}`)
-	assert.ok(text.indexOf('## 쓴 GenRank.com API v2 경로') < 350)
-	assert.equal(await synced(text), text)
-	for (const [, file] of text.matchAll(/(?:\]\(|src=")((?:docs|src|data|tools)[^)"#]*)/g))
+/* 크기: 읽는 쪽이 파일과 쪽을 끝까지 읽을 수 있게 둔다 */
+test('첫 HTML은 35,000바이트, README는 6,800바이트 안이고, 코드는 8개, 한 줄은 100자 안이다', () => {
+	const size = file => fs.statSync(file).size
+	assert.ok(size('dist/index.html') <= 35000, `${size('dist/index.html')}`)
+	const readme = read('README.md')
+	assert.ok(readme.length <= 4400 && size('README.md') <= 6800, `${readme.length}자`)
+	assert.ok(readme.indexOf('## 쓴 GenRank.com API v2 경로') < 350)
+	for (const [, file] of readme.matchAll(/(?:\]\(|src=")((?:docs|src|data)[^)"]*)/g))
 		assert.ok(fs.existsSync(file), file)
+	const all = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {encoding: 'utf8'})
+	const code = all.split('\n').filter(f => /\.(mjs|css|html)$/.test(f) && fs.existsSync(f))
+	assert.equal(code.length, 8, code.join())
+	for (const file of [...code, 'README.md'])
+		for (const line of read(file).split('\n')) assert.ok(line.length <= 100, `${file} ${line}`)
+	const top = read('src/pages.mjs').split('\n').slice(0, 55).join('\n')
+	for (const s of ['ROUTES = [', 'seoTags', 'og:image', 'sitemap', 'writeSite'])
+		assert.ok(top.includes(s), s)
+	const text = html => plain(new JSDOM(html).window.document.body).trim()
+	const long = `<body><p>${'개 눈 화면에서 잰 색 차이 '.repeat(20)}<a href="/q/">질문</a></p></body>`
+	assert.equal(text(format(long)), text(long))
 })

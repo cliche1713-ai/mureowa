@@ -36,7 +36,10 @@ export async function latestWeek() {
 	const {runs} = await get('/runs?language=ko&weeks=2')
 	const done = runs.filter(r => r.status === 'completed' && r.scope === 'national')
 	if (!done.length) throw new Error('끝난 측정이 없음')
-	return done.map(r => r.week_start).sort().at(-1)
+	return done
+		.map(r => r.week_start)
+		.sort()
+		.at(-1)
 }
 async function latestAnswers() {
 	const slugs = encodeURIComponent(QUESTIONS.join(','))
