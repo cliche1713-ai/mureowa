@@ -5,12 +5,16 @@ import fs from 'node:fs'
 import test from 'node:test'
 import {JSDOM} from 'jsdom'
 import * as api from '../src/api.mjs'
-import * as A from '../src/app.mjs'
+import {NOTICE} from '../src/app.mjs'
+import * as cam from '../src/cam.mjs'
+import * as card from '../src/card.mjs'
 import {STYLE} from '../src/pages.mjs'
 import {now} from '../src/render.mjs'
-import {FLOORS, gap} from '../src/vision.mjs'
+import * as V from '../src/vision.mjs'
 import {format, synced} from '../tools/build.mjs'
 
+const A = {...V, ...cam, ...card}
+const {FLOORS, gap} = V
 const read = file => fs.readFileSync(file, 'utf8')
 const cases = JSON.parse(read('tests/cases.json'))
 const db = JSON.parse(read('data/genrank_toys.json'))
@@ -194,17 +198,27 @@ test('첫 화면과 README의 수가 저장된 답과 같다', async () => {
 })
 
 /* 크기: 읽는 쪽이 파일과 쪽을 끝까지 읽을 수 있게 둔다 */
-test('첫 HTML은 35,000바이트, README는 6,800바이트 안이고, 코드는 8개, 한 줄은 100자 안이다', () => {
+test('첫 HTML은 34,500바이트, 글과 코드는 파일마다 13,000바이트, 코드는 12개, 한 줄은 100자 안이다', () => {
 	const size = file => fs.statSync(file).size
-	assert.ok(size('dist/index.html') <= 35000, `${size('dist/index.html')}`)
+	assert.ok(size('dist/index.html') <= 34500, `${size('dist/index.html')}`)
 	const readme = read('README.md')
-	assert.ok(readme.length <= 4400 && size('README.md') <= 6800, `${readme.length}자`)
+	assert.ok(size('README.md') <= 6000, `${readme.length}자`)
 	assert.ok(readme.indexOf('## 쓴 GenRank.com API v2 경로') < 350)
 	for (const [, file] of readme.matchAll(/(?:\]\(|src=")((?:docs|src|data)[^)"]*)/g))
 		assert.ok(fs.existsSync(file), file)
 	const all = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {encoding: 'utf8'})
 	const code = all.split('\n').filter(f => /\.(mjs|css|html)$/.test(f) && fs.existsSync(f))
-	assert.equal(code.length, 8, code.join())
+	assert.equal(code.length, 12, code.join())
+	const texts = all.split('\n').filter(f => /\.(mjs|css|md|json|yml)$/.test(f))
+	for (const file of texts.filter(f => !/^(data\/|package-lock)/.test(f)))
+		assert.ok(size(file) <= 13000, `${file} ${size(file)}`)
+	const app = read('src/app.mjs').split('\n').slice(0, 65).join('\n')
+	for (const kind of ['empty', 'slow', 'api', 'nocam'])
+		assert.ok(
+			app.includes(`${kind}: `) && read('dist/how/index.html').includes(`demo=${kind}`),
+			kind
+		)
+	assert.match(NOTICE.api('2026.12.27').join(), /GenRank\.com.*2026\.12\.27/)
 	for (const file of [...code, 'README.md'])
 		for (const line of read(file).split('\n')) assert.ok(line.length <= 100, `${file} ${line}`)
 	const top = read('src/pages.mjs').split('\n').slice(0, 55).join('\n')

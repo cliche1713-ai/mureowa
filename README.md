@@ -26,7 +26,7 @@ AI가 고른 강아지 장난감을 개의 눈에 가까운 색으로 찾아보�
 시작 단추가 없습니다. 열면 빨간 장난감이 잔디에 떨어지고, 톡 치는 순간부터 찾기입니다.
 찾으면 강아지 눈 15, 사람 눈 86이 나란히 뜨고, 같은 거리에 하늘색을 던져 걸린 시간과
 친 횟수를 견줍니다. 강아지 이름을 넣은 두 눈 비교 카드(PNG)와, 같은 풀밭 같은 자리로 열리는
-도전 링크(`/?c=...`)를 친구에게 보냅니다. 카메라로 우리 집 바닥과 장난감도 비춰 봅니다.
+도전장(`/?c=...`)을 친구에게 보냅니다. 카메라로 우리 집 바닥과 장난감도 비춰 봅니다.
 
 다시 여는 까닭은 상자입니다. 집에 있는 장난감을 담아 두면 오늘 갈 바닥(초록 잔디, 마른 풀,
 나무 마루, 저녁 공원)에서 가장 잘 튀는 것을 잔디밭 바로 아래에 골라 주고, 일요일마다 새로
@@ -71,11 +71,14 @@ GENRANK_API_KEY=... npm run refresh
 
 | 파일 | 하는 일 |
 |---|---|
-| [src/pages.mjs](src/pages.mjs) | 모든 주소(`ROUTES`)와 쪽마다 다른 제목, 설명, 공유 그림(`seoTags`) |
-| [src/style.css](src/style.css) | 320px부터 정한 화면. 모든 HTML의 `<style>`에 통째로 들어감 |
-| [src/app.mjs](src/app.mjs) | 찾기, 비교, 카드, 카메라, 상자, 오류 안내 |
-| [src/vision.mjs](src/vision.mjs) | 색각 변환, 색 차이, 잔디밭과 장난감 그림 |
-| [src/render.mjs](src/render.mjs) | 답을 세어 쪽의 본문을 만듦 |
+| [src/pages.mjs](src/pages.mjs) | 모든 주소(`ROUTES`)와 쪽마다 다른 제목, 설명, 공유 그림 |
+| [src/app.mjs](src/app.mjs) | 빈 결과·느림·API 오류·카메라 안내, 잔디밭 찾기 |
+| [src/card.mjs](src/card.mjs) | 같은 자리 도전장, 두 눈 비교 카드(PNG) |
+| [src/cam.mjs](src/cam.mjs) | 반반 카메라, 우리 개 장난감 상자 |
+| [src/render.mjs](src/render.mjs) | 답을 세어 첫 화면을 만듦 |
+| [src/subpages.mjs](src/subpages.mjs) | `/how/`, `/found/`, 질문·장난감·브랜드·바닥 쪽 |
+| [src/vision.mjs](src/vision.mjs), [scene.mjs](src/scene.mjs) | 색각 변환과 색 차이, 잔디밭 그림 |
+| [src/style.css](src/style.css) | 320px부터 정한 화면. 모든 HTML의 `<style>`에 통째로 |
 
 `/`, `/c/products-pets-toys/`, `/q/<slug>/`, `/b/<slug>/`, `/floor/<key>/`, `/found/`, `/how/`가 저마다
 정적 HTML로 있고 `/sitemap.xml`에 모두 적힙니다.
@@ -83,11 +86,12 @@ GENRANK_API_KEY=... npm run refresh
 <p>
 <img src="docs/phone/home-390.png" width="240" alt="첫 화면">
 <img src="docs/phone/both-390.png" width="240" alt="두 색의 기록">
-<img src="docs/phone/table-390.png" width="240" alt="질문마다 센 표">
+<img src="docs/phone/cam-390.png" width="240" alt="반반 카메라">
 </p>
 
-폭 320~1280px 여섯 가지로 잰 값은 [docs/phone-check.md](docs/phone-check.md), 화면을 정한 까닭은
-[DESIGN_RATIONALE.md](DESIGN_RATIONALE.md)에 있습니다. 없는 장난감, 느린 연결, API 오류, 꺼진 카메라의
+휴대폰 폭 320~414px에서 제목, 잔디밭, ‘사람 눈’ 단추, 바닥 네 칸이 스크롤 없이 들어옵니다. 옆 여백
+16~20px, 가장 작은 글자 15px, 단추 높이 48~58px. 잰 값은 [docs/phone-check.md](docs/phone-check.md),
+까닭은 [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md). 없는 장난감, 느린 연결, API 오류, 꺼진 카메라의
 안내는 `/?demo=empty`, `slow`, `api`, `nocam`으로 봅니다.
 
 출처: [GenRank.com](https://www.genrank.com/ko-kr/c/products-pets-toys). 장난감 색과 크기는 제조사와

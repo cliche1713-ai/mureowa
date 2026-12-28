@@ -1,17 +1,21 @@
-/* 휴대폰 세로 320px를 먼저 정하고, 넓어지면 값만 바꾼다. 색은 셋: 마른 풀 종이, 먹, 개 눈에도 남는 파랑.
-   까닭은 DESIGN_RATIONALE.md */
+/* 기본값이 폭 320px 세로 휴대폰이고, 넓어지면 값만 바꾼다.
+   색: 마른 풀 종이, 먹, 파랑. 셋 다 개 눈 화면에 남는다. 글꼴: 제목 Jua, 숫자와 본문 Plex.
+   여백: 옆 --side, 구역 --sect. 엄지: 누르는 것 --tap 48px, 잔디밭 위 단추 58px.
+   --yard: 화면에서 제목과 바닥 칸의 330px을 뺀 높이 */
 :root{--paper:#f3edd2;--ink:#25230f;--blue:#174a96;
   --light:#fbf8ea;--line:#cdc394;--soft:#5a5534;--grass:#6d632d;
   --title:Jua,Plex,sans-serif;--text:Plex,"Apple SD Gothic Neo",sans-serif;
   --h1:26px;--h2:26px;--big:24px;--small:15px;--side:16px;--sect:44px;--tap:48px;--pair:96px;
   --yard:clamp(300px,calc(100svh - 330px),560px);--floors:1fr 1fr}
+/* 360px부터: 바닥 네 칸이 한 줄 4열, 옆 여백 20px */
 @media (min-width:360px){
   :root{--h1:30px;--h2:28px;--big:26px;--side:20px;--pair:112px;--floors:repeat(4,1fr)}
 }
+/* 700px부터: 글자와 여백 키우기 */
 @media (min-width:700px){
   :root{--h1:40px;--h2:36px;--big:32px;--side:32px;--sect:64px;--pair:132px}
 }
-/* 폭 699px까지는 표의 한 줄이 카드가 된다: 질문이 한 줄을 다 쓰고 숫자 다섯이 그 아래 선다 */
+/* 699px 이하: 표의 줄을 접는다. 질문이 한 줄을 다 쓰고 숫자 다섯이 그 아래 선다 */
 @media (max-width:699px){
   .ask-table thead{position:absolute;clip-path:inset(50%)}
   .ask-table tbody{display:block;border-top:2px solid var(--ink)}
@@ -23,6 +27,7 @@
   .ask-table td::before{content:attr(data-label);display:block;color:var(--soft);
     font:400 var(--small)/1.6 var(--text);letter-spacing:-.04em}
 }
+/* 700px부터 두 칸, 960px부터 세 칸 */
 @media (min-width:700px){
   main .who,main .picks{grid-template-columns:1fr 1fr;gap:8px 36px}
   main .opt{grid-template-columns:var(--pair) 1fr auto;column-gap:22px;align-items:center}
@@ -47,7 +52,9 @@ h1,h2,.big,.mark{font:400 var(--h1)/1.24 var(--title);text-wrap:balance}
 h2{font-size:var(--h2)}
 .big{font-size:var(--big)}
 h3{font-size:18px;font-weight:600;line-height:1.4}
-.wrap{max-width:1080px;margin:0 auto;padding-inline:var(--side)}
+/* 노치에 글이 가리지 않게 안전 영역만큼 비킨다 */
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(var(--side),env(safe-area-inset-left));
+  padding-right:max(var(--side),env(safe-area-inset-right))}
 section{padding-block:var(--sect) 8px}
 .how h2{margin-top:var(--sect)}
 .src,.walk,.weekly,.eyes,.ask label,.duo p,footer{font-size:var(--small);line-height:1.55}
@@ -115,6 +122,7 @@ select,[type=number],[type=search],[data-name],#link{width:100%;min-height:var(-
 .duo i,.pair i{display:grid;place-items:center;flex:1}
 .duo b,.pair b{width:28px;height:28px;border-radius:50%}
 .duo p{padding:6px 4px 6px 10px}
+table,.duo strong,.gaps{font-variant-numeric:tabular-nums}
 .duo strong{display:block;font:400 28px/1.1 var(--title)}
 .pair{display:flex;flex:none;width:var(--pair);height:64px}
 td .pair{width:84px;height:48px}
@@ -140,5 +148,5 @@ summary{padding:12px 0;font-weight:600;cursor:pointer}
 .shots img{max-width:390px;outline:1.5px solid}
 .mine li{grid-template-columns:1fr auto;align-items:center}
 .mine .src{display:block}
-footer{margin-top:56px;padding-block:26px 40px}
+footer{margin-top:56px;padding-block:26px calc(40px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto !important;animation:none !important}}

@@ -51,7 +51,7 @@ const weekAnswers = (slug, week) => get(`/questions/${slug}/results?language=ko&
 
 /* 2. 색 문장 뽑기: 규칙은 data/color_rules.json에 있고, 새로 짓는 문장은 없다 */
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
-const {color, kinds} = read('data/color_rules.json')
+const {color, kinds, told: toldAs, others, lines} = read('data/color_rules.json')
 const COLOR = new RegExp(color.join('|'), 'i')
 const RULES = Object.entries(kinds).map(([kind, {rule}]) => [kind, new RegExp(rule.join(''), 'i')])
 const clean = text =>
@@ -172,6 +172,78 @@ async function refresh({force, seed}) {
 		return finish(false, e.message)
 	}
 }
+/* 5. 저장된 답에서 세고 고르기. src/render.mjs가 부른다 */
+export const has = kind => a => a.colors.some(c => c.kind === kind)
+export const count = list => ({
+	total: list.length,
+	sight: list.filter(has('dogsight')).length, // 개가 잘 보는 색을 설명
+	colored: list.filter(a => a.colors.length).length, // 색이나 시인성을 말함
+	grade: list.filter(has('grade')).length, // 색을 단단함과 함께 말함
+	wear: list.filter(has('wear')).length, // 색을 치우거나 바꾸는 일과 함께 말함
+	red: list.filter(a => a.toys.includes('kong-classic')).length // 겉이 빨강 하나인 장난감이 나옴
+})
+/** 주마다 센 것과 이번 주 요약: 강아지 질문의 답, 개 눈 색을 설명한 답, 설명이 없는 채로 이어진 주의 수 */
+export function weekly(weeks, dogs, answers) {
+	const at = (list, w) => count(list.filter(a => a.week === w))
+	const byWeek = weeks.map(w => ({w, ...at(dogs, w), of: at(answers, w)}))
+	const {total, sight} = byWeek.at(-1)
+	const dry = byWeek.length - 1 - byWeek.findLastIndex(row => row.sight)
+	return {byWeek, track: {dogs: total, sight, dry}}
+}
+/** 장난감마다 보일 한 문장. 색을 말한 한국어 문장부터, 새 주부터 */
+function bestQuote({id, match, pick}, list) {
+	const [first, own] = [new RegExp(pick || '$^'), new RegExp(match, 'i')]
+	const colored = c => (first.test(c.quote) ? 5 : own.test(c.quote) && c.kind !== 'name' ? 1 : -1)
+	const found = list
+		.flatMap(a => [
+			...a.colors.map(c => ({a, text: c.quote, rank: colored(c)})),
+			...(a.say[id] ? [{a, text: a.say[id], rank: first.test(a.say[id]) ? 2 : 0}] : [])
+		])
+		.filter(({rank, text}) => rank >= 0 && text.length < 130 && /[가-힣]/.test(text))
+		.filter(({text}) => !/:$|moderate|\[|보다 /.test(text))
+		.sort((x, y) => y.rank - x.rank || y.a.week.localeCompare(x.a.week))[0]
+	return found && {a: found.a, text: found.text.replace(/\*/g, '')}
+}
+/** 장난감 하나가 나온 답: 모두, 지난주, 이번 주, 제조사 이름까지 넓힌 것 */
+export function tally({match, brand, pick, ...t}, answers, before, week) {
+	const list = answers.filter(a => a.toys.includes(t.id))
+	const [was, now] = [before, week].map(w => list.filter(a => a.week === w).length)
+	const makers = answers.filter(a => a.brands.includes(t.maker)).length
+	const quote = bestQuote({id: t.id, match, pick}, list)
+	return {...t, count: list.length, makers, was, now, quote}
+}
+/** 이름이 가리키는 장난감. 제품 이름이면 그 제품만, 제조사 이름이면 그 제조사 것 모두 */
+export function idsIn(name, toys) {
+	const exact = toys.filter(t => new RegExp(t.match, 'i').test(name))
+	const maker = t => name.toLowerCase().includes(t.maker.toLowerCase().replace('!', ''))
+	return (exact.length ? exact : toys.filter(maker)).map(t => t.id)
+}
+/** 이 이름만 부른 색 문장. 다른 브랜드나 같은 브랜드의 다른 제품을 함께 부른 줄은 뺀다 */
+export function quotesOf({name, L}, toys) {
+	const words = name
+		.toLowerCase()
+		.split(/[\s()]+/)
+		.filter(Boolean)
+	const rivals = [others, ...toys.map(t => t.brand), ...lines]
+	const other = rivals.map(re => new RegExp(re, 'i')).filter(re => !re.test(name))
+	return L.flatMap(a => a.colors.map(c => ({...c, a})))
+		.filter(c => words.every(w => c.quote.toLowerCase().includes(w)))
+		.filter(c => !other.some(re => re.test(c.quote)))
+		.slice(-3)
+}
+/** list(이번 주 답)에서 이 장난감을 말한 짧은 한 문장. 색을 말한 문장부터 */
+export const shortQuote = (t, list) =>
+	list
+		.filter(a => a.say[t.id]?.length < 130)
+		.map(a => {
+			const text = a.say[t.id]
+			const fits = ([re, id]) =>
+				new RegExp(re).test(text) && (!id || t.colors.some(c => c.id === id))
+			const [, color = '', told = ''] = toldAs.find(fits) || []
+			return {a, text, color, told}
+		})
+		.sort((x, y) => !!y.told - !!x.told || x.text.length - y.text.length)[0]
+
 if (process.argv[1] === import.meta.filename) {
 	const has = name => process.argv.includes(`--${name}`)
 	const {ok, note, week} = await refresh({force: has('force'), seed: has('seed')})

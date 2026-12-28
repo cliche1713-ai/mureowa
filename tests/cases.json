@@ -33,6 +33,7 @@
  },
  "sizes": [
   ["kong-puppy", 5, "S"], ["kong-puppy", 7, "M"], ["kong-puppy", 15, "L"], ["kong-puppy", 40, ""],
-  ["kong-puppy", 0, ""], ["kong-puppy", 60, ""], ["goughnuts-ring", 2, ""], ["goughnuts-ring", 10, "Small"]
+  ["kong-puppy", 0, ""], ["kong-puppy", 60, ""], ["goughnuts-ring", 2, ""], ["goughnuts-ring",
+   10, "Small"]
  ]
 }

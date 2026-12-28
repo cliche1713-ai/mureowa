@@ -1,0 +1,18 @@
+{
+ "note": "/how/ 쪽에서 색을 바꾼 방법과 한계, /found/ 쪽의 세는 방법을 적은 글. 화면을 짠 까닭과 잰 값은 src/subpages.mjs의 howBody()에 있다.",
+ "color": [
+  "<p>개는 색을 느끼는 세포가 두 가지입니다(약 429nm, 555nm). 사람은 세 가지라 빨강과 초록을 쉽게 가르지만, 두 가지로는 비슷하게 보입니다. Neitz, Geist, Jacobs, <a href=\"https://www.cambridge.org/core/product/5A30E35A384D10B6A2B46B01C896D3D5\">Color vision in the dog</a>, 1989.</p>",
+  "<p>개의 눈을 그대로 옮긴 공개 변환식은 찾지 못해, 사람의 적록 색각 변환식을 빌렸습니다. Machado, Oliveira, Fernandes, <a href=\"https://pubmed.ncbi.nlm.nih.gov/19834201/\">A physiologically-based model for simulation of color vision deficiency</a>, 2009, 녹색형 1.0. 코드는 <a href=\"https://github.com/cliche1713-ai/mureowa/blob/main/src/vision.mjs\">src/vision.mjs</a>에 있습니다.</p>",
+  "<p>색 차이는 ΔE(CIE 1976)입니다. 30 미만은 ‘바닥에 묻힘’, 30 이상 50 미만은 ‘조금 튐’, 50 이상은 ‘또렷하게 튐’이고, 이 구간은 우리가 정했습니다.</p>"
+ ],
+ "limits": [
+  "식과 ΔE 모두 사람을 기준으로 만든 것이라, 개가 느끼는 차이의 크기는 아닙니다.",
+  "개는 냄새, 소리, 움직임으로도 찾습니다. 색이 묻힌다고 못 찾는다는 뜻이 아닙니다.",
+  "걸린 시간과 친 횟수는 이 화면을 만진 사람의 기록입니다. 두 번째에는 요령이 생깁니다.",
+  "바닥과 장난감의 색은 우리가 고른 대표 색입니다. 카메라 색은 조명에 따라 달라집니다."
+ ],
+ "counting": [
+  "답을 문장으로 나눠 색 이름과 ‘색감’, ‘시인성’ 같은 말이 든 문장을 규칙으로 뽑고 한 번만 분류했습니다. 규칙이 놓친 문장이 있을 수 있습니다. 상품명에 붙은 색은 셌고, 솜 색과 불빛, 오렌지처럼 색이 아닌 이름은 뺐습니다. 이름이 나온 답을 셌고, 권했는지는 가리지 않았습니다. 질문은 좋은 장난감을 물은 것이고 색을 묻지는 않았습니다.",
+  "<a href=\"https://github.com/cliche1713-ai/mureowa/blob/main/data/color_rules.json\">분류 규칙</a>과 <a href=\"/data/genrank_toys.json\">뽑은 문장 전부</a>를 열어 두었습니다."
+ ]
+}

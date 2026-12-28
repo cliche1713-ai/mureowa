@@ -1,5 +1,5 @@
-// 개 눈에 가까운 색을 계산하고, 그 색으로 잔디밭과 장난감, 링, 공유 그림을 그린다. 서버와 브라우저가 함께 쓴다.
-
+// 개 눈에 가까운 색을 계산하고, 그 값을 적는 글 조각과 색 목록을 만든다. 서버와 브라우저가 함께 써서
+// 첫 HTML과 고른 뒤의 화면이 같은 글을 보인다. 그림은 scene.mjs, 놀이는 app.mjs에 있다.
 /* 1. 색 계산. 개는 원뿔세포가 두 가지다(약 429nm, 555nm. Neitz, Geist, Jacobs 1989).
    개의 눈을 그대로 옮긴 공개 변환식을 찾지 못해, 사람의 적록 색각 변환식을 빌린다
    (Machado, Oliveira, Fernandes 2009, 녹색형 1.0) */
@@ -67,340 +67,150 @@ export const loudest = (toys, like, floor) => {
 	return alike.find(o => o.c.id !== 'black') || alike[0]
 }
 
-/* 2. 붓 */
-export const seeded = s => () => {
-	s = (s + 0x6d2b79f5) | 0
-	let t = Math.imul(s ^ (s >>> 15), 1 | s)
-	t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-	return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+/* 2. 함께 쓰는 글 조각: 조사, GenRank.com 주소와 출처 줄, 바닥 고르기, 두 눈의 색 견본 */
+const SAFE = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}
+export const esc = s => String(s).replace(/[&<>"']/g, c => SAFE[c])
+export const each = (list, one) => list.map(one).join('\n')
+export const dots = week => week.replaceAll('-', '.')
+/** 받침에 맞는 조사: josa('빨강', '가', '이') → 빨강이 */
+export const josa = (word, open, closed) => {
+	const c = word.charCodeAt(word.length - 1)
+	const shut = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : /(?:KONG|Chuckit!)$/.test(word)
+	return word + (shut ? closed : open)
 }
-const css = (c, k = 1, a = 1) => `rgba(${c.map(v => Math.min(255, Math.round(v * k))).join()},${a})`
-const lift = (c, n) => c.map(v => v + n)
-export const make = (w, h = w) => {
-	const [width, height] = [w, h].map(v => Math.max(1, Math.round(v)))
-	return Object.assign(document.createElement('canvas'), {width, height})
+/** GenRank.com의 정식 주소 세 가지: 질문 q, 브랜드 e, 카테고리 c */
+export const segment = s => (/^[\p{L}\p{N}._~-]+$/u.test(s) ? s : encodeURIComponent(s))
+export const genrank = (kind, slug) => `https://www.genrank.com/ko-kr/${kind}/${segment(slug)}`
+export const ALL_TOYS = [genrank('c', 'products-pets-toys'), '반려동물 장난감']
+export const source = (week, ...links) =>
+	`<p class="src">출처: GenRank.com ` +
+	links.map(([url, name]) => `<a href="${url}">${esc(name)}</a>`).join(', ') +
+	` <span class="nb">${dots(week)} 측정 주</span></p>`
+export const toySource = (t, week) => source(week, [genrank('e', t.genrank), t.maker], ALL_TOYS)
+export const quoteHtml = (t, q = t.quote) =>
+	q
+		? `<blockquote>“${esc(q.text)}”</blockquote>\n<p class="src">${q.by}, ${dots(q.week)} 측정 주. ` +
+			`출처: GenRank.com <a href="${genrank('q', q.q)}">질문 “${esc(q.qText)}”</a>, ` +
+			`<a href="${genrank('e', t.genrank)}">${esc(t.maker)}</a></p>`
+		: ''
+export const floorChips = (floor, group) =>
+	`<div class="chips floors" role="radiogroup" aria-label="바닥">` +
+	each(
+		Object.entries(FLOORS),
+		([key, {name}]) =>
+			`<label><input type="radio" name="${group}" value="${key}"${key === floor ? ' checked' : ''}>` +
+			`<span>${name}</span></label>`
+	) +
+	'</div>'
+
+/** 바닥 위 장난감의 색 견본. see가 dogHex면 개 눈, 없으면 사람 눈 */
+export const spot = (colors, floor, see = h => h) => {
+	const {color, dim = 1} = FLOORS[floor]
+	const [a, b] = colors.map(h => see(hex(rgb(h).map(v => v * dim))))
+	const paint = b ? `linear-gradient(115deg,${a} 34%,${b} 34% 66%,${a} 66%)` : a
+	return `<i style="background:${see(color)}"><b style="background:${paint}"></b></i>`
 }
-export const pen = c => c.getContext('2d', {willReadFrequently: true})
-const oval = (x, fill, cx, cy, rx, ry, turn = 0) => {
-	x.fillStyle = fill
-	x.beginPath()
-	x.ellipse(cx, cy, rx, ry, turn, 0, 6.3)
-	x.fill()
-}
-const shape = (x, fill, points) => {
-	x.fillStyle = fill
-	x.beginPath()
-	for (const [a, b] of points) x.lineTo(a, b)
-	x.fill()
-}
-const arc = (x, stroke, width, cy, r, from = 0, to = 6.3) => {
-	Object.assign(x, {strokeStyle: stroke, lineWidth: width})
-	x.beginPath()
-	x.arc(0, cy, r, from, to)
-	x.stroke()
-}
-const fade = (g, ...stops) => {
-	for (const [at, c] of stops) g.addColorStop(at, c)
-	return g
+export const pair = (colors, floor) =>
+	'<span class="pair" role="img" aria-label="왼쪽은 개 눈 화면, 오른쪽은 사람 눈">' +
+	`${spot(colors, floor, dogHex)}${spot(colors, floor)}</span>`
+
+/** 발견 구역의 풀밭 그림. tints의 값마다 한 포기: 0 옅은 풀, 1 짙은 풀, 2 파란 풀 */
+export function grass(tints, random) {
+	const [cols, step] = [34, 13]
+	const blades = tints.map((tint, i) => {
+		const [x, y] = [(i % cols) * step + 4, Math.floor(i / cols) * step + 15]
+		const k = ((random() - 0.5) * 6).toFixed(1)
+		const fill = ['#c3b77e', '#6d632d', '#174a96'][tint]
+		return `<path d="M${x} ${y}q0 -6 ${k} -11q3 5 3 11z" fill="${fill}"/>`
+	})
+	const [w, h] = [cols * step, Math.ceil(tints.length / cols) * step + 6]
+	const head = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">`
+	return {art: `${head}\n${blades.join('\n')}\n</svg>\n`, w, h}
 }
 
-/* 3. 장난감. 색은 제조사가 적은 색 이름에 우리가 대표 색을 정했다 */
-const round = (x, cy, r, c, dim) =>
-	fade(
-		x.createRadialGradient(-r * 0.35, cy - r * 0.45, r * 0.1, 0, cy, r * 1.25),
-		...[
-			[0, css(lift(c, 34), 1.05 * dim)],
-			[0.45, css(c, dim)],
-			[1, css(c, 0.62 * dim)]
-		]
-	)
-const TOYS = {
-	kong(x, r, [c], {dim}) {
-		for (const [oy, k] of [
-			[0.42, 1],
-			[-0.32, 0.78],
-			[-0.88, 0.52]
-		])
-			oval(x, round(x, oy * r, r * k, c, dim), 0, oy * r, r * k, r * k * 0.66)
-		oval(x, css(c, 0.55 * dim), 0, -1.12 * r, r * 0.2, r * 0.08)
-		oval(x, `rgba(255,255,255,${0.2 * dim})`, -0.42 * r, 0.2 * r, r * 0.2, r * 0.1, -0.6)
-	},
-	ball(x, r, [c, band = c], {dim}) {
-		oval(x, round(x, 0, r, c, dim), 0, 0, r, r)
-		x.save()
-		x.clip()
-		Object.assign(x, {strokeStyle: css(band, dim), lineWidth: r * 0.42})
-		x.beginPath()
-		x.ellipse(0, r * 0.05, r * 1.15, r * 0.42, -0.35, 0, 6.3)
-		x.stroke()
-		x.restore()
-		oval(x, `rgba(255,255,255,${0.3 * dim})`, -0.4 * r, -0.5 * r, r * 0.22, r * 0.12, -0.6)
-	},
-	bone(x, r, [c], {dim}) {
-		const fill = round(x, 0, r * 1.4, c, dim)
-		x.rotate(-0.22)
-		for (const [i, j] of [
-			[-1, -1],
-			[-1, 1],
-			[1, -1],
-			[1, 1]
-		])
-			oval(x, fill, i * r * 1.05, j * r * 0.3, r * 0.46, r * 0.42)
-		x.fillRect(-r * 1.05, -r * 0.36, r * 2.1, r * 0.72)
-	},
-	/** bite(0~1)는 물려서 속이 드러난 정도, core는 안쪽 색 */
-	ring(x, r, [c], {dim, core, bite}) {
-		const [R, t] = [r * 1.05, r * 0.52]
-		x.scale(1, 0.72)
-		arc(x, css(c, 0.62 * dim), t, t * 0.16, R)
-		arc(x, css(c, dim), t * 0.86, 0, R)
-		arc(x, css(lift(c, 40), dim, 0.55), t * 0.16, -t * 0.12, R, 3.6, 5.4)
-		if (!bite) return
-		const end = 0.9 + 0.75 * bite
-		const torn = (fill, inset, outer, inner) => {
-			const steps = Array.from(
-				{length: 24},
-				(_, i) => 0.5 + inset + ((end - 0.5 - 2 * inset) * i) / 23
-			)
-			const edge = k => a => {
-				const far = R + Math.sin(a * 17) * t * 0.06 + k * t * 0.36
-				return [Math.cos(a) * far, Math.sin(a) * far]
-			}
-			shape(x, fill, [...steps.map(edge(outer)), ...steps.reverse().map(edge(inner))])
-		}
-		torn(css(c, 0.7 * dim), 0, 1.1, -0.75)
-		if (bite > 0.55 && core) torn(css(rgb(core), dim), 0.1, 0.75, -0.45)
-	}
+/* 3. 색 목록: 바닥, 무는 힘, 몸무게, 이름에 따라 바뀐다 */
+/** 이 바닥에서 개 눈 화면의 색 차이가 큰 것부터. open이 있으면 그만큼만 펼친다(첫 HTML) */
+export const CHEW = {puppy: '9개월이 안 된 강아지', mid: '보통으로 무는 개', hard: '세게 무는 개'}
+export const kgOk = kg => kg >= 1 && kg <= 90
+/** 제조사 크기표에서 맞는 크기. 둘에 걸치면 KONG 안내대로 큰 쪽 */
+export const sizeFor = (t, kg) =>
+	(kgOk(kg) && t.sizes?.filter(([min, max]) => kg >= min && kg <= max).at(-1)?.[2]) || ''
+export const keyOf = ({t, c}) => `${t.id}.${c.id}`
+const boxLabel = on => (on ? '상자에 있음' : '상자에 넣기')
+const searchFor = ({t, c}, kg) => {
+	const name = t.search.replace(/ (빨강|블루|검정|주황 파랑|Aqua Blue)$/, '')
+	const own = c.id === 'orange-blue' ? '주황 파랑' : t.id === 'west-paw-hurley' ? c.why : c.name
+	return [name, own, sizeFor(t, kg)].filter(Boolean).join(' ')
 }
-export function drawToy(x, {shape: kind, colors, core = null, bite = 0}, cx, cy, r, dim = 1) {
-	x.save()
-	x.translate(cx, cy)
-	TOYS[kind](x, r, colors.map(rgb), {dim, core, bite})
-	x.restore()
+const row = (o, {floor, week, kg, box}) => {
+	const {t, c} = o
+	const {dog, human} = gap(c.hex, floor)
+	const [word, n] = level(dog)
+	const use = [t.chew.length === 1 && `${CHEW[t.chew[0]]}용`, t.use === '던지기' && '던지기용']
+	const size = sizeFor(t, kg)
+	const sized = size ? `이 몸무게는 ${size} 크기` : kg && t.sizes ? '이 몸무게는 크기표에 없음' : ''
+	const facts = [...use, sized, `AI 답 ${t.count}편에 나옴`].filter(Boolean).join('. ')
+	const button = (act, value, text, style) =>
+		`<button type="button" class="${style}" data-${act}="${esc(value)}" ` +
+		`aria-label="${t.name} ${c.name} ${text}">${text}</button>`
+	return `<li class="opt lv${n}">${pair(c.hex, floor)}
+<div><h3><a href="/b/${t.id}/">${t.name}</a> ${c.name}</h3>
+<p><strong>${word}</strong> <span class="nb">개 눈 ${dog},</span> <span class="nb">사람 눈
+${human}</span></p>
+<p class="src">${facts}. <a class="nb" href="${genrank('e', t.genrank)}">GenRank.com ${t.maker}</a>
+<span class="nb">${dots(week)} 측정 주까지.</span> <a class="nb" href="${t.src}">${t.srcKind} 색
+안내</a></p></div>
+<div class="opt-b">${button('throw', keyOf(o), '던져 보기', 'btn sm')}
+${button('copy', searchFor(o, kg), '검색어 복사', 'link')}
+${button('box', keyOf(o), boxLabel(box.includes(keyOf(o))), 'link')}</div></li>`
+}
+const brief = ({t, c, d}) =>
+	`<li class="brief"><a href="/b/${t.id}/">${t.name}</a> ${c.name} 개 눈 ${d}</li>`
+export function rows(toys, {floor, week, chew = '', kg = 0, find = '', box = [], open = 0}) {
+	const words = find
+		.toLowerCase()
+		.replace(/[^0-9a-z가-힣]+/g, ' ')
+		.trim()
+		.split(' ')
+	const told = ({t, c}) => [t.name, t.maker, t.also, c.name, c.why, c.also].join(' ').toLowerCase()
+	const hit = o => !find.trim() || (words[0] && words.every(w => told(o).includes(w)))
+	const list = ranked(
+		toys.filter(t => !chew || t.chew.includes(chew)),
+		floor
+	).filter(hit)
+	const title = find.trim() ? `“${esc(find)}”에 맞는` : `${CHEW[chew]}에게 맞는`
+	if (!list.length)
+		return `<div class="note" data-state="empty"><strong>${title} 장난감이 없습니다</strong>
+<p>가진 장난감이라면 <a href="/#cam">카메라로 비춰 보세요</a>.</p></div>`
+	const cut = open || (find.trim() || list.length < 8 ? list.length : 5)
+	const full = part => each(part, o => row(o, {floor, week, kg, box}))
+	const rest = list.slice(cut)
+	/* 첫 HTML에는 나머지 장난감마다 한 색씩 짧게 적고, 화면이 켜지면 모두 펼친다 */
+	const first = (o, i) => list.findIndex(other => other.t === o.t) === i + cut
+	const more = open ? each(rest.filter(first), brief) : ''
+	return `<ul class="opts">${full(list.slice(0, cut))}${more}</ul>${
+		open || !rest.length
+			? ''
+			: `<details><summary>덜 튀는 색 ${rest.length}개 더 보기</summary>
+<ul class="opts">${full(rest)}</ul></details>`
+	}`
 }
 
-/* 4. 개 눈높이의 바닥. 사람 눈 색으로 그린 뒤 픽셀을 바꿔 개 눈 화면을 만든다 */
-export const HORIZON = 0.2
-const near = (y, h) => 0.3 + Math.max(0, (y / h - HORIZON) / (1 - HORIZON))
-export const toyR = (w, h, y) => Math.max(13, Math.min(w, h * 0.95) * 0.0675 * near(y * h, h))
-/** 풀 한 포기. 밑동 (bx, by)에서 lean만큼 기울어 len만큼 자란다 */
-function blade(x, bx, by, len, lean, wide, base, r) {
-	x.fillStyle = css(
-		base.map(v => v + (r() - 0.5) * 14),
-		0.62 + r() * 0.72
-	)
-	x.beginPath()
-	x.moveTo(bx - wide / 2, by)
-	x.quadraticCurveTo(bx + lean * 0.35, by - len * 0.6, bx + lean, by - len)
-	x.quadraticCurveTo(bx + lean * 0.45 + wide / 2, by - len * 0.55, bx + wide / 2, by)
-	x.fill()
-}
-const SKY = {wood: ['#e4ddcd', '#d6cdb9'], dusk: ['#27355a', '#8a86a0']}
-function drawFloor(x, w, h, floor, seed) {
-	const base = rgb(FLOORS[floor].color)
-	const r = seeded(seed)
-	const hz = h * HORIZON
-	const [wood, dusk, dry] = ['wood', 'dusk', 'dry'].map(k => k === floor)
-	const [top, low] = SKY[floor] || ['#bcd3e4', '#e6ebe6']
-	x.fillStyle = fade(x.createLinearGradient(0, 0, 0, hz), [0, top], [1, low])
-	x.fillRect(0, 0, w, hz + 2)
-	for (let i = 0; i < (wood ? 0 : 26); i++) {
-		const s = h * (0.02 + r() * 0.045)
-		oval(x, css(base, 0.58 + r() * 0.25), r() * w, hz, s * 1.9, s)
-	}
-	const ground = x.createLinearGradient(0, hz, 0, h)
-	const [far, close] = wood ? [0.98, 0.86] : [0.74, 0.6]
-	x.fillStyle = fade(ground, [0, css(base, far)], [1, css(base, close)])
-	x.fillRect(0, hz, w, h - hz)
-	if (wood) planks(x, w, h, hz, base, r)
-	legs(x, w, h, dusk ? 0.5 : 1)
-	if (wood) return
-	const count = Math.round((w * h) / (w > 800 ? 95 : 62))
-	const ys = Array.from({length: count}, () => hz + (h * 1.06 - hz) * r() ** 0.8)
-	for (const y of ys.sort((a, b) => a - b)) {
-		const g = near(y, h)
-		const len = h * 0.075 * g * (0.55 + r() * 0.8)
-		const lean = (r() - 0.5) * len * (dry ? 1.5 : 0.9)
-		blade(x, r() * w, y + len * 0.3, len, lean, Math.max(1, h * 0.0062 * g), base, r)
-	}
-	// 민들레 몇 송이. 노랑은 개 눈 화면에도 남는다
-	for (let i = 0; i < (dusk ? 0 : 5); i++) {
-		const [y, at] = [h * (0.34 + r() * 0.6), [0.62, 0.09, 0.9, 0.31, 0.5][i] + r() * 0.08]
-		const s = h * 0.016 * near(y, h)
-		oval(x, dry ? '#7a5a33' : '#e9c93a', w * at, y, s, s * 0.6)
-	}
-}
-function planks(x, w, h, hz, base, r) {
-	const [vx, vy, wide] = [w / 2, hz - h * 0.5, w * 0.17]
-	const at = (bx, y) => [vx + ((bx - vx) * (y - vy)) / (h - vy), y]
-	for (let i = -14; i <= 14; i++) {
-		const [a, b] = [vx + i * wide, vx + (i + 0.97) * wide]
-		shape(x, css(base, 0.6), [at(b, hz), [b, h], [a + wide, h], at(a + wide, hz)])
-		shape(x, css(base, 0.88 + r() * 0.24, 0.75), [at(a, hz), [a, h], [b, h], at(b, hz)])
-	}
-}
-/** 던져 준 사람의 다리. “물어 와!”가 누구의 말인지 글 없이 알린다 */
-function legs(x, w, h, dim) {
-	const s = Math.min(w * 0.115, h * 0.1)
-	for (const [side, f] of [
-		[-0.62, 0.335],
-		[0.62, 0.352]
-	]) {
-		const [cx, foot] = [w * 0.79 + side * s, h * f]
-		const [knee, cuff] = [s * 0.4, s * 0.33]
-		const leg = [
-			[-knee, -2],
-			[knee, -2],
-			[cuff, foot * 0.86],
-			[-cuff, foot * 0.86]
-		]
-		shape(
-			x,
-			css([52, 66, 104], dim),
-			leg.map(([a, b]) => [cx + a, b])
-		)
-		oval(x, css([236, 234, 226], dim), cx - s * 0.14, foot * 0.95, s * 0.62, s * 0.27)
-		x.fillStyle = css([150, 146, 134], dim)
-		x.fillRect(cx - s * 0.74, foot, s * 1.18, s * 0.1)
-	}
-}
-/** 장난감 앞을 덮는 풀 */
-function tuft(x, cx, cy, r, floor, seed) {
-	const q = seeded(seed)
-	const base = rgb(FLOORS[floor].color)
-	for (let i = 0; i < (floor === 'wood' ? 0 : 74); i++) {
-		const len = r * (0.8 + q() * 1.7)
-		const [bx, by] = [cx + (q() - 0.5) * r * 3.8, cy + r * (0.95 + q() * 0.7)]
-		blade(x, bx, by, len, (q() - 0.5) * len * 0.8, Math.max(1.3, r * 0.12), base, q)
-	}
-}
-function paw(x, cx, cy, s, a, turn) {
-	const ink = `rgba(28,25,8,${0.62 * a})`
-	x.save()
-	x.translate(cx, cy)
-	x.rotate(turn)
-	oval(x, ink, 0, s * 0.35, s * 0.62, s * 0.5)
-	for (const [dx, dy] of [
-		[-0.72, -0.2],
-		[-0.27, -0.62],
-		[0.27, -0.62],
-		[0.72, -0.2]
-	])
-		oval(x, ink, dx * s, dy * s, s * 0.24, s * 0.3)
-	x.restore()
-}
-export class Yard {
-	constructor(canvas) {
-		Object.assign(this, {c: canvas, x: canvas.getContext('2d'), key: ''})
-	}
-	/** 크기나 바닥이 바뀌었을 때만 두 눈의 바닥을 다시 그린다 */
-	set(width, height, floor) {
-		const d = width > 800 ? 1 : Math.min(1.5, Math.max(1, devicePixelRatio || 1))
-		const [w, h] = [Math.round(width * d), Math.round(height * d)]
-		if (this.key === [w, h, floor].join()) return
-		Object.assign(this.c, {width: w, height: h})
-		const [human, dog] = [make(w, h), make(w * 0.62, h * 0.62)]
-		drawFloor(pen(human), w, h, floor, 7)
-		pen(dog).drawImage(human, 0, 0, dog.width, dog.height)
-		toDog(pen(dog), dog.width, dog.height)
-		Object.assign(this, {key: [w, h, floor].join(), w, h, kind: floor, human, dog})
-	}
-	/** fly(0~1)는 날아온 만큼, marks는 헛짚은 발자국, nose는 키보드로 옮기는 코 */
-	draw(eye, toy, {fly = 1, marks = [], nose = null, seed = 3} = {}) {
-		const {x, w, h, kind} = this
-		x.drawImage(this[eye], 0, 0, w, h)
-		const r = toyR(w, h, toy.y)
-		const P = Math.ceil(r * 3.2)
-		const s = make(P * 2)
-		const sx = pen(s)
-		let [X, Y] = [toy.x * w, toy.y * h]
-		if (fly < 1) {
-			X = w * 0.7 + (X - w * 0.7) * fly
-			Y = -r + (Y + r) * fly * fly - Math.sin(fly * Math.PI) * h * 0.12
-		} else oval(sx, SHADOW, P, P + r * 0.95, r * 1.15, r * 0.3)
-		sx.translate(P, P)
-		sx.rotate(fly < 1 ? fly * 7 : 0)
-		drawToy(sx, toy, 0, 0, r, FLOORS[kind].dim)
-		sx.setTransform(1, 0, 0, 1, 0, 0)
-		if (fly >= 1) tuft(sx, P, P, r, kind, seed)
-		if (eye === 'dog') toDog(sx, P * 2, P * 2)
-		x.drawImage(s, X - P, Y - P)
-		for (const m of marks) paw(x, m.x * w, m.y * h, h * 0.029 * near(m.y * h, h), m.a, m.turn)
-		if (!nose) return
-		oval(x, '#fff', nose.x * w, nose.y * h, h * 0.036, h * 0.026)
-		oval(x, '#1c1908', nose.x * w, nose.y * h, h * 0.028, h * 0.018)
-	}
-}
-const SHADOW = 'rgba(20,18,6,.3)'
-/** 카드와 보기 그림에 쓰는 정사각 그림: 바닥 한가운데 장난감 하나 */
-export function still(size, floor, toy) {
-	const [c, big, mid, r] = [make(size), make(size * 1.25), size / 2, size * 0.115]
-	drawFloor(big.getContext('2d'), big.width, big.height, floor, 11)
-	pen(c).drawImage(big, -size * 0.125, -size * 0.25)
-	oval(pen(c), SHADOW, mid, mid + r * 0.95, r * 1.2, r * 0.3)
-	drawToy(pen(c), toy, mid, mid, r, FLOORS[floor].dim)
-	tuft(pen(c), mid, mid, r, floor, 5)
-	return c
-}
-
-/* 5. 쪽마다 다른 공유 그림 og/<쪽>.png의 SVG. 왼쪽은 개 눈, 오른쪽은 사람 눈. PNG로 굽는 곳은 pages.mjs */
-const legsOf = [
-	[-58, -17],
-	[-58, 17],
-	[58, -17],
-	[58, 17]
-]
-const TOY_SVG = {
-	kong: ([c]) =>
-		[
-			[24, 58, 38],
-			[-19, 45, 30],
-			[-51, 30, 20]
-		]
-			.map(([y, a, b]) => `<ellipse cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`)
-			.join(''),
-	ring: ([c]) => `<ellipse rx="58" ry="42" fill="none" stroke="${c}" stroke-width="27"/>`,
-	bone: ([c]) =>
-		`<g fill="${c}" transform="rotate(-12)"><rect x="-58" y="-20" width="116" height="40"/>` +
-		`${legsOf.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="25"/>`).join('')}</g>`,
-	ball: ([c, band = c]) =>
-		`<circle r="58" fill="${c}"/><path d="M-56 12Q0 -29 56 -12" fill="none" ` +
-		`stroke="${band}" stroke-width="23"/>`
-}
-export function ogSvg({toy, floor = 'lawn', line, note}) {
-	const base = rgb(FLOORS[floor].color)
-	const half = () => {
-		const r = seeded(9)
-		const tint = (from, more) => hex(base.map((v, _, __, k = from + more) => Math.min(255, v * k)))
-		const grass = (X, Y, L) => {
-			const k = (r() - 0.5) * 34
-			const d = `M${X | 0} ${Y | 0}q${(k * 0.4) | 0} ${(-L * 0.6) | 0} ${k | 0} ${-L | 0}`
-			const fill = tint(0.62, r() * 0.72)
-			const down = `q${(4 - k * 0.3) | 0} ${(L / 2) | 0} ${(8 - k) | 0} ${L | 0}z`
-			return `<path d="${d}${down}" fill="${fill}"/>`
-		}
-		const board = (_, i) =>
-			`<rect y="${i * 62}" width="600" height="59" fill="${tint(0.9, r() * 0.2)}"/>`
-		const many = (n, one) => Array.from({length: n}, one).join('')
-		const wood = floor === 'wood'
-		const behind = (_, i) => grass(r() * 600, 20 + i * 0.8, 46 + i * 0.1 + r() * 26)
-		const front = () => grass(210 + r() * 180, 290 + r() * 34, 40 + r() * 44)
-		const drawn = `<g transform="translate(300 215)">${TOY_SVG[toy.shape](toy.colors)}</g>`
-		return (
-			`<rect width="600" height="430" fill="${tint(0.72, 0)}"/>` +
-			(wood ? many(7, board) + drawn : many(520, behind) + drawn + many(34, front))
-		)
-	}
-	const human = half()
-	const eye = (x, wide, name) =>
-		`<rect x="${x}" y="28" width="${wide}" height="50" fill="#25230f"/>` +
-		`<text x="${x + 20}" y="63" font-size="30" fill="#fbf8ea">${name}</text>`
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="Jua">
-<rect width="1200" height="630" fill="#f3edd2"/>
-<svg width="598" height="430">${human.replace(/#[0-9a-f]{6}/g, dogHex)}</svg>
-<svg x="602" width="598" height="430">${human}</svg>
-${eye(28, 150, '강아지 눈')}${eye(630, 124, '사람 눈')}
-<text x="48" y="526" font-size="66" fill="#25230f">${line}</text>
-<text x="48" y="588" font-size="28" fill="#5a5534" font-family="Lawn Kor Sans KR">${note}</text>
-</svg>`
-}
+/** 색 고르는 구역. toys를 하나만 주면 그 장난감 쪽이 된다 */
+export const colorsHtml = (toys, week, floor = 'lawn') => `<section class="wrap" id="colors">
+<h2><span data-floor-name>${FLOORS[floor].name}에서</span> 튀는 색 고르기</h2>
+<p class="lead">왼쪽 칸이 개 눈 화면, 오른쪽 칸이 사람 눈입니다. 숫자는 바닥과의 색 차이(ΔE)이고 클수록 튑니다.</p>
+${floorChips(floor, 'floor1')}
+<div class="ask">
+<label>무는 힘 <select id="chew"><option value="">모두</option><option value="puppy">9개월이 안 된
+강아지</option>
+<option value="mid">보통으로 무는 개</option><option value="hard">세게 무는 개</option></select></label>
+<label>몸무게(kg) <input id="kg" type="number" inputmode="decimal" min="1" max="90" step="0.1"
+placeholder="예: 7"></label>
+<label class="w">장난감 이름 <input id="find" type="search" placeholder="KONG, 링, 파랑"></label>
+</div>
+<p class="src" id="kg-note" role="status"></p>
+<div id="list">
+${rows(toys, {floor, week, open: 2})}</div>
+${source(week, ALL_TOYS)}
+</section>`
