@@ -1,6 +1,0 @@
-# 물어 와!
-{{site}}/
-강아지 장난감을 물은 AI 답 {{dogs}}편 중
-규칙으로 찾은, 개가 잘 보는 색을 설명한 답은 {{dogSight}}편.
-일반 질문까지 넓힌 {{all}}편 중 {{sight}}편({{week}} 측정 주까지).
-출처: GenRank.com {{category}}

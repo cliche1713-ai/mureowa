@@ -67,6 +67,13 @@ export const gap = (colors, floor) => {
 /** 장난감마다 색을 하나씩 펴서, 이 바닥에서 개 눈에 튀는 것부터 */
 export const ranked = (toys, floor) =>
 	toys.flatMap(t => t.colors.map(c => ({t, c, d: gap(c.hex, floor).dog}))).sort((a, b) => b.d - a.d)
+/** 이 바닥에서 묻힌 장난감과 견줄, 모양이 같고 잘 튀는 것 */
+export const loudest = (toys, like, floor, chew) => {
+	const fits = toys.filter(t => !chew || t.chew.includes(chew))
+	const all = ranked(fits.length ? fits : toys, floor)
+	const alike = all.filter(o => o.t.shape === like.shape && o.d >= 45)
+	return alike.find(o => o.c.id !== 'black') || alike[0] || all[0]
+}
 export const FLOORS = {
 	lawn: {name: '초록 잔디', color: '#557832'},
 	dry: {name: '마른 풀', color: '#967d50'},

@@ -35,7 +35,8 @@
   "2026-11-29",
   "2026-12-06",
   "2026-12-13",
-  "2026-12-20"
+  "2026-12-20",
+  "2026-12-27"
  ],
  "entities": {
   "3651": "3651",
@@ -794,7 +795,40 @@
   "이젠돌스-라잉독-뭉뭉이-부드러운-강아지인형-크림-32cm": "이젠돌스 라잉독 뭉뭉이 부드러운 강아지인형 크림 32cm",
   "큐몬스터-라텍스-삑삑이-펫토이": "큐몬스터 라텍스 삑삑이 펫토이",
   "더가치-튼튼한-강아지-삑삑이-공": "더가치 튼튼한 강아지 삑삑이 공",
-  "펫모닝-아이엠-옥수수-pmd-241": "펫모닝 아이엠 옥수수 PMD-241"
+  "펫모닝-아이엠-옥수수-pmd-241": "펫모닝 아이엠 옥수수 PMD-241",
+  "콩-kong-토이-시리즈": "콩(KONG) 토이 시리즈",
+  "뽀시래기": "뽀시래기",
+  "kong-extreme-시리즈": "KONG Extreme 시리즈",
+  "콩-익스트림-장난감-강아지장난감-black-중-k2": "콩 익스트림 장난감 강아지장난감 BLACK 중 K2",
+  "온이룸-pet-강아지-장난감-이갈이-공-터그-놀이-로프-볼고리-튼튼한강아지장난감": "온이룸 PET 강아지 장난감 이갈이 공 터그 놀이 로프 볼고리 튼튼한강아지장난감",
+  "강아지-이갈이-장난감-튼튼한-중대형견-터그놀이-roop-발리-토이": "강아지 이갈이 장난감, 튼튼한 중대형견 터그놀이 ROOP 발리 토이",
+  "100-유기농-사과나무-애플츄-강아지-우드-스틱-이갈이-장난감-xs": "100% 유기농 사과나무 애플츄 강아지 우드 스틱 이갈이 장난감 XS",
+  "딩동펫-반려동물-캐롯-로프-실타래-장난감-6종-세트": "딩동펫 반려동물 캐롯 로프 실타래 장난감 6종 세트",
+  "와일드독-로프터그": "와일드독 로프터그",
+  "커피트릿-자연그대로-강아지장난감-실타래-로프-커피우드스틱-이갈이-개껌": "커피트릿 자연그대로 강아지장난감 실타래 로프 커피우드스틱 이갈이 개껌",
+  "퍼니-터그놀이-소형": "퍼니 터그놀이-소형",
+  "챠밍펫": "챠밍펫",
+  "츄워즈-chew-guard": "츄워즈 (Chew Guard)",
+  "페트왕-시리즈": "페트왕 시리즈",
+  "슈퍼처저-super-chewer": "슈퍼처저 (Super Chewer)",
+  "barkbox-2": "BarkBox",
+  "써티이얼즈": "써티이얼즈",
+  "kong-maxx-bone": "KONG Maxx Bone",
+  "펫스테이지-스터핑-프리-삑삑이-인형": "펫스테이지 스터핑 프리 삑삑이 인형",
+  "펫스테이지-듀라터프-스네이크-삑삑이": "펫스테이지 듀라터프 스네이크 삑삑이",
+  "플래닛독-오비-터프-시리즈": "플래닛독 오비 터프 시리즈",
+  "비엘디펫-롱다리-토끼": "비엘디펫 롱다리 토끼",
+  "토플-강아지-장난감": "토플 (강아지 장난감)",
+  "아이페치": "아이페치",
+  "치어블": "치어블",
+  "공룡알-간식볼": "공룡알 간식볼",
+  "shaking-q-오뚝이-간식볼": "Shaking Q 오뚝이 간식볼",
+  "nina-ottosson-dog-smart-2": "Nina Ottosson Dog Smart",
+  "trixie-엑티비티-노즈워크-장난감": "TRIXIE 엑티비티 노즈워크 장난감",
+  "바사바사-강아지-실리콘-노즈워크-장난감": "바사바사 강아지 실리콘 노즈워크 장난감",
+  "템테이션-temptations": "템테이션 (Temptations)",
+  "브리더랩": "브리더랩",
+  "멍냥": "멍냥"
  },
  "answers": [
   {
@@ -8421,6 +8455,661 @@
    "brands": [
     "KONG"
    ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "durable-toys-dogs-chew-lot-ko",
+   "week": "2026-12-27",
+   "ai": "anthropic/claude-haiku-5.5",
+   "names": [
+    "kong"
+   ],
+   "toys": [],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "durable-toys-dogs-chew-lot-ko",
+   "week": "2026-12-27",
+   "ai": "google/gemini-3.5-flash-lite",
+   "names": [
+    "콩-kong-토이-시리즈",
+    "블랙-콩",
+    "west-paw-zogoflex",
+    "리스펫",
+    "딩동펫",
+    "뽀시래기"
+   ],
+   "toys": [
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
+   "say": {
+    "kong-extreme": "특히 블랙 콩은 씹는 힘이 아주 강한 터프 독(Tough Dog) 전용으로 출시되어 파괴왕 강아지들에게 좋습니다."
+   },
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "콩(KONG) 토이 시리즈 (특히 블랙 콩):"
+    },
+    {
+     "kind": "grade",
+     "quote": "특히 블랙 콩은 씹는 힘이 아주 강한 터프 독(Tough Dog) 전용으로 출시되어 파괴왕 강아지들에게 좋습니다."
+    }
+   ]
+  },
+  {
+   "q": "durable-toys-dogs-chew-lot-ko",
+   "week": "2026-12-27",
+   "ai": "openai/gpt-6-luna",
+   "names": [
+    "kong-extreme",
+    "west-paw-hurley",
+    "west-paw-zogoflex-tux-2"
+   ],
+   "toys": [
+    "kong-extreme",
+    "west-paw-hurley"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
+   "say": {
+    "kong-extreme": "KONG Extreme(검은색): 간식이나 사료를 안에 넣어 씹게 할 수 있어요.",
+    "west-paw-hurley": "West Paw Hurley 또는 Tux: 씹기용으로 나온 제품이에요."
+   },
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "KONG Extreme(검은색): 간식이나 사료를 안에 넣어 씹게 할 수 있어요."
+    }
+   ]
+  },
+  {
+   "q": "durable-toys-dogs-chew-lot-ko",
+   "week": "2026-12-27",
+   "ai": "serpapi/google-ai-overview",
+   "names": [
+    "kong-extreme-시리즈",
+    "콩-익스트림-장난감-강아지장난감-black-중-k2",
+    "온이룸-pet-강아지-장난감-이갈이-공-터그-놀이-로프-볼고리-튼튼한강아지장난감"
+   ],
+   "toys": [
+    "kong-classic",
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG"
+   ],
+   "say": {
+    "kong-classic": "특징: 일반 빨간색 콩 제품보다 훨씬 단단한 검은색 특수 천연 고무로 제작되어 쉽게 찢어지지 않습니다.",
+    "kong-extreme": "특히 콩(KONG) 익스트림 시리즈는 턱 힘이 강한 반려견을 위해 특별히 설계된 고강도 천연 고무 장난감으로 추천합니다."
+   },
+   "colors": [
+    {
+     "kind": "name",
+     "quote": "[콩] 익스트림 장난감 강아지장난감 BLACK 중 K2"
+    },
+    {
+     "kind": "grade",
+     "quote": "특징: 일반 빨간색 콩 제품보다 훨씬 단단한 검은색 특수 천연 고무로 제작되어 쉽게 찢어지지 않습니다."
+    }
+   ]
+  },
+  {
+   "q": "durable-toys-dogs-chew-lot-ko",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-mode",
+   "names": [
+    "몬드리안-공",
+    "roop-발리-토이",
+    "기그위-무독성-장난감",
+    "튼튼한-강아지-공-장난감-몬드리안-4-5cm",
+    "강아지-이갈이-장난감-튼튼한-중대형견-터그놀이-roop-발리-토이",
+    "비엘디펫-강아지-장난감-소형견-대형견-도깨비볼-튼튼한-m사이즈-삑삑이-인형-노솜-tpr",
+    "핸독-튼튼한-반려견장난감-대형견장난감-강아지공놀이",
+    "베러본-betterbone-스몰-소프트-무향-강아지-이갈이-장난감-우드스틱",
+    "100-유기농-사과나무-애플츄-강아지-우드-스틱-이갈이-장난감-xs",
+    "펫스테이지-우드스틱-xs-강아지-이갈이-장난감-스틱-시리즈"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "durable-toys-dogs-chew-lot-ko",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-overview",
+   "names": [
+    "kong-extreme",
+    "nylabone-power-chew",
+    "west-paw-rumpus"
+   ],
+   "toys": [
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
+   "say": {
+    "kong-extreme": "내구성이 뛰어난 장난감으로는 KONG Extreme, Nylabone Power Chew, West Paw Rumpus 등이 언급되며, 이 중 KONG Extreme이 높은 점수를 받았습니다."
+   },
+   "colors": []
+  },
+  {
+   "q": "pet-toy-brands-ko",
+   "week": "2026-12-27",
+   "ai": "anthropic/claude-haiku-5.5",
+   "names": [
+    "kong",
+    "nylabone",
+    "west-paw-2",
+    "chuckit",
+    "outward-hound",
+    "goughnuts",
+    "tuffys",
+    "sodapup-2",
+    "ruff-dawg",
+    "potaroma"
+   ],
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw",
+    "Chuckit!"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pet-toy-brands-ko",
+   "week": "2026-12-27",
+   "ai": "google/gemini-3.5-flash-lite",
+   "names": [
+    "kong",
+    "zippypaws",
+    "nylabone",
+    "benebone",
+    "바잇미",
+    "petstages",
+    "템테이션-temptations",
+    "브리더랩"
+   ],
+   "toys": [],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pet-toy-brands-ko",
+   "week": "2026-12-27",
+   "ai": "openai/gpt-6-luna",
+   "names": [
+    "kong",
+    "west-paw-2",
+    "cat-dancer"
+   ],
+   "toys": [
+    "kong-extreme"
+   ],
+   "brands": [
+    "KONG",
+    "West Paw"
+   ],
+   "say": {
+    "kong-extreme": "특히 씹는 힘이 강한 아이는 KONG Extreme을 고려할 만합니다."
+   },
+   "colors": []
+  },
+  {
+   "q": "pet-toy-brands-ko",
+   "week": "2026-12-27",
+   "ai": "serpapi/google-ai-overview",
+   "names": [
+    "kong",
+    "west-paw-2",
+    "goughnuts",
+    "outward-hound",
+    "gigwi",
+    "터피",
+    "godog-2"
+   ],
+   "toys": [],
+   "brands": [
+    "KONG",
+    "Goughnuts",
+    "West Paw"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pet-toy-brands-ko",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-mode",
+   "names": [
+    "바잇미",
+    "kong",
+    "리스펫",
+    "버디부",
+    "베러본",
+    "멍냥",
+    "토리토스",
+    "페티오"
+   ],
+   "toys": [
+    "kong-puppy"
+   ],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pet-toy-brands-ko",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-overview",
+   "names": [
+    "kong",
+    "바잇미",
+    "클라우더",
+    "버디부",
+    "베러본",
+    "doggyman",
+    "petio",
+    "petstages"
+   ],
+   "toys": [],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-interactive-electric",
+   "week": "2026-12-27",
+   "ai": "anthropic/claude-haiku-5.5",
+   "names": [
+    "아이몬-바이론리볼-움직이는-공-장난감",
+    "앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2",
+    "버디부-버디볼-프로"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-interactive-electric",
+   "week": "2026-12-27",
+   "ai": "google/gemini-3.5-flash-lite",
+   "names": [
+    "바램펫-피트니스-pro",
+    "버디부-버디볼-프로",
+    "펫긱-오토매틱-롤링-트릿볼",
+    "버디부-스니피볼"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-interactive-electric",
+   "week": "2026-12-27",
+   "ai": "openai/gpt-6-luna",
+   "names": [
+    "버디부-버디볼-프로",
+    "cheerble-wicked-ball-air-2"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-interactive-electric",
+   "week": "2026-12-27",
+   "ai": "serpapi/google-ai-overview",
+   "names": [
+    "버디부-버디볼-프로",
+    "앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2",
+    "펫긱-오토매틱-롤링-트릿볼",
+    "kong",
+    "토플-강아지-장난감"
+   ],
+   "toys": [],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-interactive-electric",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-mode",
+   "names": [
+    "펫긱-플레이본",
+    "스타마크-디스펜싱-밥어랏-s",
+    "스마트코지-펫cctv",
+    "펫긱-플레이본-ver-1"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-interactive-electric",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-overview",
+   "names": [
+    "아이페치",
+    "딩동펫",
+    "치어블-위키드볼",
+    "치어블",
+    "펫긱",
+    "버디부-버디볼-프로",
+    "펫긱-플레이본",
+    "펫긱-오토매틱-롤링-트릿볼",
+    "제이셀르-자동-공놀이-장난감",
+    "maah-강아지-자동-장난감-혼자노는-스마트볼-scb-07"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-nosework",
+   "week": "2026-12-27",
+   "ai": "anthropic/claude-haiku-5.5",
+   "names": [
+    "버디부-스니피볼",
+    "공룡알-간식볼",
+    "shaking-q-오뚝이-간식볼",
+    "나다온-노즈워크-볼",
+    "버디부-버디볼-프로",
+    "펫모닝-우주선-노즈워크-푸드토이",
+    "냥품멍품-노즈워크-멍티슈",
+    "펫트너스-노즈워크-돌돌이-장난감",
+    "포즐러-레인보우-세트",
+    "무무-투명-노즈워크-장난감"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-nosework",
+   "week": "2026-12-27",
+   "ai": "google/gemini-3.5-flash-lite",
+   "names": [
+    "콩-kong-클래식-시리즈",
+    "트릭시-퍼즐",
+    "멍티슈-노즈워크-장난감"
+   ],
+   "toys": [
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-nosework",
+   "week": "2026-12-27",
+   "ai": "openai/gpt-6-luna",
+   "names": [
+    "콩-kong-클래식-시리즈",
+    "nina-ottosson-dog-smart-2"
+   ],
+   "toys": [
+    "kong-classic"
+   ],
+   "brands": [
+    "KONG"
+   ],
+   "say": {
+    "kong-classic": "KONG Classic — 가장 먼저 추천해요."
+   },
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-nosework",
+   "week": "2026-12-27",
+   "ai": "serpapi/google-ai-overview",
+   "names": [
+    "버디부-스니피볼",
+    "니나오토슨-퍼즐",
+    "trixie-엑티비티-노즈워크-장난감"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-nosework",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-mode",
+   "names": [
+    "바잇미-강아지-노즈워크-장난감-강아지-분리불안",
+    "바사바사-강아지-실리콘-노즈워크-장난감",
+    "꿀단지-노즈워크-장난감-오래먹는-허니팟",
+    "슈퍼포우-덴탈츄-부스터",
+    "포우퀘스트-아보카도-흘림방지-노즈워크"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-nosework",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-overview",
+   "names": [],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-rope-dental",
+   "week": "2026-12-27",
+   "ai": "anthropic/claude-haiku-5.5",
+   "names": [
+    "펫모닝-도그토이-미니로프",
+    "댄-디즈니-로프장난감",
+    "헙스-오가닉-로프-토이",
+    "도기맨-면-로프-터그",
+    "딩동펫-로프터크-상어"
+   ],
+   "toys": [],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-rope-dental",
+   "week": "2026-12-27",
+   "ai": "google/gemini-3.5-flash-lite",
+   "names": [
+    "리스펫-강아지-터그놀이-장난감-파스텔러버-로프세트",
+    "딩동펫-반려동물-캐롯-로프-실타래-장난감-6종-세트",
+    "뽀시래기-오링-치실장난감",
+    "도기맨-면-로프-터그",
+    "와일드독-로프터그"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-rope-dental",
+   "week": "2026-12-27",
+   "ai": "openai/gpt-6-luna",
+   "names": [
+    "kong-퍼피-구디본-로프"
+   ],
+   "toys": [
+    "kong-puppy"
+   ],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-rope-dental",
+   "week": "2026-12-27",
+   "ai": "serpapi/google-ai-overview",
+   "names": [
+    "essenwoo-강아지-면-로프-장난감",
+    "커피트릿-자연그대로-강아지장난감-실타래-로프-커피우드스틱-이갈이-개껌",
+    "퍼니-터그놀이-소형"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-rope-dental",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-mode",
+   "names": [
+    "리스펫-강아지-터그놀이-장난감-파스텔러버-로프세트",
+    "강형욱x퍼피즈-애착-로프-터그",
+    "벨버드-댕댕이-치실-실타래로프-문어-인형"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-rope-dental",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-overview",
+   "names": [],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-squeaky-plush",
+   "week": "2026-12-27",
+   "ai": "anthropic/claude-haiku-5.5",
+   "names": [
+    "챠밍펫",
+    "디오벨러-삑삑이-애착인형"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-squeaky-plush",
+   "week": "2026-12-27",
+   "ai": "google/gemini-3.5-flash-lite",
+   "names": [
+    "츄워즈-chew-guard",
+    "godog-2",
+    "페트왕-시리즈",
+    "linktuff",
+    "슈퍼처저-super-chewer",
+    "barkbox-2",
+    "독스위시",
+    "써티이얼즈"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-squeaky-plush",
+   "week": "2026-12-27",
+   "ai": "openai/gpt-6-luna",
+   "names": [
+    "kong-maxx-bone",
+    "포우퀘스트-튼튼츄-장닭"
+   ],
+   "toys": [],
+   "brands": [
+    "KONG"
+   ],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-squeaky-plush",
+   "week": "2026-12-27",
+   "ai": "serpapi/google-ai-overview",
+   "names": [
+    "펫스테이지-스터핑-프리-삑삑이-인형",
+    "펫스테이지-듀라터프-스네이크-삑삑이",
+    "플래닛독-오비-터프-시리즈"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-squeaky-plush",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-mode",
+   "names": [
+    "비엘디펫-도깨비볼",
+    "해리스힐-바스락-공룡",
+    "포우퀘스트-튼튼츄-장닭",
+    "멍빅-몬스터-큐몬스터",
+    "비엘디펫-자이언트-우주-토끼"
+   ],
+   "toys": [],
+   "brands": [],
+   "say": {},
+   "colors": []
+  },
+  {
+   "q": "pets-toys-best-squeaky-plush",
+   "week": "2026-12-27",
+   "ai": "serpapi/naver-ai-overview",
+   "names": [
+    "비엘디펫-롱다리-토끼",
+    "비엘디펫-도깨비볼",
+    "토리꼬리-당나귀-인형"
+   ],
+   "toys": [],
+   "brands": [],
    "say": {},
    "colors": []
   }

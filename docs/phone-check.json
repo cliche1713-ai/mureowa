@@ -9,7 +9,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 464
+  "eye": 485
  },
  {
   "p": "/ 찾은 뒤",
@@ -21,7 +21,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 464
+  "eye": 485
  },
  {
   "p": "/b/kong-classic/",
@@ -33,7 +33,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 604
+  "eye": 584
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -45,7 +45,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 604
+  "eye": 584
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -105,7 +105,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 545
+  "eye": 525
  },
  {
   "p": "/found/",
@@ -153,7 +153,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 589
+  "eye": 583
  },
  {
   "p": "/ 찾은 뒤",
@@ -165,157 +165,13 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 589
+  "eye": 583
  },
  {
   "p": "/b/kong-classic/",
   "w": 360,
   "h": 800,
   "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": 734
- },
- {
-  "p": "/b/goughnuts-ring/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": 734
- },
- {
-  "p": "/b/버디부-버디볼-프로/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": null
- },
- {
-  "p": "/c/products-pets-toys/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": null
- },
- {
-  "p": "/q/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": null
- },
- {
-  "p": "/q/durable-toys-dogs-chew-lot-ko/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": null
- },
- {
-  "p": "/floor/wood/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": 670
- },
- {
-  "p": "/found/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": null
- },
- {
-  "p": "/how/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": null
- },
- {
-  "p": "/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/",
-  "w": 360,
-  "h": 800,
-  "scroll": 360,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": null
- },
- {
-  "p": "/",
-  "w": 390,
-  "h": 844,
-  "scroll": 390,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": 633
- },
- {
-  "p": "/ 찾은 뒤",
-  "w": 390,
-  "h": 844,
-  "scroll": 390,
-  "over": 0,
-  "tap": 0,
-  "small": 0,
-  "cut": 0,
-  "wrap": 0,
-  "eye": 633
- },
- {
-  "p": "/b/kong-classic/",
-  "w": 390,
-  "h": 844,
-  "scroll": 390,
   "over": 0,
   "tap": 0,
   "small": 0,
@@ -325,6 +181,114 @@
  },
  {
   "p": "/b/goughnuts-ring/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": 714
+ },
+ {
+  "p": "/b/버디부-버디볼-프로/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": null
+ },
+ {
+  "p": "/c/products-pets-toys/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": null
+ },
+ {
+  "p": "/q/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": null
+ },
+ {
+  "p": "/q/durable-toys-dogs-chew-lot-ko/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": null
+ },
+ {
+  "p": "/floor/wood/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": 650
+ },
+ {
+  "p": "/found/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": null
+ },
+ {
+  "p": "/how/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": null
+ },
+ {
+  "p": "/b/앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2/",
+  "w": 360,
+  "h": 800,
+  "scroll": 360,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": null
+ },
+ {
+  "p": "/",
   "w": 390,
   "h": 844,
   "scroll": 390,
@@ -333,7 +297,43 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 778
+  "eye": 627
+ },
+ {
+  "p": "/ 찾은 뒤",
+  "w": 390,
+  "h": 844,
+  "scroll": 390,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": 627
+ },
+ {
+  "p": "/b/kong-classic/",
+  "w": 390,
+  "h": 844,
+  "scroll": 390,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": 694
+ },
+ {
+  "p": "/b/goughnuts-ring/",
+  "w": 390,
+  "h": 844,
+  "scroll": 390,
+  "over": 0,
+  "tap": 0,
+  "small": 0,
+  "cut": 0,
+  "wrap": 0,
+  "eye": 758
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -393,7 +393,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 686
+  "eye": 666
  },
  {
   "p": "/found/",
@@ -441,7 +441,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 679
+  "eye": 673
  },
  {
   "p": "/ 찾은 뒤",
@@ -453,7 +453,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 679
+  "eye": 673
  },
  {
   "p": "/b/kong-classic/",
@@ -465,7 +465,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 760
+  "eye": 740
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -477,7 +477,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 760
+  "eye": 740
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -537,7 +537,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 732
+  "eye": 712
  },
  {
   "p": "/found/",
@@ -585,7 +585,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 751
+  "eye": 685
  },
  {
   "p": "/ 찾은 뒤",
@@ -597,7 +597,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 751
+  "eye": 685
  },
  {
   "p": "/b/kong-classic/",
@@ -609,7 +609,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 804
+  "eye": 724
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -621,7 +621,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 804
+  "eye": 724
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -681,7 +681,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 804
+  "eye": 724
  },
  {
   "p": "/found/",
@@ -729,7 +729,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 571
+  "eye": 595
  },
  {
   "p": "/ 찾은 뒤",
@@ -741,7 +741,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 571
+  "eye": 595
  },
  {
   "p": "/b/kong-classic/",
@@ -753,7 +753,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 624
+  "eye": 634
  },
  {
   "p": "/b/goughnuts-ring/",
@@ -765,7 +765,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 624
+  "eye": 634
  },
  {
   "p": "/b/버디부-버디볼-프로/",
@@ -825,7 +825,7 @@
   "small": 0,
   "cut": 0,
   "wrap": 0,
-  "eye": 624
+  "eye": 634
  },
  {
   "p": "/found/",

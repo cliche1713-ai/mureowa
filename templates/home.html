@@ -1,0 +1,223 @@
+<!-- @page 모든 쪽의 틀. seo는 src/pages.mjs의 seoTags()가 쪽마다 다르게 만든다 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{{{seo}}}
+<meta name="theme-color" content="#f3edd2">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/f/jua.woff2?{{version}}" as="font" type="font/woff2" crossorigin>
+<style>
+{{{firstStyle}}}
+</style>
+<link rel="stylesheet" href="/style.css?{{version}}">
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header class="wrap top">
+<a class="mark" href="/">물어 와!</a>
+<nav aria-label="메뉴">
+<a href="/c/products-pets-toys/">장난감</a> <a href="/q/">질문</a> <a href="/found/">발견</a> <a href="/how/">방법</a>
+</nav>
+</header>
+<main id="main">
+{{#crumb}}<div class="wrap crumb src"><a href="/">처음</a> / {{#parents}}<a href="{{url}}">{{name}}</a> / {{/parents}}{{crumb}}</div>{{/crumb}}
+{{#needsState}}<div class="wrap"><div id="state"></div></div>{{/needsState}}
+{{{body}}}
+</main>
+<footer>
+<div class="wrap">
+<p><strong>출처: GenRank.com</strong> {{week}} 측정 주까지, 한국어 질문 {{questions}}개의 AI 답 {{all}}편. 장난감 색은 제조사와 판매처 페이지에서 {{checked}}에 확인했습니다.</p>
+<p>개의 눈에 가깝다고 알려진 색으로 바꾼 화면이고, 개의 눈을 그대로 옮긴 것이 아닙니다. 개는 냄새와 움직임으로도 찾습니다. AI가 부른 횟수는 품질이나 판매 순위가 아닙니다.</p>
+<p><a href="{{category}}">GenRank.com 반려동물 장난감</a> <a href="/how/">바꾼 방법과 한계</a> <a href="/how/#phone">화면을 이렇게 짠 까닭</a> <a href="{{repo}}">코드</a></p>
+</div>
+</footer>
+{{#boot}}<script type="application/json" id="boot">
+{{{boot}}}
+</script>
+<script type="module" src="/app.mjs?{{code}}"></script>{{/boot}}
+{{#data}}<script type="application/ld+json">
+{{{json}}}
+</script>{{/data}}
+</body>
+</html>
+
+<!-- @hero 한 줄 설명, 잔디밭, ‘사람 눈’ 단추까지 휴대폰 첫 화면에 든다 -->
+<div class="hero" id="hero">
+<div class="wrap head"><h1>{{h1}}</h1><p class="one">{{one}}</p></div>
+<div class="yard">
+<canvas id="yard" role="application" tabindex="0" aria-label="개 눈높이의 {{ground}}. {{toyIs}} 떨어져 있습니다. 톡톡 쳐서 찾고, 아래 단추로 사람 눈으로 바꿉니다."></canvas>
+<span class="eyes">강아지 눈</span>
+<svg class="paw" id="paw" viewBox="0 0 64 64" aria-hidden="true">
+<ellipse cx="32" cy="42" rx="15" ry="12"/><ellipse cx="12" cy="29" rx="6" ry="8"/>
+<ellipse cx="25" cy="16" rx="6" ry="9"/><ellipse cx="41" cy="16" rx="6" ry="9"/>
+<ellipse cx="53" cy="29" rx="6" ry="8"/>
+</svg>
+<p class="hint" role="status">잔디를 톡톡 쳐서 찾아보세요</p>
+<button type="button" class="eye" id="eye" aria-pressed="false"><span>사람 눈으로 보기</span></button>
+</div>
+<div class="wrap walk"><p>오늘 갈 바닥</p>{{{floors}}}</div>
+<div class="wrap"><div class="say" id="say" aria-live="polite">{{{thrown}}}</div><div id="state"></div></div>
+</div>
+
+<!-- @week 지난주와 이번 주. 상자에 담으면 담은 장난감의 변화만 남는다 -->
+<div class="weekly"><div class="wrap">
+<div id="weekly">{{{weekly}}}</div>
+<p>출처: GenRank.com <a href="{{category}}">반려동물 장난감</a>. 두 주 모두 같은 질문 {{questions}}개. 다음 측정 주는 {{next}} 일요일. <a href="/remind.ics">달력에 알림 넣기</a></p>
+</div></div>
+
+<!-- @finding 발견: 빨간 장난감이 나온 답과 개 눈을 설명한 답 -->
+<section class="wrap" id="found">
+<h2>빨간 장난감이 나온 AI 답 {{red}}편, 그 가운데 개가 보는 색을 설명한 답 {{redSight}}편</h2>
+<div class="count">
+<p class="n">{{redSight}}<small>편</small></p>
+<div>
+<p class="lead">겉이 빨간 {{redName}}이 답 {{red}}편에 나왔습니다. {{^redSight}}그 {{red}}편과 개 눈을 설명한 답은 한 번도 겹치지 않았습니다.{{/redSight}} 빨간 속이 든 링이 있는 {{coreName}} {{redIn}}편까지 더해도 {{wide}}편 가운데 {{wideSight}}편입니다.</p>
+<p class="lead">강아지 장난감을 물은 답 <strong>{{dogs}}편</strong>에서 개가 어떤 색을 잘 보는지 설명한 답은 {{dogSight}}편, 반려동물 장난감 전체 <strong>{{all}}편</strong>으로 넓혀도 {{sight}}편입니다{{#sight}}({{sightBy}}){{/sight}}. 규칙으로 찾은 수라 놓친 문장이 있을 수 있습니다.</p>
+</div>
+</div>
+<h3 class="sub">AI마다 세어 보면</h3>
+<table class="ai-table">
+<caption class="src">{{first}}~{{week}} 측정 주, {{weeks}}주. 질문 {{questions}}개. 빨간 장난감은 제조사 색이 빨강 하나인 {{redName}}입니다. 이름이 나온 답을 셌고, 권했는지는 가리지 않았습니다. AI마다 측정된 주의 수가 달라 답의 수가 다릅니다.</caption>
+<thead><tr><th scope="col">AI</th><th scope="col">AI 답</th><th scope="col">빨간 장난감</th><th scope="col">색 언급</th><th scope="col">개 눈 설명</th></tr></thead>
+<tbody>
+{{#aiRows}}<tr {{{sum}}}><th scope="row">{{ai}}</th><td>{{total}}편</td><td><strong>{{red}}편</strong></td><td>{{colored}}편</td><td class="key">{{sight}}편</td></tr>{{/aiRows}}
+</tbody>
+</table>
+{{{redSource}}}
+<figure class="answers">
+<img class="field" src="{{art}}" width="{{width}}" height="{{height}}" loading="lazy" alt="답 {{all}}편 중 개가 보는 색을 설명한 답 {{sight}}편">
+<figcaption class="src">풀 한 포기가 답 한 편입니다. 색이나 시인성을 말한 {{colored}}편은 짙은 풀 {{dark}}포기와, 개가 보는 색까지 설명한 파란 풀 {{sight}}포기입니다.</figcaption>
+</figure>
+<h3 class="sub">질문마다 세어 보면</h3>
+{{{questionTable}}}
+{{^full}}<p class="more"><a class="link" href="/found/">문장과 세는 방법 모두 보기</a></p>{{/full}}
+</section>
+
+<!-- @question-table 질문마다 센 표. 첫 화면, /q/, /found/가 함께 쓴다 -->
+<table class="ask-table" role="table">
+<caption class="src">단단함과 치우기(바꾸기)는 색과 함께 말한 답이고, 한 답이 여러 칸에 들 수 있습니다.</caption>
+<thead role="rowgroup"><tr role="row">
+<th role="columnheader" scope="col">질문</th><th role="columnheader" scope="col">AI 답</th><th role="columnheader" scope="col">개 눈 설명</th><th role="columnheader" scope="col">색 언급</th><th role="columnheader" scope="col">단단함</th><th role="columnheader" scope="col">치우기</th>
+</tr></thead>
+<tbody role="rowgroup">
+{{#rows}}<tr {{{sum}}} role="row">
+<th role="rowheader" scope="row">{{#link}}<a href="/q/{{slug}}/">{{text}}</a> <a class="src nb" href="{{url}}">GenRank.com 질문</a>{{/link}}{{^link}}{{text}}{{/link}}</th>
+<td role="cell" data-label="AI 답">{{total}}편</td><td role="cell" data-label="개 눈 설명" class="key">{{sight}}편</td><td role="cell" data-label="색 언급">{{colored}}편</td><td role="cell" data-label="단단함">{{grade}}편</td><td role="cell" data-label="치우기">{{wear}}편</td>
+</tr>{{/rows}}
+</tbody>
+</table>
+{{{source}}}
+
+<!-- @picks -->
+<section class="wrap" id="week">
+<h2>이번 주 AI의 말을 골라 던지기</h2>
+<p class="lead">{{week}} 측정 주의 답에서 장난감을 말한 문장입니다. 고르면 그 장난감이 잔디에 떨어집니다. 매주 바뀝니다.</p>
+<ul class="picks">{{{picks}}}</ul>
+</section>
+
+<!-- @colors -->
+<section class="wrap" id="colors">
+<h2><span data-floor-name>{{at}}</span> 튀는 색 고르기</h2>
+<p class="lead">왼쪽 칸이 개 눈 화면, 오른쪽 칸이 사람 눈입니다. 숫자는 장난감과 바닥의 색 차이를 계산한 값이고 클수록 튑니다.</p>
+{{{floors}}}
+<div class="ask">
+<label>무는 힘
+<select id="chew"><option value="">모두</option><option value="puppy">9개월이 안 된 강아지</option><option value="mid">보통으로 무는 개</option><option value="hard">세게 무는 개</option></select>
+</label>
+<label>몸무게(kg)
+<input id="kg" type="number" inputmode="decimal" min="1" max="90" step="0.1" placeholder="예: 7" aria-describedby="kg-note">
+</label>
+<label class="w">장난감 이름
+<input id="find" type="search" placeholder="KONG, 링, 파랑">
+</label>
+</div>
+<p class="src" id="kg-note" role="status"></p>
+<div id="list">{{{rows}}}</div>
+<p class="src gap">{{#only}}처음에는 이 제품만 보입니다. 이름을 넣으면 색을 확인한 {{toys}}종에서 찾습니다.{{/only}}{{^only}}답에 나온 장난감 가운데 색을 페이지에서 확인한 {{toys}}종.{{/only}} 출처: <a href="{{category}}">GenRank.com 반려동물 장난감</a> {{week}} 측정 주까지, 제조사와 판매처 페이지. 바닥과 장난감은 우리가 정한 대표 색입니다.</p>
+</section>
+
+<!-- @chew -->
+<section class="wrap" id="chew-test">
+<h2>빨간 속이 보이면 바꾸라는데, 누가 보나요</h2>
+<p class="lead">AI 답 {{wear}}편이 색을, 장난감을 치우거나 바꾸는 일과 함께 말했습니다. 강아지가 되어 직접 물어뜯어 보세요.</p>
+<div class="two">
+<div class="ringbox">
+<canvas id="ring" width="520" height="374" role="img" aria-label="링 장난감. 누르면 물어뜯습니다"></canvas>
+<span class="eyes" id="ring-eye">강아지 눈</span>
+</div>
+<div>
+<div class="chips" role="radiogroup" aria-label="링 색">{{#ringColors}}<label><input type="radio" name="ringc" value="{{id}}"{{checked}}><span>{{name}} 링</span></label>{{/ringColors}}</div>
+<p id="ring-say" class="gap" aria-live="polite">링을 눌러 네 번 물어뜯어 보세요.</p>
+<div class="go">
+<button type="button" class="btn" id="bite">물어뜯기</button>
+<span id="ring-q" hidden><button type="button" class="btn" data-a>안 보인다</button> <button type="button" class="btn line" data-a>보인다</button></span>
+<button type="button" class="btn line" id="ring-flip" hidden>강아지 눈과 번갈아 보기</button>
+</div>
+{{{quote}}}
+<p class="src">빨간 속은 초록·주황·노랑 링에 들어 있습니다. <a href="https://www.goughnuts.com/guarantee">Goughnuts 안내</a></p>
+</div>
+</div>
+</section>
+
+<!-- @cam -->
+<section class="wrap" id="cam">
+<h2>우리 집 장난감 비춰 보기</h2>
+<p class="lead">장난감을 바닥에 놓고 가운데 동그라미에 맞추세요. 왼쪽이 개 눈 화면입니다. 사진은 휴대폰 안에서만 바꾸고 보내지 않습니다.</p>
+<div class="two">
+<div>
+<div class="lensbox">
+<canvas id="lens" width="480" height="480" role="img" aria-label="카메라 화면. 왼쪽은 개 눈, 오른쪽은 사람 눈"></canvas>
+<span class="eyes">강아지 눈</span><span class="eyes r">사람 눈</span>
+</div>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="개 눈과 사람 눈의 경계 밀기">
+</div>
+<div>
+<p id="lens-say" role="status"><strong>가운데와 둘레의 색 차이를 잽니다</strong></p>
+<div class="go">
+<button type="button" class="btn" id="cam-on">카메라 켜기</button>
+<button type="button" class="btn line" id="cam-off" hidden>끄기</button>
+<label class="btn line file">사진 고르기<input type="file" id="photo" accept="image/*"></label>
+</div>
+<div id="cam-state"></div>
+<p class="src gap">카메라가 없으면 보기 그림으로</p>
+<div class="pre" role="group" aria-label="보기 그림">
+<button type="button" data-pre="a">잔디 위 빨강</button><button type="button" data-pre="b">잔디 위 주황과 파랑</button>
+<button type="button" data-pre="c">마루 위 초록 링</button><button type="button" data-pre="d">마른 풀 위 파랑</button>
+</div>
+<div class="card">
+<label class="src">카드에 넣을 강아지 이름(선택)<input data-name maxlength="12" autocomplete="off" placeholder="예: 몽이"></label>
+<button type="button" class="btn" id="card">두 눈 비교 카드 만들기</button>
+</div>
+<p class="src">카드에는 사진 속 집 안이 들어갑니다.</p>
+<p class="src" id="cam-note" role="status"></p>
+</div>
+</div>
+</section>
+
+<!-- @box -->
+<section class="wrap" id="box">
+<h2>우리 개 장난감 상자</h2>
+<p class="lead">산책 갈 바닥을 고르면 상자에서 오늘 챙길 것을 골라 드립니다. 담아 둔 장난감이 AI 답에 지난주보다 더 나왔는지도 매주 적어 드립니다.</p>
+<div class="mybox">
+<label class="src">개 이름<input data-name maxlength="12" autocomplete="off" placeholder="예: 몽이"></label>
+{{{floors}}}
+<div id="today" aria-live="polite">{{{today}}}</div>
+<button type="button" class="btn" id="save">이름과 상자 저장</button>
+<p class="src" id="save-note" role="status"></p>
+</div>
+{{{source}}}
+</section>
+
+<!-- @index -->
+<section class="wrap" id="index">
+<h2>질문, 브랜드, 분류마다 따로 보기</h2>
+<div class="idx">
+<div><h3>질문</h3><ul>{{#questionLinks}}<li><a href="/q/{{slug}}/">{{text}}</a></li>{{/questionLinks}}</ul></div>
+<div><h3>색을 확인한 장난감</h3><ul>{{#toys}}<li><a href="/b/{{id}}/">{{name}}</a></li>{{/toys}}</ul></div>
+<div><h3>답에 자주 나온 브랜드와 제품</h3><ul>{{#brands}}<li><a href="{{link}}">{{name}}</a> <a class="src nb" href="{{url}}">GenRank.com 원문</a></li>{{/brands}}</ul></div>
+<div><h3>분류와 바닥</h3><ul><li><a href="/c/products-pets-toys/">반려동물 장난감, 이름 {{brandCount}}개</a></li>{{#floors}}<li><a href="/floor/{{key}}/">{{name}}에서 튀는 색</a></li>{{/floors}}</ul></div>
+</div>
+{{{source}}}
+</section>

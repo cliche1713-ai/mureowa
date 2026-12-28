@@ -1,0 +1,168 @@
+<!-- @thrown 여기부터 notice까지는 서버와 브라우저가 함께 쓴다 -->
+<p class="big">{{toy}}</p>
+<p>
+{{^said}}{{day}} 측정 주까지 AI 답 {{total}}편 중 {{count}}편에 등장한 장난감입니다.{{/said}}
+{{#said}}{{#color}}AI가 {{told}} 말한 문장에서 골랐습니다.{{/color}}
+{{^color}}{{#told}}AI가 {{told}} 말한 장난감입니다. 겉이 가장 묻히는 색으로 던졌습니다.{{/told}}
+{{^told}}AI는 색을 말하지 않았습니다. 이 제품에서 가장 묻히는 색으로 던졌습니다.{{/told}}{{/color}}{{/said}}
+</p>
+{{{source}}}
+
+<!-- @result -->
+<p class="big">{{big}}</p>
+{{{duo}}}
+<p class="told">{{sub}}</p>
+{{#versus}}<p><strong>{{versus}}</strong></p>{{/versus}}
+<div class="go">
+{{#next}}<button type="button" class="btn" data-again="{{key}}">같은 거리에 {{color}} 던지기</button>{{/next}}
+<button type="button" class="btn line" data-dare>{{dare}}</button>
+</div>
+<div class="card">
+<label class="src">카드에 넣을 강아지 이름(선택)<input data-name maxlength="12" autocomplete="off" placeholder="예: 몽이" value="{{name}}"></label>
+<button type="button" class="btn {{style}}" data-card>두 눈 비교 카드 보내기</button>
+</div>
+{{{fact}}}
+{{#other}}<p class="src gap">색을 견주려고 던지는 {{name}}입니다. {{bite}}용이라 살 때는 무는 힘에 맞는 것을 고르세요.</p>{{/other}}
+<p class="src gap">사람의 적록 색각 변환식을 빌린 화면이라 개의 눈과 똑같지는 않습니다. <a href="/how/">바꾼 방법</a></p>
+{{{quote}}}
+
+<!-- @duo -->
+<ul class="duo" aria-label="{{toy}}, 바닥과의 색 차이(ΔE)">
+{{#note}}<li class="of">{{note}}</li>{{/note}}
+<li class="key">{{{dogSpot}}}<p>강아지 눈<strong>{{dog}}</strong>{{dogWord}}</p></li>
+<li>{{{humanSpot}}}<p>사람 눈<strong>{{human}}</strong>{{humanWord}}</p></li>
+</ul>
+
+<!-- @fact -->
+<p class="gap"><strong>강아지 장난감을 물은 AI 답변 {{dogOnly}}편에서, 개가 어떤 색을 잘 보는지 설명한 답은 규칙으로 {{#sightDog}}찾아 {{sightDog}}편뿐이었습니다{{/sightDog}}{{^sightDog}}찾지 못했습니다{{/sightDog}}.</strong> <a href="/found/">세어 본 문장</a></p>
+{{{source}}}
+
+<!-- @fit -->
+<p class="gap"><strong>우리 개는 얼마나 세게 무나요</strong></p>
+<div class="go fit">{{#bites}}<button type="button" class="btn {{style}}" data-fit="{{key}}" aria-pressed="{{on}}">{{name}}</button> {{/bites}}</div>
+
+<!-- @answer -->
+{{{fit}}}
+<p class="big" tabindex="-1" data-answer>
+{{product}},
+{{#nosize}}{{kg}}kg에 맞는 크기부터 확인하세요{{/nosize}}
+{{^nosize}}{{#fine}}{{at}} {{mineIs}} {{#clear}}잘 드러납니다{{/clear}}{{^clear}}그나마 조금 튑니다{{/clear}}{{/fine}}{{^fine}}두고 씹게 할 거면 색은 덜 중요합니다{{/fine}}{{/nosize}}
+</p>
+<p>
+{{#nosize}}제조사 크기표에 {{kg}}kg가 없습니다. 색보다 크기가 먼저입니다.{{/nosize}}
+{{^nosize}}{{#better}}같은 제품이라도 {{at}} {{dullIs}} {{dullD}}, {{as}} {{d}}입니다.{{/better}}
+{{^better}}{{#one}}제조사 색은 {{mine}} 하나이고, {{/one}}{{at}} 색 차이가 {{d}}입니다.
+{{^fine}}씹는 용도라면 크기와 단단함을 먼저 보고, 던지고 찾게 할 거면 색이 남는 것을 고르세요.{{/fine}}{{/better}}{{/nosize}}
+</p>
+<ul class="opts">
+{{#cards}}<li class="opt">{{{pair}}}
+<div><p class="src">{{label}}</p><h3>{{name}} {{color}}</h3>
+<p><strong>{{word}} {{dog}}</strong>{{#base}} <span class="nb">파란 줄 기준,</span> <span class="nb">주황 바탕은 {{base}}</span>{{/base}}</p>
+<p class="src">제품 언급 {{count}}편. {{#size}}{{kg}}kg는 {{size}} 크기.{{/size}} {{#missing}}크기표에 {{kg}}kg가 없습니다.{{/missing}} <a class="src nb" href="{{brand}}">GenRank.com {{maker}}</a> <a class="nb" href="{{src}}">{{srcKind}}</a></p></div>
+{{{actions}}}</li>{{/cards}}
+</ul>
+<p class="src gap">언급은 {{day}} 측정 주까지 제품 이름이 나온 답변 수이고, 그 색을 권한 수가 아닙니다. {{#ours}}{{ours}}의 쓰임과 씹는 힘은 판매처 설명과 AI 답변을 참고해 우리가 나눴습니다.{{/ours}}</p>
+{{#puppy}}<p class="src">{{puppy}}</p>{{/puppy}}
+
+<!-- @actions -->
+<div class="opt-b">{{#buttons}}<button type="button" class="{{style}}" data-{{act}}="{{value}}" aria-label="{{toy}} {{text}}">{{text}}</button> {{/buttons}}</div>
+
+<!-- @option -->
+<li class="opt lv{{n}}">{{{pair}}}
+<div><h3><a href="/b/{{id}}/">{{name}}</a> {{color}}</h3>
+<p><strong>{{word}}</strong> <span class="nb">개 눈 화면 {{dog}},</span> <span class="nb">사람 눈 {{human}}</span>{{#base}}. <span class="nb">파란 줄 기준이고</span> <span class="nb">주황 바탕은 {{base}}</span>{{/base}}</p>
+<p class="src">{{#bite}}{{bite}}용. {{/bite}}{{#fly}}던지기용. {{/fly}}{{#size}}이 몸무게는 {{size}} 크기. {{/size}}<span class="nb">AI 답변 {{count}}편에 등장,</span> <span class="nb">{{day}} 측정 주까지.</span><br><a class="src nb" href="{{brand}}">GenRank.com {{maker}}</a> {{#question}}<a class="src nb" href="{{question}}">GenRank.com 질문</a> {{/question}}<a class="nb" href="{{src}}">{{srcKind}} 색 안내</a></p></div>
+{{{actions}}}</li>
+
+<!-- @options -->
+<ul class="opts">{{{open}}}{{#brief}}<li class="brief"><a href="/b/{{id}}/">{{name}}</a> {{color}} <span class="nb">개 눈 {{dog}},</span> <span class="nb">사람 눈 {{human}}.</span> AI 답 {{count}}편 <a class="src nb" href="{{brand}}">GenRank.com {{maker}}</a></li>{{/brief}}</ul>
+{{#more}}<details class="rest"><summary>덜 튀는 색 {{count}}개 더 보기</summary><ul class="opts">{{{closed}}}</ul></details>{{/more}}
+
+<!-- @empty -->
+<div class="note" data-state="empty"><strong>{{title}}</strong><p>색을 확인한 장난감은 {{total}}종입니다. 가진 장난감이라면 <a href="/#cam">카메라로 비춰 보세요</a>.</p></div>
+
+<!-- @floors -->
+<div class="chips floors" role="radiogroup" aria-label="바닥">{{#floors}}<label><input type="radio" name="{{group}}" value="{{key}}"{{checked}}><span>{{name}}</span></label>{{/floors}}</div>
+
+<!-- @lens -->
+<strong>{{word}}</strong> <span class="nb">가운데와 둘레의 색 차이,</span> <span class="nb">개 눈 화면 {{dog}},</span> <span class="nb">사람 눈 {{human}}</span>
+
+<!-- @quote -->
+<blockquote>“{{text}}”</blockquote>
+<p class="src">{{{by}}}, {{day}} 측정 주. 출처: GenRank.com <a href="{{question}}">질문 “{{qText}}”</a>, <a href="{{brand}}">{{maker}}</a></p>
+
+<!-- @pick -->
+<li>{{{quote}}}<p class="told">{{#told}}말한 색: <strong>{{told}}</strong>{{/told}}{{^told}}색은 말하지 않았습니다{{/told}}</p><button type="button" class="btn sm" data-pick="{{i}}">{{name}} 던지기</button></li>
+
+<!-- @ring -->
+{{#asked}}<strong>드러나 있습니다.</strong> 사람 눈에는 새빨간데, 개 눈 화면에서는 {{color}} 겉과 색 차이가 {{d}}입니다. 거둘 때를 봐 주는 것은 사람 몫입니다.{{/asked}}
+{{^asked}}{{#over}}많이 뜯겼습니다. 지금 빨간 속이 드러났을까요?{{/over}}{{^over}}{{#bites}}{{bites}}번 물었습니다. 겉이 조금씩 뜯깁니다.{{/bites}}{{^bites}}링을 눌러 네 번 물어뜯어 보세요.{{/bites}}{{/over}}{{/asked}}
+
+<!-- @today -->
+{{#top}}<p class="big">오늘 {{at}}는 {{top}}</p><p>{{why}}</p>{{/top}}
+{{^top}}<p>아직 비어 있습니다. {{sample}}을 담으면 이렇게 적힙니다. AI 답 <strong class="nb">{{sampleChange}}</strong> <a class="src" href="{{sampleBrand}}">GenRank.com 브랜드</a></p><button type="button" class="btn sm line" data-box="{{sampleKey}}">{{sample}} 담아 보기</button>{{/top}}
+<ul class="mine">{{#kept}}<li><span>{{full}} AI 답 <span class="nb">{{change}}</span> <a class="src" href="{{brand}}">GenRank.com 브랜드</a></span> <span class="src">{{word}}</span> <button type="button" class="link" data-out="{{key}}" aria-label="{{full}} 빼기">빼기</button></li>{{/kept}}</ul>
+
+<!-- @weekly -->
+<p><strong>{{#isNew}}{{who}}, 새 측정이 나왔습니다. {{/isNew}}{{from}} → {{day}} 측정 주</strong> {{#mine}}상자에 담은 장난감이 나온 AI 답{{/mine}}{{^mine}}AI 답에 나온 편수가 바뀐 장난감{{/mine}}</p>
+<ul>{{#moved}}<li><a href="{{brand}}">{{name}}</a> <span class="nb">{{change}}</span></li>{{/moved}}</ul>
+{{#still}}<p>지난주와 같습니다.</p>{{/still}}
+{{^mine}}<p><a href="#box">상자에 담아 두면</a> 그 장난감의 변화만 여기에 적어 드립니다.</p>{{/mine}}
+
+<!-- @notice -->
+<div class="note" data-state="{{state}}" role="status">
+{{#empty}}<strong>찾는 장난감이 없습니다</strong><p>“{{about}}” 이름은 색을 확인한 목록에 없습니다. 카메라로 직접 비춰 보세요.</p>{{/empty}}
+{{#slow}}<strong>연결이 느립니다</strong><p>3초가 넘었습니다. 지금 보이는 답은 그대로 쓸 수 있고, 새 측정이 나왔는지 확인하는 중입니다.</p>{{/slow}}
+{{#api}}<strong>GenRank.com의 새 답을 받지 못했습니다</strong><p>{{about}} 측정 주의 저장된 답으로 보여 드립니다. 내일 아침에 다시 받습니다.</p>{{/api}}
+{{#offline}}<strong>새 측정이 나왔는지 확인하지 못했습니다</strong><p>연결을 확인하고 새로 고치면 다시 읽습니다. 지금은 {{about}} 측정 주의 저장된 답을 보여 드립니다.</p>{{/offline}}
+{{#nocam}}<strong>카메라를 켤 수 없습니다</strong><p>카메라 권한이 꺼져 있거나 카메라가 없습니다. 사진을 고르거나 아래 보기 그림을 눌러 보세요.</p>{{/nocam}}
+</div>
+
+<!-- @said 여기부터는 서버만 쓴다. AI의 색 문장 목록 -->
+<ul class="log">{{#list}}<li><blockquote>“{{quote}}”</blockquote><p class="src">{{#kind}}{{kind}}. {{/kind}}{{{cite}}}</p></li>{{/list}}</ul>
+{{#more}}<details class="rest"><summary>나머지 {{moreCount}}문장 모두 보기</summary><ul class="log">{{#rest}}<li><blockquote>“{{quote}}”</blockquote><p class="src">{{#kind}}{{kind}}. {{/kind}}{{{cite}}}</p></li>{{/rest}}</ul></details>{{/more}}
+
+<!-- @table -->
+<table><thead><tr>{{#heads}}<th scope="col">{{head}}</th>{{/heads}}</tr></thead>
+<tbody>{{#rows}}<tr>{{#cells}}<td>{{{cell}}}</td>{{/cells}}</tr>{{/rows}}</tbody></table>
+
+<!-- @questions -->
+<div class="wrap"><h1>AI에게 물은 질문 {{questions}}개</h1><p class="lead">질문을 누르면 그 답에 나온 장난감과 색을 말한 문장이 나옵니다.</p>
+{{{table}}}<p class="more"><a class="btn" href="/">잔디에서 직접 찾아보기</a></p></div>
+
+<!-- @question -->
+<div class="wrap"><h1>{{text}}</h1>
+<p class="lead">AI 답 <strong>{{total}}편</strong>({{first}}부터 {{week}} 측정 주까지) 가운데 색을 말한 답 {{colored}}편, 개가 잘 보는 색을 설명한 답 {{sight}}편.</p>
+<img class="field" src="{{art}}" width="{{width}}" height="{{height}}" alt="이 질문의 답 {{total}}편">{{{from}}}</div>
+<section class="wrap"><h2>자주 나온 이름</h2>{{{names}}}{{{from}}}</section>
+<section class="wrap"><h2>색을 말한 문장</h2>{{^colored}}<p class="lead">이 질문의 답에는 색 이야기가 없습니다.</p>{{/colored}}{{#colored}}{{{said}}}{{/colored}}
+<p class="more"><a class="btn" href="/">잔디에서 직접 찾아보기</a> <a class="link" href="/q/">다른 질문과 견주기</a></p></section>
+
+<!-- @category -->
+<div class="wrap"><h1>반려동물 장난감, 개 눈에 튀는 색부터</h1></div>
+{{{colors}}}
+<section class="wrap"><h2>답에 자주 나온 이름</h2>
+<p class="lead">GenRank.com이 답에서 뽑은 이름이고, 많이 나온 순서입니다. 품질 순위가 아닙니다. 이름을 누르면 그 이름만 모은 쪽이 열립니다.</p>
+{{{names}}}{{{source}}}</section>
+{{{index}}}
+
+<!-- @toy -->
+{{{hero}}}
+<section class="wrap"><h2>바닥마다 색이 얼마나 튀나</h2>{{{gaps}}}
+<p class="src gap">개 눈 화면에서 잰 색 차이. {{srcKind}} 색 이름: “{{srcText}}” <a href="{{src}}">{{srcKind}} 페이지</a>. 그림에 쓴 색은 우리가 정한 대표 색입니다.</p>
+{{#note}}<div class="note"><p>{{note}}</p></div>{{/note}}</section>
+{{{colors}}}
+<section class="wrap"><h2>AI가 {{toyObject}} 말한 기록</h2>
+<p class="lead">이 제품까지 말한 답은 {{count}}편, {{maker}} 브랜드가 언급된 답은 {{makerCount}}편입니다.</p>
+{{{quote}}}{{{record}}}{{{toySource}}}</section>
+{{{box}}}
+
+<!-- @brand -->
+<div class="wrap"><h1>{{name}}</h1>
+<p class="lead">AI 답 {{all}}편 중 GenRank.com이 <strong>‘{{name}}’</strong>이라는 이름으로 뽑은 답은 <strong>{{count}}편</strong>입니다. 다른 제품 이름으로 나온 답은 따로 셉니다. {{^hasSaid}}이 이름의 색이 개에게 어떻게 보이는지 말한 답은 없습니다.{{/hasSaid}}{{#hasSaid}}색을 말한 문장도 있습니다.{{/hasSaid}}</p>
+{{#hasSaid}}{{{said}}}{{/hasSaid}}{{{record}}}{{{from}}}
+{{#kin}}<p class="gap">색을 확인한 제품: {{{kin}}}</p>{{/kin}}{{^kin}}<p class="src gap">이 이름의 제품 색은 제조사나 판매처 쪽에서 아직 확인하지 못했습니다. 아래에서 직접 비춰 보세요.</p>{{/kin}}</div>
+{{{cam}}}
+
+<!-- @lost -->
+<div class="wrap"><h1>여기는 풀뿐입니다</h1><p class="lead">주소가 바뀌었거나 없는 쪽입니다.</p><p class="more"><a class="btn" href="/">잔디밭으로 돌아가기</a></p></div>
