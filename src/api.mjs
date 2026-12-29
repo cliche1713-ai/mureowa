@@ -60,6 +60,7 @@ const COLOR = re(color.join('|'))
 /** <DOG>, <COL>, <SEE>처럼 이름으로 적은 말을 words에서 찾아 넣는다 */
 const spell = s => s.replace(/<([A-Z]+)>/g, (_, name) => spell(words[name]))
 const RULES = Object.entries(kinds).map(([kind, {rule}]) => [kind, re(spell(rule.join('')))])
+const [NAMED, NEXT] = ['<COL>', '<NEXT>'].map(name => re(spell(name)))
 const scrub = (text, rules) =>
 	rules.reduce((out, [rule, to = '']) => out.replace(new RegExp(rule, 'gm'), to), text)
 const clean = text => scrub(scrub(text, tidy.links).split(/\n\s*\[1\]\s*\[/)[0], tidy.marks)
@@ -75,7 +76,9 @@ export function colorSentences(text) {
 	if (out.some(c => c.kind === 'dogsight')) return out
 	const [[kind, dogsight]] = RULES
 	const joined = sentences(plain.replace(/\s*\n(?![\s]*[-*•|#\d])\s*/g, ' '))
-	const split = joined.filter(s => s.length > 8 && dogsight.test(s))
+	/* “이 공은 노란색입니다. 강아지도 쉽게 구별할 수 있어요.”처럼 두 문장에 나눠 말한 것 */
+	const pairs = joined.flatMap((s, i) => (NAMED.test(s) && NEXT.test(joined[i + 1]) ? `${s} ${joined[i + 1]}` : []))
+	const split = [...joined.filter(s => s.length > 8 && dogsight.test(s)), ...pairs]
 	return [...out, ...split.map(s => ({kind, quote: s.slice(0, 170)}))]
 }
 const sayAbout = (text, toy) =>
@@ -146,6 +149,40 @@ async function refresh(force, seed) {
 	} catch (e) {
 		return finish(false, e.message)
 	}
+}
+
+/* 5. 집계: 답 한 편(질문 하나 × AI 하나 × 측정 주 하나)을 한 번씩만 센다. 화면과 README의 모든 수 */
+const has = kind => a => a.colors.some(c => c.kind === kind)
+export const count = list => ({
+	total: list.length, // 2026.12.27 주까지 강아지 질문 5개의 답 359편, 전체 질문 6개의 답 431편
+	colored: list.filter(a => a.colors.length).length, // 색이나 시인성을 말함: 359편 중 52편
+	sight: list.filter(has('dogsight')).length, // 개가 잘 보는 색을 설명: 359편 중 0편, 전체에서 1편
+	grade: list.filter(has('grade')).length, // 색을 단단함과 함께 말함: 31편
+	wear: list.filter(has('wear')).length // 색을 치우거나 바꾸는 일과 함께 말함: 7편
+})
+export const inWeek = (list, w) => list.filter(a => a.week === w)
+export function tally(db, official) {
+	const [ANSWERS, [before, week]] = [db.answers, db.weeks.slice(-2)]
+	const DOGS = ANSWERS.filter(a => db.questions[a.q].dogOnly)
+	const questions = Object.entries(db.questions)
+		.map(([slug, q]) => ({slug, ...q, ...count(ANSWERS.filter(a => a.q === slug))}))
+		.sort((a, b) => b.dogOnly - a.dogOnly || b.colored - a.colored)
+	/* 주마다 물은 AI의 수가 다르다(11월 48편, 12월 36편). 편수 옆에 늘 그 주의 답 수를 적는다 */
+	const byWeek = db.weeks.map(w => {
+		const {total: all, sight: allSight} = count(inWeek(ANSWERS, w))
+		return {w, ...count(inWeek(DOGS, w)), all, allSight}
+	})
+	const toys = official.map(t => {
+		const list = ANSWERS.filter(a => a.toys.includes(t.id))
+		const [was, now] = [before, week].map(w => inWeek(list, w).length)
+		const makers = ANSWERS.filter(a => a.brands.includes(t.maker)).length
+		const dogs = list.filter(a => DOGS.includes(a)).length
+		return {...t, count: list.length, dogs, makers, was, now}
+	})
+	/* 처음 던질 장난감: 색을 확인한 6종 중 전체 답에 가장 자주 나온 것(KONG 클래식 57편) */
+	const lead = [...toys].sort((a, b) => b.count - a.count)[0]
+	const both = {all: count(ANSWERS), dogs: count(DOGS)}
+	return {ANSWERS, DOGS, before, week, questions, byWeek, toys, lead, ...both}
 }
 
 if (process.argv[1] === import.meta.filename) {

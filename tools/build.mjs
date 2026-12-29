@@ -5,11 +5,11 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import subsetFont from 'subset-font'
+import {change} from '../src/box.mjs'
 import {writeSite} from '../src/pages.mjs'
 import {CODE, STYLE, arts, codeText, version} from '../src/sections.mjs'
-import * as T from '../src/tally.mjs'
-import {change} from '../src/toybox.mjs'
-import {dots} from '../src/vision.mjs'
+import * as T from '../src/site.mjs'
+import {dots} from '../src/util.mjs'
 
 /* 1. README의 ‘찾은 사실’을 저장된 답에서 다시 센다. 화면과 문서의 수가 갈라지지 않는다 */
 export function synced(readme) {

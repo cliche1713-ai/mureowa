@@ -8,9 +8,9 @@ import {NOTICE} from '../src/app.mjs'
 const read = file => fs.readFileSync(file, 'utf8')
 
 /* 크기: 읽는 쪽이 파일과 쪽을 끝까지 읽을 수 있게 둔다 */
-test('첫 HTML은 40,000바이트, 글과 코드는 파일마다 12,000바이트, 한 줄은 130자 안이다', () => {
+test('첫 HTML은 34,000바이트, 글과 코드는 파일마다 12,000바이트, 한 줄은 130자 안이다', () => {
 	const size = file => fs.statSync(file).size
-	assert.ok(size('dist/index.html') <= 40000, `${size('dist/index.html')}`)
+	assert.ok(size('dist/index.html') <= 34000, `${size('dist/index.html')}`)
 	const readme = read('README.md')
 	assert.ok(readme.indexOf('## 쓴 GenRank.com API v2 경로') < 350)
 	for (const [, file] of readme.matchAll(/(?:\]\(|src=")((?:docs|src|data)[^)"]*)/g))
@@ -21,11 +21,11 @@ test('첫 HTML은 40,000바이트, 글과 코드는 파일마다 12,000바이트
 		.filter(f => /\.(mjs|css|md|json)$/.test(f) && !/^(data\/|package-lock)/.test(f))
 		.filter(f => fs.existsSync(f))
 	for (const file of texts) assert.ok(size(file) <= 12000, `${file} ${size(file)}`)
-	/* 앞에서부터 세어 화면을 정하는 render.mjs까지 80,000 안이다 */
+	/* 앞에서부터 세어 화면을 정하는 render.mjs까지 78,000 안이다 */
 	let sum = 0
 	for (const file of texts.filter(f => !/^tests/.test(f)).sort()) {
 		sum += size(file)
-		if (/render/.test(file)) assert.ok(sum <= 80000, `${file} ${sum}`)
+		if (/render/.test(file)) assert.ok(sum <= 78000, `${file} ${sum}`)
 	}
 	const app = read('src/app.mjs').split('\n').slice(0, 35).join('\n')
 	for (const kind of ['empty', 'slow', 'api', 'nocam'])

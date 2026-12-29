@@ -1,8 +1,9 @@
 // 개 눈높이의 풀밭과 고무 장난감을 코드로 그린다. 사진은 쓰지 않는다.
 // 장난감을 깎고, 앞을 가리는 풀잎을 세우고, 떨어지는 움직임과 두 눈이 바뀌는 순간을 그린다.
 // 여덟 겹 풀밭과 공원 나무의 붓질은 src/scenery.mjs의 meadow()에 있다
+import {FLOORS, toDog} from './cam.mjs'
 import {HORIZON, blade, clamp, leaf, meadow, near, oval, seeded} from './scenery.mjs'
-import {FLOORS, make, pen, rgb, toDog} from './vision.mjs'
+import {make, pen, rgb} from './util.mjs'
 
 /* 1. 장난감: 모양마다 높이(z)를 식으로 만들고, 점마다 빛을 계산해 고무처럼 칠한다.
    KONG은 돌려 깎은 모양: 넓은 아래 링, 잘록한 허리, 가운데 링, 작은 꼭지. [가운데, 반높이, 반지름] */
@@ -50,7 +51,7 @@ export function sculpt({shape, colors, core, bite = 0}, r) {
 			c = inside ? red : c
 			k1 *= inside ? 0.95 : 0.6
 		}
-		for (let q = 0; q < 3; q++) data[k * 4 + q] = c[q] * k1 + 130 * shine
+		for (let q = 0; q < 3; q++) data[k * 4 + q] = c[q] * k1 + 72 * shine
 		data[k * 4 + 3] = 255 * clamp((z * r) / 4, 0, 1)
 	}
 	return {size, data}
@@ -96,7 +97,7 @@ export function cover(cx, low, r, floor, shake = 0) {
 		return [blade(bx, low + r * (0.04 + q() * 0.3), len, lean, Math.max(1.2, r * 0.07)), leaf(base, q)]
 	})
 }
-export const toyR = (w, h, y) => Math.max(13, Math.min(w, h * 0.95) * 0.088 * near(y))
+export const toyR = (w, h, y) => Math.max(13, Math.min(w, h * 0.95) * 0.075 * near(y))
 function settle(x, toy, cx, cy, r, floor, shake) {
 	x.fillStyle = 'rgba(18,16,6,.2)'
 	for (const k of [1.35, 1.1, 0.85]) x.fill(new Path2D(oval(cx + r * 0.08, cy + r * FOOT[toy.shape], r * k, r * 0.26 * k)))

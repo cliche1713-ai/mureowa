@@ -16,7 +16,7 @@
   --tap: 48px;
   --pair: 104px;
   /* 제목, 풀밭, 바닥 네 칸이 스크롤 없이 한 화면에 */
-  --yard: clamp(290px, calc(100svh - 340px), 560px);
+  --yard: clamp(280px, calc(100svh - 340px), 560px);
   --floors: 1fr 1fr;
 }
 /* 360px: 바닥 네 칸이 한 줄 */
@@ -55,12 +55,11 @@ h3 { font-size: 18px; line-height: 1.4 }
   padding-inline: max(var(--side), env(safe-area-inset-left));
 }
 section { padding-block: var(--gap) 8px }
-.how h2 { margin-top: var(--gap) }
 .src, .weekly, .eyes, footer { font-size: 15px; line-height: 1.55 }
 .src, .src a, .one { color: var(--soft) }
-.lead, .how p { max-width: 42em; margin-top: 10px }
-.gap, blockquote, figure, .note, .go, .chips, .more, .card, .pre, .punch { margin-top: 14px }
-.opts, .two, .ask, .mybox, .picks, .idx, .who, .shots, table { margin-top: 20px }
+.lead { max-width: 42em; margin-top: 10px }
+.gap, blockquote, figure, .note, .go, .chips, .card, .pre, .punch { margin-top: 14px }
+.opts, .two, .ask, .mybox, .picks, .idx, .who, table { margin-top: 20px }
 .nb, .floors span { white-space: nowrap }
 a, .link, summary { color: var(--blue); text-underline-offset: 3px }
 
@@ -90,7 +89,7 @@ canvas { display: block; touch-action: manipulation }
 .yard canvas { width: 100%; height: 100% }
 .walk { padding-top: 12px }
 .walk .floors, #today-one { margin-top: 6px }
-.tocam { margin-top: 8px }
+.tocam { margin-top: 8px; padding-inline: 8px }
 .say { padding-top: 20px }
 .done .walk, .done .tocam, #state { order: 1 }
 .done .walk { padding-top: 24px }
@@ -101,8 +100,9 @@ canvas { display: block; touch-action: manipulation }
 }
 .eyes { left: 0; top: 0; padding: 4px 10px }
 .r { left: auto; right: 0 }
+.demo { left: 50%; transform: translateX(-50%); background: var(--light); color: var(--ink) }
 .yard .eyes { left: var(--side); top: 14px }
-.hint { left: var(--side); top: 46px; max-width: 88%; padding: 8px 14px; font: 400 19px/1.3 var(--title) }
+.hint { left: var(--side); top: 51px; max-width: 88%; padding: 8px 14px; font: 400 19px/1.3 var(--title) }
 /* 엿보기와 정답은 구석의 작은 캡슐 */
 .cap {
   right: 12px;
@@ -130,9 +130,14 @@ canvas { display: block; touch-action: manipulation }
 .fact { margin: 10px 0 14px }
 .fact li { border-top: 2px solid; padding-top: 6px; font-size: 16px; line-height: 1.4 }
 .fact strong { font-size: 44px }
-.key { color: var(--blue) }
+.key, .verdict { color: var(--blue) }
+.verdict span { display: inline-block }
+.verdict { margin-top: 6px; font-weight: 600; line-height: 1.45 }
 .punch { padding: 12px 16px 14px; font-size: 17px; line-height: 1.5 }
 .punch strong { font: 400 26px/1 var(--title) }
+.shine { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 2.6; stroke-linecap: round }
+symbol { overflow: visible }
+.shade { fill: #000; fill-opacity: .22 }
 .tile { display: block; fill: currentColor; width: 100%; height: 100%; min-height: 56px }
 
 /* 누르는 것: 높이 48px부터. 채운 파랑은 화면마다 다음에 할 일 하나뿐 */
@@ -174,14 +179,12 @@ select, [type=number], [type=search], [data-name], #link {
 }
 .pre button { min-height: var(--tap); border: 1.5px solid; background: none; font-size: 16px }
 :focus-visible, .file:focus-within, input:focus-visible + span { outline: 3px solid var(--blue) }
-.skip { left: -999px }
-.skip:focus { left: 0; z-index: 9 }
 
 /* 장난감 목록: 그림 | 이름과 배지 | 할 일. 상자 대신 선 하나로 나눈다 */
 .ask { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; max-width: 760px }
 .opts { border-top: 2px solid var(--ink) }
-.opts li, .picks li, .log li, .mine li, .idx li, .brief li, th, td { border-bottom: 1px solid var(--line) }
-.opts li, .picks li, .log li { padding: 16px 0 }
+.opts li, .picks li, .mine li, .idx li, th, td { border-bottom: 1px solid var(--line) }
+.opts li, .picks li { padding: 16px 0 }
 .opt { display: grid; grid-template-columns: var(--pair) 1fr; gap: 10px 14px }
 .pair { display: flex; flex: none; width: var(--pair); height: 64px }
 td .pair { width: 96px; height: 48px }
@@ -194,79 +197,9 @@ td .pair { width: 96px; height: 48px }
 .opt-b { grid-column: 1 / -1; align-items: flex-start }
 .opt-b details[open] { flex-basis: 100% }
 .opt-b .src * { margin-right: 10px }
-.brief li { padding: 10px 0 }
 summary { padding: 11px 0; font-size: 16px; font-weight: 600; cursor: pointer }
 
-/* 표. 699px까지는 질문 한 줄, 막대 하나, 숫자 넷이 아래로 선다 */
-table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums }
-caption { padding-bottom: 10px; text-align: left }
-th, td { padding: 10px 8px 10px 0; text-align: left }
-thead th { border-bottom: 2px solid var(--ink) }
-.bar i { display: flex; width: 100%; min-width: 120px; height: 12px; margin-bottom: 2px; background: var(--line) }
-.bar b { background: var(--ink) }
-.bar .blue { background: var(--blue) }
-.sum { background: var(--light) }
-@media (max-width: 699px) {
-  .ask-table thead { position: absolute; clip-path: inset(50%) }
-  .ask-table tbody { display: block; border-top: 2px solid var(--ink) }
-  .ask-table tr {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr .8fr .7fr;
-    gap: 0 8px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .ask-table th, .ask-table td { padding: 0; border: 0; font-size: 18px }
-  .ask-table th, .ask-table .bar { grid-column: 1 / -1 }
-  .ask-table th { font-size: 17px }
-  .ask-table .sum { padding-inline: 10px }
-  .ask-table td::before { content: attr(data-label); display: block; color: var(--soft); font-size: 15px }
-  .ask-table .bar { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center }
-  .ask-table .bar::before { display: none }
-  .ask-table .bar { margin-bottom: 6px; font-size: 16px }
-}
-
-/* 반반 카메라: 손잡이가 두 눈의 경계 위에 있다 */
-.lensbox, .ringbox, .mybox, .pre { max-width: 560px }
-.two canvas, .field, .shots img { width: 100%; height: auto }
-[type=range] {
-  position: absolute;
-  inset: auto 0 10px;
-  width: 100%;
-  height: var(--tap);
-  margin: 0;
-  appearance: none;
-  background: none;
-}
-::-webkit-slider-thumb {
-  appearance: none;
-  width: 48px;
-  height: 48px;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--light) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath d='M16 13l-8 8 8 8M26 13l8 8-8 8' fill='none' stroke='%2325230f' stroke-width='4'/%3E%3C/svg%3E");
-}
-::-moz-range-thumb { width: 42px; height: 42px; border: 3px solid; background: var(--light) }
-
-/* 나머지 */
-.two, .mybox, .picks, .idx, .who, .shots { display: grid; gap: 14px }
-.go + .src { margin-top: 10px }
-.note { padding: 12px 16px; outline: 1.5px solid; background: var(--light) }
-.weekly .wrap { padding-block: 16px }
-.weekly { margin-top: 32px }
-.weekly ul { gap: 4px 22px }
-.weekly a, .weekly .src, footer a { color: var(--light) }
-.weekly li a, .crumb a, footer a { display: inline-block; padding: 8px 10px 8px 0 }
-.idx { grid-template-columns: 1fr 1fr }
-.shots img { max-width: 390px; outline: 1.5px solid }
-.picks .btn { margin-top: 10px }
-li > blockquote { margin: 0 }
-.mine li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 6px 0 }
-.mine .src { display: block }
-footer { margin-top: 56px; padding-block: 26px 40px }
-
 @media (min-width: 700px) {
-  .who, .picks, .shots { grid-template-columns: 1fr 1fr; gap: 12px 36px }
   .opt { grid-template-columns: var(--pair) 1fr auto; align-items: center }
   .opt-b { grid-column: auto; max-width: 380px }
   .yard { height: 460px }
@@ -285,6 +218,5 @@ footer { margin-top: 56px; padding-block: 26px 40px }
   .tocam { grid-area: cam; align-self: start; margin-top: 42px }
   #state { grid-column: 1 / -1 }
   .two { grid-template-columns: minmax(0, 520px) 1fr; gap: 44px; align-items: start }
-  .idx, .picks, .shots { grid-template-columns: repeat(3, 1fr) }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }

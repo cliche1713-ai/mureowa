@@ -1,9 +1,15 @@
 // 공유 그림을 굽는 도구: 픽셀을 PNG로, 붓질 목록을 SVG로
+import fs from 'node:fs'
 import zlib from 'node:zlib'
 import {Resvg} from '@resvg/resvg-js'
+import {FLOORS, dogPixels, gap} from '../src/cam.mjs'
+import {cover, sculpt} from '../src/canvas.mjs'
+import {meadow} from '../src/scenery.mjs'
+import {LEAD, hash, week} from '../src/site.mjs'
+import {dots, esc} from '../src/util.mjs'
 
 /** RGBA 픽셀을 data: 주소의 PNG로 */
-export function png(width, height, data) {
+function png(width, height, data) {
 	const chunk = (type, body) => {
 		const [head, tail, text] = [Buffer.alloc(4), Buffer.alloc(4), Buffer.concat([Buffer.from(type), body])]
 		head.writeUInt32BE(body.length)
@@ -21,10 +27,47 @@ export function png(width, height, data) {
 	return `data:image/png;base64,${Buffer.concat([sign, ...parts]).toString('base64')}`
 }
 const fontFiles = ['Jua', 'LawnKorSansKR'].map(name => `assets/fonts/${name}-Regular.ttf`)
-export const render = svg => new Resvg(svg, {font: {fontFiles, loadSystemFonts: false}}).render()
-export const image = (href, x, y, w, h) => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"/>`
+const render = svg => new Resvg(svg, {font: {fontFiles, loadSystemFonts: false}}).render()
+const image = (href, x, y, w, h) => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"/>`
 /** src/canvas.mjs의 meadow(), cover()가 만든 [선, 색] 목록 */
-export const strokes = list => list.map(([d, fill], i) => Array.isArray(fill)
+const strokes = list => list.map(([d, fill], i) => Array.isArray(fill)
 	? `<linearGradient id="g${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${fill[2]}" y2="${fill[3]}">
 <stop stop-color="${fill[0]}"/><stop offset="1" stop-color="${fill[1]}"/></linearGradient><path d="${d}" fill="url(#g${i})"/>`
 	: `<path d="${d}" fill="${fill}"/>`).join('')
+
+/* 공유 그림 og/<쪽>.png: 잔디밭과 같은 붓으로, 왼쪽은 개 눈, 오른쪽은 사람 눈 */
+const [W, H, grounds] = [598, 430, {}]
+export function drawOg({t = LEAD.t, c = LEAD.c, floor = 'lawn', line}) {
+	const {dog, human} = gap(c, floor)
+	const cached = `node_modules/.cache/og/${hash([sculpt, meadow, cover, drawOg, t.shape, c.hex, floor, line, week].join())}.png`
+	if (fs.existsSync(cached)) return fs.readFileSync(cached)
+	const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${body}</svg>`
+	const shot = body => {
+		const {pixels} = render(svg(body))
+		return new Uint8ClampedArray(pixels)
+	}
+	const ground = (grounds[floor] ||= png(W, H, shot(strokes(meadow(W, H, floor)))))
+	const [r, x, y] = [104, 300, 268]
+	const {size, data} = sculpt({shape: t.shape, colors: c.hex, core: t.core}, r)
+	const dim = FLOORS[floor].dim || 1
+	for (let k = 0; k < data.length; k++) if (k % 4 < 3) data[k] *= dim
+	const scene = shot(image(ground, 0, 0, W, H) + image(png(size, size, data), x - size / 2, y - size / 2, size, size)
+		+ strokes(cover(x, y + r * 0.72, r, floor)))
+	const eyes = [png(W, H, dogPixels(scene.slice())), png(W, H, scene)]
+	/* Jua에는 Δ가 없어 삼각형을 직접 그린다 */
+	const label = (left, name, n, wide) => `<rect x="${left}" y="26" width="${wide + 134}" height="58" fill="#25230f"/>
+<g font-size="34" fill="#fbf8ea"><text x="${left + 20}" y="67">${name}</text><path d="M${left + wide + 14} 66l10-24 10 24z"
+fill="none" stroke="#fbf8ea" stroke-width="3.6"/><text x="${left + wide + 38}" y="67">E ${n}</text></g>`
+	/* 긴 제목은 글자를 줄여 한 줄에 */
+	const wide = [...line].reduce((sum, c) => sum + (c === ' ' ? 0.32 : /[가-힣]/.test(c) ? 0.92 : 0.58), 0)
+	const size1 = Math.min(66, Math.floor(1100 / wide))
+	const out = render(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="Jua">
+<rect width="1200" height="630" fill="#f3edd2"/>${image(eyes[0], 0, 0, W, H)}${image(eyes[1], 602, 0, W, H)}
+${label(26, '개 눈 근사', dog, 168)}${label(628, '사람 눈', human, 138)}
+<text x="48" y="526" font-size="${size1}" fill="#25230f">${esc(line)}</text>
+<text x="48" y="588" font-size="28" fill="#5a5534" font-family="Lawn Kor Sans KR">물어 와!  출처: GenRank.com
+${dots(week)} 측정 주</text></svg>`).asPng()
+	fs.mkdirSync('node_modules/.cache/og', {recursive: true})
+	fs.writeFileSync(cached, out)
+	return out
+}

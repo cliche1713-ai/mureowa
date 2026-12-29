@@ -1,5 +1,6 @@
 // 개 눈높이에서 본 풀밭, 공원 나무, 마루. 붓질 목록이라 캔버스와 공유 그림(SVG)이 같은 그림을 쓴다
-import {FLOORS, rgb} from './vision.mjs'
+import {FLOORS} from './cam.mjs'
+import {rgb} from './util.mjs'
 
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
 export const seeded = s => () => {

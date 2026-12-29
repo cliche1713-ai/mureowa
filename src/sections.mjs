@@ -2,12 +2,19 @@
 import fs from 'node:fs'
 import {seeded} from './scenery.mjs'
 import * as R from './render.mjs'
-import * as T from './tally.mjs'
-import {dots, esc} from './vision.mjs'
+import * as T from './site.mjs'
+import {dots, esc} from './util.mjs'
 
 const {all, dogs, week, questions, nowFile} = T
 const {genrank, source} = R
 const first = T.db.weeks[0]
+
+/** AI의 말 한 문장. brief면 질문을 다시 적지 않고 원문 링크만 단다 */
+export const quoted = (q, brief) => `<blockquote>“${esc(q.text)}”</blockquote>
+<p class="src">${q.label ? `${q.label}. ` : ''}${esc(q.by)}, ${dots(q.week)} 측정 주.
+${brief ? genrank('q', q.q, 'GenRank.com 원문') : `출처: GenRank.com ${genrank('q', q.q, `질문 “${q.qText}”`)}`}</p>`
+/** 질문 끝 한 글자가 혼자 다음 줄로 떨어지지 않게 묶는다 */
+export const tidy = text => esc(text).replace(/ (\S+) (\S{1,4})$/, ' $1\u00a0$2')
 
 /* 1. 발견: 강아지 장난감 질문의 답 359편만 센다. 답 한 편이 풀 한 포기 */
 export const arts = []
@@ -24,56 +31,86 @@ export function field(answers, file, alt) {
 	const src = `/art/${file}.svg?${T.hash(art)}`
 	return `<img class="field" src="${src}" width="${w}" height="${h}" loading="lazy" alt="${alt}">`
 }
+/** 질문표: 막대는 답 전체, 짙은 칸은 색을 말한 답, 파랑은 개 눈을 설명한 답 */
+const askTable = (list, {from, week}) => `<table class="ask-table" role="table">
+<caption class="src">${dots(from)}~${dots(week)} 측정 주. <b>진한 막대는 색을 말한 답, 파란 배지는
+개 눈 색을 설명한 답</b>입니다. 단단함·교체도 색을 말한 답 안에서 셌습니다.</caption>
+<thead><tr role="row">${['질문', 'AI 답', '색 언급', '개 눈 설명', '단단함', '교체']
+	.map(name => `<th role="columnheader">${name}</th>`).join('')}</tr></thead>
+<tbody>${list.map(q => `<tr role="row"${q.sum ? ' class="sum"' : ''}>
+<th role="rowheader">${q.sum || `<a href="/q/${q.slug}/">${tidy(q.text)}</a>`}</th>
+<td role="cell" class="bar"><i>${mark(q.colored, q)}${mark(q.sight, q, ' class="blue"')}</i>
+<span>${q.total}편${q.sum ? '' : ` · ${genrank('q', q.slug, 'GenRank.com 원문')}`}</span></td>
+<td role="cell">${q.colored}편</td>
+<td role="cell"><b class="badge">${q.sight}편</b></td>
+<td role="cell">${q.grade}편</td><td role="cell">${q.wear}편</td></tr>`)
+	.join('\n')}</tbody></table>`
+const mark = (n, {total}, blue = '') => n ? `<b${blue} style="width:${Math.round((n / total) * 100) || 1}%"></b>` : ''
 export const asked = () => {
 	const rows = [...questions, {sum: '반려동물 장난감 전체', ...all}]
 	rows.splice(questions.filter(q => q.dogOnly).length, 0, {sum: '강아지 질문 합계', ...dogs})
-	return R.askTable(rows, {from: first, week})
+	return askTable(rows, {from: first, week})
 }
 /** AI의 말 한 문장과, 같은 색을 제조사가 설명한 원문 */
 const against = (kind, name, {maker, quote, ko, url}) =>
-	`<div>${R.quoted({...T.quotes(kind).find(c => new RegExp(name, 'i').test(c.text)), label: ''})}
+	`<div>${quoted({...T.quotes(kind).find(c => new RegExp(name, 'i').test(c.text)), label: ''}, 1)}
 <blockquote lang="en">“${esc(quote)}”</blockquote>
 <p class="src">${maker} 제조사. ${ko} <a href="${url}">원문</a></p></div>`
 export const finding = () => `<section class="wrap" id="found">
 <h2>강아지 장난감 AI 답변 ${dogs.total}편, 색은 ${dogs.colored}편이 말했고 개 눈은 ${dogs.sight}편</h2>
 <p class="lead">색을 말한 <strong>${dogs.colored}편</strong> 가운데 ${dogs.grade}편은 단단함과, ${dogs.wear}편은
-치우거나 바꾸는 일과 함께 말했습니다. 개가 잘 보는 색을 설명한 답은 <strong>${dogs.sight}편</strong>.
-반려동물 전체 ${all.total}편으로 넓혀도 ${all.sight}편입니다.</p>
+치우거나 바꾸는 일과 함께 말했습니다. 반려동물 전체 ${all.total}편으로 넓혀도 ${all.sight}편입니다.</p>
 <figure>${field(T.DOGS, 'answers', `강아지 질문의 답 ${dogs.total}편`)}
-<figcaption class="src">풀 한 포기가 답 한 편. 짙은 풀 ${dogs.colored - dogs.sight}포기는 색을 말한 답, 파란 풀은
-개가 보는 색을 설명한 답인데 ${dogs.sight ? `${dogs.sight}포기입니다` : '한 포기도 없습니다'}.</figcaption></figure>
+<figcaption class="src">풀 한 포기가 답 한 편. 짙은 풀 ${dogs.colored - dogs.sight}포기는 색을 말한 답이고,
+개가 보는 색을 설명한 파란 풀은 ${dogs.sight ? `${dogs.sight}포기입니다` : '한 포기도 없습니다'}.</figcaption></figure>
 <div class="who">${against('grade', 'kong|콩', T.official.makerSays[0])}
 ${against('wear', 'goughnuts', T.official.makerSays[1])}</div>
 ${asked()}
 ${source(week)}</section>`
 
-/* 2. 쪽의 틀. design.css를 통째로 <style>에 넣는다 */
+/* 2. 하위 쪽이 함께 쓰는 조각 */
+export const list = (items, made) => items.map(made).join('\n')
+export const table = (heads, rows, note = '') => `<table><thead><tr>${heads
+	.map(h => `<th scope="col">${h}</th>`)
+	.join('')}</tr></thead><tbody>${list(rows, r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`)}
+</tbody></table>${note && `<p class="src gap">${note}</p>`}`
+export const back = '<p class="gap"><a class="btn line" href="/">잔디에서 직접 찾아보기</a></p>'
+export const part = (title, body, id = '') =>
+	`<section class="wrap"${id && ` id="${id}"`}><h2>${title}</h2>${body}</section>`
+export const log = (said, open = said.length) => {
+	const ul = part => `<ul class="opts">${list(part, q => `<li>${quoted(q)}</li>`)}</ul>`
+	const rest = said.slice(open)
+	return ul(said.slice(0, open)) + (rest.length
+		? `<details><summary>나머지 ${rest.length}문장 모두 보기</summary>${ul(rest)}</details>` : '')
+}
+
+
+/* 3. 쪽의 틀. design.css와 sections.css를 <style>에 넣는다 */
 const text = file => fs.readFileSync(`src/${file}`, 'utf8')
-const NAMES = ['app', 'canvas', 'card', 'render', 'scenery', 'toybox', 'vision', 'webcam']
+const NAMES = ['app', 'box', 'cam', 'canvas', 'card', 'render', 'ring', 'scenery', 'shelf', 'snapshot', 'util']
 export const CODE = NAMES.map(name => [`${name}.mjs`, text(`${name}.mjs`)])
 export const codeText = CODE.join('')
 export const version = T.hash(codeText)
-export const STYLE = text('design.css')
+export const STYLE = (text('design.css') + text('sections.css'))
 	.replace(/\/\*[^]*?\*\/\n?/g, '')
-	.replace(/\n\s*/g, '\n')
+	.replace(/\s*([{};,>]|: )\s*/g, (_, mark) => mark.trim())
+	.replace(/;?}(?=[^}])/g, '}\n')
 	.replaceAll('?v', `?${T.hash(codeText + nowFile)}`)
 	.trim()
-const json = data => JSON.stringify(data, null, 1).replace(/\n +/g, '\n').replace(/</g, '\\u003c')
+const json = data => JSON.stringify(data).replace(/</g, '\\u003c')
 /** 목록에 쓰는 작은 장난감 그림. 색은 쓰는 자리의 color를 따른다 */
-const shine = 'fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"'
-const shade = 'fill="#000" fill-opacity=".22"'
-const SYMBOLS = `<svg hidden><symbol id="t-kong" overflow="visible"><g transform="rotate(9)">
+const SYMBOLS = `<svg hidden><symbol id="t-kong"><g transform="rotate(9)">
 <path d="M-14-13H16V9H-14Z"/><ellipse cx="-13" rx="11" ry="18"/><ellipse cx="5" rx="9.5" ry="13.5"/>
-<ellipse cx="19" rx="7.5" ry="9.5"/><path ${shade} d="M-24 2A11 18 0 0 0-3 8 9.5 13.5 0 0 0 13 7 7.5 9.5 0 0 0 26.5 2
+<ellipse cx="19" rx="7.5" ry="9.5"/><path class="shade" d="M-24 2A11 18 0 0 0-3 8 9.5 13.5 0 0 0 13 7 7.5 9.5 0 0 0 26.5 2
 Q0 7-24 2Z"/><ellipse cx="23.5" rx="1.8" ry="4" fill="#000" fill-opacity=".5"/>
-<path ${shine} d="M-18-9q2-4 5-4M1-7q2-3 4-3M16-4q1-2 3-2"/></g></symbol>
-<symbol id="t-ball" overflow="visible"><circle r="19"/><path d="M-18-7Q0-1 18-8L19 3Q0 9-19 4Z" fill="var(--b)"/>
-<path ${shade} d="M-18 5A19 19 0 0 0 18 5Q0 14-18 5Z"/><path ${shine} d="M-10-12q3-3 8-3"/></symbol>
-<symbol id="t-bone" overflow="visible"><g transform="rotate(-12)"><path d="M-17-6H17V6H-17Z"/><circle cx="-18" cy="-6"
+<path class="shine" d="M-18-9q2-4 5-4M1-7q2-3 4-3M16-4q1-2 3-2"/></g></symbol>
+<symbol id="t-ball"><circle r="19"/><path d="M-18-7Q0-1 18-8L19 3Q0 9-19 4Z" fill="var(--b,currentColor)"/>
+<path class="shade" d="M-18 5A19 19 0 0 0 18 5Q0 14-18 5Z"/><path class="shine" d="M-10-12q3-3 8-3"/></symbol>
+<symbol id="t-bone"><g transform="rotate(-12)"><path d="M-17-6H17V6H-17Z"/><circle cx="-18" cy="-6"
 r="8"/><circle cx="-18" cy="6" r="8"/><circle cx="18" cy="-6" r="8"/><circle cx="18" cy="6" r="8"/>
-<path ${shine} d="M-9-3H9"/></g></symbol>
-<symbol id="t-ring" overflow="visible"><path fill-rule="evenodd" d="M-25 0a25 18 0 1 0 50 0a25 18 0 1 0-50 0Z
-M-13 0a13 8 0 1 0 26 0a13 8 0 1 0-26 0Z"/><path ${shine} d="M-18-6Q-12-12-2-13"/></symbol></svg>`
+<path class="shine" d="M-9-3H9"/></g></symbol>
+<symbol id="t-ring"><path fill-rule="evenodd" d="M-25 0a25 18 0 1 0 50 0a25 18 0 1 0-50 0Z
+M-13 0a13 8 0 1 0 26 0a13 8 0 1 0-26 0Z"/><path class="shine" d="M-18-6Q-12-12-2-13"/></symbol></svg>`
 /** head는 src/pages.mjs의 seoTags가 쪽마다 다르게 만든 것 */
 export function page(route, head, site) {
 	const {url, name, boot} = route
@@ -92,7 +129,7 @@ export function page(route, head, site) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${head}
 <meta name="theme-color" content="#f3edd2">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg">
 <style>
 ${STYLE}
 </style>
