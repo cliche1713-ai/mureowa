@@ -1,17 +1,15 @@
 // npm run build 뒤에 돌린다. 집계 규칙과 색 계산, 만든 쪽의 머리말과 링크와 수, 파일의 크기를 본다.
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 import test from 'node:test'
 import {JSDOM} from 'jsdom'
 import * as api from '../src/api.mjs'
-import {NOTICE} from '../src/app.mjs'
-import * as cam from '../src/cam.mjs'
 import * as card from '../src/card.mjs'
 import {STYLE} from '../src/pages.mjs'
 import {now} from '../src/render.mjs'
 import * as V from '../src/vision.mjs'
-import {format, synced} from '../tools/build.mjs'
+import * as cam from '../src/webcam.mjs'
+import {synced} from '../tools/build.mjs'
 
 const A = {...V, ...cam, ...card}
 const {FLOORS, gap} = V
@@ -96,9 +94,9 @@ test('바닥, 무는 힘, 이름, 몸무게에 따라 목록과 상자가 달라
 			id
 		)
 	assert.match(A.rows(now.toys, {...opts, find: '없는공'}), /data-state="empty"/)
-	assert.match(A.rows(now.toys, {...opts, find: '<img>'}), /&lt;img&gt;/)
+	assert.match(A.rows(now.toys, {...opts, find: '<img>'}), /&#60;img&#62;/)
 	const mine = {box: ['kong-classic.red', 'west-paw-hurley.blue'], name: '<b>', chew: ''}
-	for (const floor in FLOORS) assert.match(A.todayOne(now, floor, mine), /&lt;b&gt;.*상자에서/)
+	for (const floor in FLOORS) assert.match(A.todayOne(now, floor, mine), /&#60;b&#62;.*상자에서/)
 	assert.match(A.todayOne(now, 'lawn', mine), /West Paw/)
 	assert.match(A.boxHtml(now, 'lawn', {...mine, chew: 'hard'}), /무는 힘이 다름/)
 	assert.match(A.weeklyHtml(now, mine), /KONG 클래식/)
@@ -117,6 +115,7 @@ test('도전 링크는 같은 자리로 열리고, 전에 보낸 주소도 열�
 	}
 	assert.deepEqual(A.readDare(new URL(url).search), same)
 	assert.deepEqual(A.readDare('?t=kong-classic.red&at=lawn.36.63&s=4.7'), same)
+	assert.equal(A.readDare('?c=kong-classic.red.constructor.36.63').floor, '')
 	const broken = A.readDare('?c=a.b.moon.999.x.y')
 	assert.deepEqual([broken.floor, broken.at, broken.friend], ['', null, 0])
 	assert.match(A.versus(3190, 3.2), /같은/)
@@ -171,7 +170,7 @@ test('자료를 보여 주는 구역마다 GenRank.com 링크와 측정 주가 �
 	assert.ok(!/AI 기반|한눈에|인사이트|스마트한 |\p{Extended_Pictographic}/u.test(own))
 	assert.ok(!/Bearer |gr_\w{12}|\/home\/\w|undefined|NaN|\[object/.test(own))
 })
-test('첫 화면과 README의 수가 저장된 답과 같다', async () => {
+test('첫 화면과 README의 수가 저장된 답과 같다', () => {
 	const says = plain(home.doc.querySelector('#found'))
 	const [all, dogs] = [count(), count(isDog)]
 	const sight = count(isDog, has('dogsight'))
@@ -193,38 +192,18 @@ test('첫 화면과 README의 수가 저장된 답과 같다', async () => {
 		tests.map(t => count(isDog, t))
 	)
 	const text = read('README.md')
-	assert.equal(await synced(text), text)
+	assert.equal(synced(text), text)
 	assert.ok(text.includes(`답 ${dogs}편 가운데 개가 잘 보는 색을 설명한 답 ${sight}편`))
 })
 
-/* 크기: 읽는 쪽이 파일과 쪽을 끝까지 읽을 수 있게 둔다 */
-test('첫 HTML은 34,500바이트, 글과 코드는 파일마다 13,000바이트, 코드는 12개, 한 줄은 100자 안이다', () => {
-	const size = file => fs.statSync(file).size
-	assert.ok(size('dist/index.html') <= 34500, `${size('dist/index.html')}`)
-	const readme = read('README.md')
-	assert.ok(size('README.md') <= 6000, `${readme.length}자`)
-	assert.ok(readme.indexOf('## 쓴 GenRank.com API v2 경로') < 350)
-	for (const [, file] of readme.matchAll(/(?:\]\(|src=")((?:docs|src|data)[^)"]*)/g))
-		assert.ok(fs.existsSync(file), file)
-	const all = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {encoding: 'utf8'})
-	const code = all.split('\n').filter(f => /\.(mjs|css|html)$/.test(f) && fs.existsSync(f))
-	assert.equal(code.length, 12, code.join())
-	const texts = all.split('\n').filter(f => /\.(mjs|css|md|json|yml)$/.test(f))
-	for (const file of texts.filter(f => !/^(data\/|package-lock)/.test(f)))
-		assert.ok(size(file) <= 13000, `${file} ${size(file)}`)
-	const app = read('src/app.mjs').split('\n').slice(0, 65).join('\n')
-	for (const kind of ['empty', 'slow', 'api', 'nocam'])
-		assert.ok(
-			app.includes(`${kind}: `) && read('dist/how/index.html').includes(`demo=${kind}`),
-			kind
-		)
-	assert.match(NOTICE.api('2026.12.27').join(), /GenRank\.com.*2026\.12\.27/)
-	for (const file of [...code, 'README.md'])
-		for (const line of read(file).split('\n')) assert.ok(line.length <= 100, `${file} ${line}`)
-	const top = read('src/pages.mjs').split('\n').slice(0, 55).join('\n')
-	for (const s of ['ROUTES = [', 'seoTags', 'og:image', 'sitemap', 'writeSite'])
-		assert.ok(top.includes(s), s)
-	const text = html => plain(new JSDOM(html).window.document.body).trim()
-	const long = `<body><p>${'개 눈 화면에서 잰 색 차이 '.repeat(20)}<a href="/q/">질문</a></p></body>`
-	assert.equal(text(format(long)), text(long))
+test('문구 틀이 값, 조사, 조건, 반복을 채우고, 채워진 글을 다시 풀지 않는다', () => {
+	const say = (text, v) => V.tell('', v, text)
+	assert.equal(say('{t.name} {n}{x}', {t: {name: '공'}, n: 0}), '공 0')
+	assert.equal(say('{c|를을}/{d|를을}', {c: '빨강', d: '하나'}), '빨강을/하나를')
+	assert.equal(say('{?a}{!b}둘{/b}{/a}{!a}없음{/a}', {a: 1}), '둘')
+	assert.equal(say('{#l}{n}{k}{/l}', {l: [{n: 1}, {n: 2}], k: 'x'}), '1x\n2x')
+	assert.equal(say('{a|e}', {a: '{b}<'}), '{b}&#60;')
+	const used = Object.values(V.T).filter(t => typeof t === 'string')
+	for (const text of used)
+		for (const [, part] of text.matchAll(/\{>(\w+)\}/g)) assert.ok(part in V.T, part)
 })

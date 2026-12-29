@@ -27,7 +27,6 @@
    ],
    "genrank": "kong",
    "match": "(?:kong|(?<!실리)콩)\\)?(?:\\s*\\(?(?:kong|콩)\\)?)?[\\s\\-]*(?:classic|클래식)|클래식한? (?:빨간색 )?(?:고무 )?(?:kong|콩)|일반 (?:빨간(?:색)?|레드) ?(?:kong|콩)",
-   "search": "KONG 클래식 빨강",
    "colors": [
     {
      "id": "red",
@@ -36,7 +35,8 @@
      "hex": [
       "#c82828"
      ],
-     "why": "보통으로 무는 개"
+     "why": "보통으로 무는 개",
+     "search": "KONG 클래식 빨강"
     }
    ],
    "sizes": [
@@ -90,7 +90,6 @@
    ],
    "genrank": "kong",
    "match": "(?:kong|(?<!실리)콩)\\)?(?:\\s*\\(?(?:kong|콩)\\)?)?[\\s\\-]*(?:puppy|퍼피)(?!\\s*(?:구디|goodie|로프|rope|타이어|tire))",
-   "search": "KONG 퍼피 블루",
    "note": "가게에 따라 두 색 중 하나를 골라 보낼 수 없다고 합니다. 주문 전에 파랑이 되는지 물어보세요.",
    "colors": [
     {
@@ -100,7 +99,8 @@
      "hex": [
       "#5f9fdc"
      ],
-     "why": "9개월이 안 된 강아지"
+     "why": "9개월이 안 된 강아지",
+     "search": "KONG 퍼피 하늘색"
     },
     {
      "id": "pink",
@@ -109,7 +109,8 @@
      "hex": [
       "#eda3b4"
      ],
-     "why": "9개월이 안 된 강아지"
+     "why": "9개월이 안 된 강아지",
+     "search": "KONG 퍼피 분홍"
     }
    ],
    "sizes": [
@@ -153,7 +154,6 @@
    ],
    "genrank": "kong-extreme",
    "match": "(?:kong|(?<!실리)콩)\\)?(?:\\s*\\(?(?:kong|콩)\\)?)?[\\s\\-]*(?:extreme|익스트림)(?!\\s*(?:구디|goodie|볼|ball|플라이어|flyer|타이어|tire|본))|(?:블랙|검은색?) ?(?:kong|콩)|익스트림 콩",
-   "search": "KONG 익스트림 검정",
    "colors": [
     {
      "id": "black",
@@ -162,7 +162,8 @@
      "hex": [
       "#232326"
      ],
-     "why": "세게 무는 개"
+     "why": "세게 무는 개",
+     "search": "KONG 익스트림 검정"
     }
    ],
    "sizes": [
@@ -212,7 +213,6 @@
    ],
    "genrank": "goughnuts",
    "match": "(?:gough ?nuts|고넛|고그넛|구프넛츠?)[^\\n]{0,24}(?:링|ring)",
-   "search": "Goughnuts 링",
    "core": "#c82828",
    "colors": [
     {
@@ -222,7 +222,8 @@
      "hex": [
       "#3f9442"
      ],
-     "why": "빨간 속이 든 링"
+     "why": "빨간 속이 든 링",
+     "search": "Goughnuts 링 초록"
     },
     {
      "id": "orange",
@@ -231,7 +232,8 @@
      "hex": [
       "#ea7422"
      ],
-     "why": "빨간 속이 든 링"
+     "why": "빨간 속이 든 링",
+     "search": "Goughnuts 링 주황"
     },
     {
      "id": "yellow",
@@ -240,7 +242,8 @@
      "hex": [
       "#eecb2c"
      ],
-     "why": "빨간 속이 든 링"
+     "why": "빨간 속이 든 링",
+     "search": "Goughnuts 링 노랑"
     },
     {
      "id": "black",
@@ -249,7 +252,8 @@
      "hex": [
       "#232326"
      ],
-     "why": "더 단단한 링"
+     "why": "더 단단한 링",
+     "search": "Goughnuts 링 검정"
     }
    ],
    "sizes": [
@@ -283,7 +287,6 @@
    ],
    "genrank": "west-paw-hurley",
    "match": "hurley|헐리",
-   "search": "West Paw Hurley Aqua Blue",
    "colors": [
     {
      "id": "blue",
@@ -292,7 +295,8 @@
      "hex": [
       "#1f8fc6"
      ],
-     "why": "Aqua Blue"
+     "why": "Aqua Blue",
+     "search": "West Paw Hurley Aqua Blue"
     },
     {
      "id": "orange",
@@ -301,7 +305,8 @@
      "hex": [
       "#ef7a2a"
      ],
-     "why": "Tangerine"
+     "why": "Tangerine",
+     "search": "West Paw Hurley Tangerine"
     },
     {
      "id": "green",
@@ -310,7 +315,8 @@
      "hex": [
       "#8cc63e"
      ],
-     "why": "Granny Smith"
+     "why": "Granny Smith",
+     "search": "West Paw Hurley Granny Smith"
     }
    ],
    "src": "https://www.pawwire.com/item/hurley-dog-bone",
@@ -332,7 +338,6 @@
    ],
    "genrank": "chuckit",
    "match": "(?:chuckit|척잇|처킷)[^\\n]{0,24}(?:ultra|울트라)|울트라 ?볼",
-   "search": "척잇 울트라볼 주황 파랑",
    "colors": [
     {
      "id": "orange-blue",
@@ -342,7 +347,8 @@
       "#f07a24",
       "#1f5fc4"
      ],
-     "why": "한 공에 두 색"
+     "why": "한 공에 두 색",
+     "search": "척잇 울트라볼 주황 파랑"
     }
    ],
    "src": "https://www.petmate.com/products/chuckit-ultra-ball-dog-toy-1",
