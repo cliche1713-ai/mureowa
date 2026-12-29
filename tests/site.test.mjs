@@ -5,13 +5,14 @@ import test from 'node:test'
 import {JSDOM} from 'jsdom'
 import * as api from '../src/api.mjs'
 import * as card from '../src/card.mjs'
-import {STYLE} from '../src/pages.mjs'
-import {now} from '../src/render.mjs'
+import * as view from '../src/render.mjs'
+import {STYLE} from '../src/sections.mjs'
+import {now} from '../src/tally.mjs'
+import * as box from '../src/toybox.mjs'
 import * as V from '../src/vision.mjs'
-import * as cam from '../src/webcam.mjs'
 import {synced} from '../tools/build.mjs'
 
-const A = {...V, ...cam, ...card}
+const A = {...V, ...view, ...box, ...card}
 const {FLOORS, gap} = V
 const read = file => fs.readFileSync(file, 'utf8')
 const cases = JSON.parse(read('tests/cases.json'))
@@ -29,7 +30,6 @@ const cited = e => [...e.querySelectorAll('a')].some(a => GENRANK.test(a.href))
 
 /* 화면의 수와 견줄 값. src/render.mjs를 거치지 않고 자료에서 다시 센다 */
 const has = kind => a => a.colors.some(c => c.kind === kind)
-const isRed = a => a.toys.includes('kong-classic')
 const isDog = a => db.questions[a.q].dogOnly
 const colored = a => a.colors.length > 0
 const count = (...tests) => db.answers.filter(a => tests.every(test => test(a))).length
@@ -72,10 +72,14 @@ test('키는 환경 변수에서 머리말로만 보내고, 오류를 알린다'
 	t.mock.method(globalThis, 'fetch', async () => new Response('', {status: 500}))
 	await assert.rejects(api.get('/runs'), /응답 500/)
 })
-test('잔디 위 빨강은 86에서 15로, 하늘색은 77에서 73으로', () => {
-	const color = id => now.toys.find(t => t.id === id).colors[0].hex
-	assert.deepEqual(gap(color('kong-classic'), 'lawn'), {human: 86, dog: 15})
-	assert.deepEqual(gap(color('kong-puppy'), 'lawn'), {human: 77, dog: 73})
+test('잔디 위 빨강은 86에서 15로, 비교용 파랑은 102에서 94로, 두 색 공은 넓이로 섞는다', () => {
+	const at = c => gap(c, 'lawn')
+	const color = id => now.toys.find(t => t.id === id).colors[0]
+	assert.deepEqual(at(color('kong-classic')), {human: 86, dog: 15, parts: []})
+	assert.deepEqual(at(card.PAINTS['~blue']), {human: 102, dog: 94, parts: []})
+	const ball = at(color('chuckit-ultra-ball'))
+	assert.deepEqual(ball.parts.map(p => p.dog), [40, 94])
+	assert.ok(ball.dog > 40 && ball.dog < 94)
 })
 test('바닥, 무는 힘, 이름, 몸무게에 따라 목록과 상자가 달라진다', () => {
 	const opts = {week: now.week, floor: 'lawn'}
@@ -103,7 +107,7 @@ test('바닥, 무는 힘, 이름, 몸무게에 따라 목록과 상자가 달라
 })
 test('도전 링크는 같은 자리로 열리고, 전에 보낸 주소도 열리고, 깨진 값은 버린다', () => {
 	const [t] = now.toys
-	const r = {t, c: t.colors[0], x: 0.36, y: 0.63, ms: 4700, taps: 4}
+	const r = {t, c: t.colors[0], x: 0.36, y: 0.63, ms: 4700, taps: 4, peeks: 0}
 	const url = A.dareUrl(r, 'lawn', 'https://x')
 	assert.equal(url, 'https://x/?c=kong-classic.red.lawn.36.63.47')
 	const same = {
@@ -118,8 +122,7 @@ test('도전 링크는 같은 자리로 열리고, 전에 보낸 주소도 열�
 	assert.equal(A.readDare('?c=kong-classic.red.constructor.36.63').floor, '')
 	const broken = A.readDare('?c=a.b.moon.999.x.y')
 	assert.deepEqual([broken.floor, broken.at, broken.friend], ['', null, 0])
-	assert.match(A.versus(3190, 3.2), /같은/)
-	assert.match(A.verdict({...r, ms: 1100, taps: 1}, 'lawn', r)[0], /4\.7초 4번, .*1\.1초 1번/)
+	assert.equal(A.readDare('?c=kong-classic.~blue.lawn.36.63.12').color, '~blue')
 })
 test('쪽마다 제목, 설명, 공유 그림이 서로 다르고, 스타일 전체가 첫 HTML에 있다', () => {
 	const meta = name => d => d.querySelector(`meta[${name}]`)?.content
@@ -154,8 +157,8 @@ test('자료를 보여 주는 구역마다 GenRank.com 링크와 측정 주가 �
 	for (const s of [
 		'#hero',
 		'.weekly',
-		'#found',
 		'#week',
+		'#found',
 		'#colors',
 		'#chew-test',
 		'#box',
@@ -174,15 +177,21 @@ test('첫 화면과 README의 수가 저장된 답과 같다', () => {
 	const says = plain(home.doc.querySelector('#found'))
 	const [all, dogs] = [count(), count(isDog)]
 	const sight = count(isDog, has('dogsight'))
-	assert.ok(says.includes(`답 ${dogs}편 가운데 개가 잘 보는 색을 설명한 답 ${sight}편`))
-	assert.ok(says.includes(`${all}편 중 ${count(has('dogsight'))}편입니다`))
-	assert.ok(
-		says.includes(`말한 답은 ${count(colored)}편`) && says.includes(`답은 ${count(isRed)}편`)
-	)
+	const told = count(isDog, colored)
+	assert.ok(says.includes(`답변 ${dogs}편, 색은 ${told}편이 말했고 개 눈은 ${sight}편`), says.slice(0, 200))
+	assert.ok(says.includes(`전체 ${all}편으로 넓혀도 ${count(has('dogsight'))}편`))
+	assert.ok(says.includes(`${count(isDog, has('grade'))}편은 단단함과, ${count(isDog, has('wear'))}편은`))
+	const hero = plain(home.doc.querySelector('#hero'))
+	const red = a => a.toys.includes('kong-classic')
+	assert.ok(hero.includes(`AI 답변 ${all}편에서 색을 확인한 6종 중 가장 자주 등장한`))
+	assert.ok(hero.includes(`(${count(red)}편, 강아지 질문 ${count(isDog, red)}편)`))
+	assert.ok(!home.doc.querySelector('#made-for-phone'))
+	const all6 = now.toys.map(t => count(a => a.toys.includes(t.id)))
+	assert.equal(Math.max(...all6), count(red))
 	const lines = [...home.doc.querySelectorAll('.ask-table tbody tr')].map(tr =>
 		[...tr.querySelectorAll('td')].map(td => parseInt(td.textContent, 10))
 	)
-	const tests = [() => true, has('dogsight'), colored, has('grade'), has('wear')]
+	const tests = [() => true, colored, has('dogsight'), has('grade'), has('wear')]
 	assert.deepEqual(
 		lines.at(-1),
 		tests.map(t => count(t))
@@ -193,17 +202,5 @@ test('첫 화면과 README의 수가 저장된 답과 같다', () => {
 	)
 	const text = read('README.md')
 	assert.equal(synced(text), text)
-	assert.ok(text.includes(`답 ${dogs}편 가운데 개가 잘 보는 색을 설명한 답 ${sight}편`))
-})
-
-test('문구 틀이 값, 조사, 조건, 반복을 채우고, 채워진 글을 다시 풀지 않는다', () => {
-	const say = (text, v) => V.tell('', v, text)
-	assert.equal(say('{t.name} {n}{x}', {t: {name: '공'}, n: 0}), '공 0')
-	assert.equal(say('{c|를을}/{d|를을}', {c: '빨강', d: '하나'}), '빨강을/하나를')
-	assert.equal(say('{?a}{!b}둘{/b}{/a}{!a}없음{/a}', {a: 1}), '둘')
-	assert.equal(say('{#l}{n}{k}{/l}', {l: [{n: 1}, {n: 2}], k: 'x'}), '1x\n2x')
-	assert.equal(say('{a|e}', {a: '{b}<'}), '{b}&#60;')
-	const used = Object.values(V.T).filter(t => typeof t === 'string')
-	for (const text of used)
-		for (const [, part] of text.matchAll(/\{>(\w+)\}/g)) assert.ok(part in V.T, part)
+	assert.ok(text.includes(`AI 답변 ${dogs}편 중 색이나 시인성을 말한 답은 ${told}편`))
 })

@@ -1,4 +1,11 @@
 // 첫 화면을 움직인다: 안 될 때의 안내, 열자마자 던지는 잔디밭 찾기, 고른 대로 바뀌는 목록과 상자
+import {Yard, place} from './canvas.mjs'
+import {PAINTS, copy, readDare, rival, say, score, sendCard, sendDare, sound} from './card.mjs'
+import {punch, resultHtml, rows} from './render.mjs'
+import {HORIZON} from './scenery.mjs'
+import * as Box from './toybox.mjs'
+import {$, $$, FLOORS, dots, josa, put, ranked} from './vision.mjs'
+import {openCamera, openRing} from './webcam.mjs'
 
 /* 1. 안 될 때 화면에 뜨는 안내. 직접 보는 주소는 /?demo=empty, /?demo=slow, /?demo=api, /?demo=nocam */
 export const NOTICE = {
@@ -13,11 +20,6 @@ export const NOTICE = {
 	offline: day => ['새 측정을 확인하지 못했습니다', `지금은 ${day} 측정 주의 저장된 답입니다.`],
 	lost: () => ['장난감 자료를 읽지 못했습니다', '<a href="">다시 읽기</a>']
 }
-import {copy, readDare, resultHtml, say, secs, sendCard, sendDare, sound, thrown} from './card.mjs'
-import {$, $$, FLOORS, T, dots, put, ranked, tell} from './vision.mjs'
-import * as W from './webcam.mjs'
-import {HORIZON, Yard} from './yard.mjs'
-
 function notice(kind, day = '', where = $('#state')) {
 	const [title, text] = NOTICE[kind](day)
 	const html = `<strong>${title}</strong><p>${text}</p>`
@@ -55,53 +57,59 @@ async function checkNew(boot, demo) {
 /* 2. 잔디밭: 열자마자 던지고, 톡 치면 찾는다. S.phase는 fly(날아옴), look(찾는 중), done */
 const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const behavior = calm ? 'auto' : 'smooth'
-const hint = (key, v) => put('.hint', tell(key, v))
+const TIME = {fly: 760, rest: 600, sweep: 450, mark: 900, hint: 8000}
+const hint = text => put('.hint', text)
 function openYard({now, S, mine, toyOf}) {
-	const yard = $('#yard')
+	const [yard, eye, give] = ['#yard', '#eye', '#give'].map($)
 	const view = new Yard(yard)
 	let [raf, late] = [0, 0]
 	const ask = () => (raf ||= requestAnimationFrame(paint))
+	const since = (t, start, ms) => (calm ? 1 : Math.min(1, Math.max(0, t - start) / ms))
 	function paint(t) {
 		raf = 0
-		const fly = S.phase === 'fly' ? Math.min(1, Math.max(0, t - S.start) / (calm ? 1 : 720)) : 1
-		S.marks = S.marks.filter(m => (m.a = 1 - (t - m.t) / 2600) > 0)
+		const fly = S.phase === 'fly' ? since(t, S.start, TIME.fly) : 1
+		const rest = S.phase === 'look' ? 1 - since(t, S.start, TIME.rest) : 0
+		const sweep = since(t, S.turned, TIME.sweep)
+		S.marks = S.marks.filter(m => (m.a = 1 - (t - m.t) / TIME.mark) > 0)
 		const {x, y, t: toy, c} = S.r
 		const nose = S.phase === 'look' && S.nose
 		const drawn = {shape: toy.shape, colors: c.hex, x, y}
-		view.draw(S.eye, drawn, {fly, marks: S.marks, nose, seed: S.turn})
+		view.draw(S.eye, drawn, {fly, rest, sweep, nose, marks: S.marks})
 		if (S.phase === 'fly' && fly >= 1) land()
-		if (S.phase === 'fly' || S.marks.length) ask()
+		if (S.phase === 'fly' || rest || sweep < 1 || S.marks.length) ask()
 	}
 	function land() {
 		Object.assign(S, {phase: 'look', start: performance.now()})
 		sound('drop')
-		if (S.eye === 'human') return done(false)
-		late = setTimeout(() => S.phase === 'look' && hint('late'), 1e4)
-		hint(S.friend ? 'friend' : 'look', S)
+		late = setTimeout(() => {
+			give.hidden = S.phase !== 'look'
+			if (S.phase === 'look') hint('못 찾겠으면 정답을 봐도 됩니다')
+		}, TIME.hint)
+		hint(S.friend ? `친구의 기록은 ${S.friend}초` : '잔디를 톡톡 두드려 찾아보세요')
 	}
-	/** first가 있으면 가로로만 옮겨, 앞에 던진 것과 같은 거리, 같은 크기로 둔다 */
-	const place = first => {
-		const [x, y] = [0.12 + Math.random() * 0.56, first ? first.y : 0.44 + Math.random() * 0.28]
-		return !S.r || Math.hypot(x - S.r.x, y - S.r.y) > 0.2 ? {x, y} : place(first)
-	}
-	function throwToy(id, color, {at, first = null, said = null, friend = 0} = {}) {
+	function throwToy(id, color, {at, first = null, friend = 0} = {}) {
 		const t = toyOf(id) || now.toys[0]
-		const c = t.colors.find(c => c.id === color) || t.colors[0]
+		const c = t.colors.find(c => c.id === color) || (Object.hasOwn(PAINTS, color) && PAINTS[color])
 		clearTimeout(late)
-		const r = {t, c, ...(at || place(first)), taps: 0, ms: 0}
-		Object.assign(S, {r, first, said, friend, phase: 'fly', marks: [], turn: (S.turn || 2) + 1})
-		S.start = performance.now()
-		yard.ariaLabel = tell('yard', {at: FLOORS[S.floor].name, what: `${t.name} ${c.name}`})
-		if (friend) put('.one', tell('friendOne', S))
+		const r = {t, c: c || t.colors[0], ...(at || place(first)), taps: 0, peeks: 0, ms: 0}
+		Object.assign(S, {r, first, friend, phase: 'fly', marks: [], start: performance.now()})
+		const what = josa(`${t.name} ${r.c.name}`, '가', '이')
+		yard.ariaLabel = `개 눈높이의 ${FLOORS[S.floor].name}. ${what} 떨어져 있습니다. 톡 치거나, ` +
+			'화살표로 코를 옮기고 Enter로 뭅니다.'
+		if (friend) put('.one', `친구는 ${friend}초. 같은 자리에 던졌습니다`)
+		if (first) $('#say').innerHTML = `<p class="big">같은 모양 ${r.c.name}, 같은 거리</p>
+<p>${first.c.name}은 ${score(first)}. 이번에는 몇 초일까요?</p>${punch(first, S.floor, now)}`
+		$('#hero').classList.remove('done')
+		give.hidden = true
 		turn('dog')
-		hint('flying')
-		$('#say').innerHTML = thrown(r, now, S.floor, said)
+		hint('던졌습니다')
 	}
-	function turn(eye) {
-		const human = eye === 'human'
-		S.eye = eye
-		$('#eye').ariaPressed = human
-		put('#eye', human ? '강아지 눈으로 돌아가기' : '사람 눈으로 보기')
+	/** 찾은 자리에서부터 다른 눈의 색이 원으로 퍼진다 */
+	function turn(to, sweep) {
+		Object.assign(S, {eye: to, turned: sweep ? performance.now() : -1e4})
+		const [human, done] = [to === 'human', S.phase === 'done']
+		eye.ariaPressed = human
+		eye.textContent = !done ? '꾹 눌러 사람 눈 엿보기' : human ? '강아지 눈으로 보기' : '사람 눈으로 보기'
 		put('.yard .eyes', human ? '사람 눈' : '강아지 눈')
 		fit()
 	}
@@ -111,7 +119,6 @@ function openYard({now, S, mine, toyOf}) {
 		ask()
 	}
 	function tap(x, y) {
-		$('#paw')?.remove()
 		if (S.phase === 'fly' || y < HORIZON) return
 		const {r} = S
 		S.marks.push({x, y, t: performance.now(), turn: (Math.random() - 0.5) * 0.9})
@@ -122,19 +129,22 @@ function openYard({now, S, mine, toyOf}) {
 		r.taps++
 		const way = view.missed(x - r.x, y - r.y, r.y)
 		if (!way) return done(true)
-		hint(r.taps < 3 ? `miss${r.taps}` : r.taps < 6 ? 'smell' : 'borrow', {way})
+		put('#live', `${r.taps}번 헛짚음, ${way}에서 냄새`)
+		hint(r.taps < 2 ? '거기는 바닥뿐입니다' : `킁킁, 냄새는 ${way}에서 납니다`)
 	}
 	function done(found) {
 		const {r} = S
 		clearTimeout(late)
 		if (found) r.ms = performance.now() - S.start
 		S.phase = 'done'
-		$('#paw')?.remove()
-		$('#hero').append($('.walk'))
-		hint(found ? 'got' : 'here', {s: secs(r.ms)})
+		give.hidden = true
+		turn('human', true)
+		hint(found ? score(r) : '여기 있었습니다')
 		if (found) navigator.vibrate?.([14, 40, 22])
 		if (found) sound('found')
-		$('#say').innerHTML = resultHtml(S, found, now, mine)
+		$('#hero').classList.add('done')
+		$('#today-one').hidden = false
+		$('#say').innerHTML = resultHtml(S, now, mine)
 		$('#say .go').scrollIntoView({behavior, block: 'nearest'})
 	}
 	yard.onpointerdown = e => {
@@ -143,9 +153,10 @@ function openYard({now, S, mine, toyOf}) {
 		tap((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height)
 	}
 	const STEP = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}
+	const press = e => e.key === 'Enter' || e.key === ' '
 	yard.onkeydown = e => {
 		const step = STEP[e.key]
-		if (!step && e.key !== 'Enter' && e.key !== ' ') return
+		if (!step && !press(e)) return
 		e.preventDefault()
 		const n = (S.nose ||= {x: 0.5, y: 0.6})
 		if (!step) return tap(n.x, n.y)
@@ -153,10 +164,25 @@ function openYard({now, S, mine, toyOf}) {
 		n.y = Math.min(0.94, Math.max(HORIZON + 0.04, n.y + step[1] * 0.05))
 		ask()
 	}
-	$('#eye').onclick = () => {
-		turn(S.eye === 'human' ? 'dog' : 'human')
-		if (S.eye === 'human' && S.phase === 'look') done(false)
+	/* 엿보기: 누르고 있는 동안만 사람 눈. 놓으면 돌아오고 찾기는 이어진다 */
+	let held = 0
+	const peek = on => {
+		if (S.phase === 'done' || on === (S.eye === 'human')) return
+		if (on) held = S.r.peeks++ || 1
+		turn(on ? 'human' : 'dog')
 	}
+	eye.onpointerdown = () => peek(true)
+	eye.onkeydown = e => press(e) && peek(true)
+	for (const off of ['pointerup', 'pointercancel', 'pointerleave', 'blur', 'keyup'])
+		eye.addEventListener(off, () => peek(false))
+	eye.oncontextmenu = e => e.preventDefault()
+	eye.onclick = () => {
+		if (S.phase === 'done') return turn(S.eye === 'human' ? 'dog' : 'human', true)
+		if (held) return (held = 0)
+		peek(true) // 화면 낭독기는 누르고 있을 수 없어 잠깐 보여 준다
+		setTimeout(() => peek(false), 1500)
+	}
+	give.onclick = () => S.phase === 'look' && done(false)
 	new ResizeObserver(fit).observe(yard.parentElement)
 	return throwToy
 }
@@ -166,8 +192,7 @@ async function start(boot) {
 	const demo = new URLSearchParams(location.search).get('demo')
 	const read = cache => json(boot.data, 12000, cache)
 	const now = await patient(read().catch(() => read('reload')))
-	Object.assign(T, now.copy, {shapes: now.shapes})
-	const mine = W.load(now.toys)
+	const mine = Box.load(now.toys)
 	const isNew = !!mine.week && mine.week < now.week
 	const toyOf = id => now.toys.find(t => t.id === id)
 	const dare = readDare(location.search)
@@ -178,14 +203,15 @@ async function start(boot) {
 		if (!$('#list')) return
 		const find = $('#find').value
 		const toys = boot.only && !find.trim() ? [toyOf(boot.only)] : now.toys
-		fill('#list', W.rows(toys, {...mine, floor: S.floor, week: now.week, kg: +mine.kg, find}))
+		fill('#list', rows(toys, {...mine, floor: S.floor, kg: +mine.kg, find}))
 		put('[data-floor-name]', `${FLOORS[S.floor].name}에서`)
 	}
 	function refresh() {
 		list()
-		fill('#today-one', W.todayOne(now, S.floor, mine))
-		fill('#today', W.boxHtml(now, S.floor, mine))
-		fill('#weekly', W.weeklyHtml(now, mine, isNew))
+		fill('#today-one', Box.todayOne(now, S.floor, mine))
+		if (mine.box[0] && $('#today-one')) $('#today-one').hidden = false
+		fill('#today', Box.boxHtml(now, S.floor, mine))
+		fill('#weekly', Box.weeklyHtml(now, mine, isNew))
 		for (const i of $$('input[name^=floor]')) i.checked = i.value === S.floor
 	}
 	function fetchToy(key, how) {
@@ -195,55 +221,42 @@ async function start(boot) {
 		throwToy(...key.split('.'), how)
 	}
 	const keep = more => {
-		W.save(Object.assign(mine, more), now.week)
+		Box.save(Object.assign(mine, more), now.week)
 		refresh()
 	}
-	/* data-<이름>="값"이 붙은 단추 */
+	/* data-<이름> 단추 */
 	const PRESS = {
-		again: key => fetchToy(key, {first: S.r}),
+		again() {
+			const {r, first, floor} = S
+			if (first) fetchToy(`${r.t.id}.${r.c.id}`)
+			else fetchToy(`${r.t.id}.${rival(r, floor).id}`, {first: r})
+		},
 		throw: key => fetchToy(key),
 		pick(i) {
 			const said = now.picks[i]
-			const dull = ranked([toyOf(said.toy)], S.floor).at(-1).c.id
-			fetchToy(`${said.toy}.${said.color || dull}`, {said})
+			fetchToy(`${said.toy}.${said.color || ranked([toyOf(said.toy)], S.floor).at(-1).c.id}`)
 		},
 		copy: (text, button) => say(button, copy(text).then(ok => (ok ? `“${text}” 복사함` : text))),
 		box: key => keep({box: [...new Set([...mine.box, key])]}),
 		out: key => keep({box: mine.box.filter(k => k !== key)}),
 		dare: (_, button) => say(button, sendDare(S.first || S.r, S.floor)),
-		card: (_, button) => say(button, sendCard(S, mine, now.week))
+		card: (_, button) => say(button, sendCard(S, mine.name, now))
 	}
 	document.onclick = ({target}) => {
 		const button = target.closest('button')
 		for (const [name, value] of Object.entries(button?.dataset ?? {})) PRESS[name]?.(value, button)
 	}
-	document.addEventListener('change', ({target}) => {
-		if (target.id === 'chew') keep({chew: target.value})
-		if (!target.matches('input[name^=floor]')) return
-		S.floor = target.value
+	const onFloor = floor => {
+		S.floor = floor
 		throwToy?.(S.r.t.id, S.r.c.id)
-		keep({floor: S.floor})
-	})
-	document.addEventListener('input', ({target}) => {
-		if (target.id === 'kg') {
-			const bad = target.value !== '' && !W.kgOk(+target.value)
-			put('#kg-note', bad ? T.kgBad : '')
-			mine.kg = bad ? '' : target.value
-		} else if (target.matches('[data-name]')) {
-			mine.name = target.value.trim().slice(0, 12)
-			for (const i of $$('[data-name]')) if (i !== target) i.value = mine.name
-		} else if (target.id !== 'find') return
-		if (target.id !== 'find') W.save(mine, now.week)
-		list()
-	})
-	for (const i of $$('[data-name]')) i.value = mine.name
-	for (const id of ['chew', 'kg']) if ($(`#${id}`)) $(`#${id}`).value = mine[id]
+	}
+	Box.listen({mine, now, keep, list, onFloor})
 	const known = toyOf(dare.id)
 	const [id, color] = known ? [dare.id, dare.color] : [boot.toy, boot.color]
 	throwToy?.(id, color, {at: dare.at, friend: known ? dare.friend : 0})
 	refresh()
-	if ($('#ring')) W.openRing(toyOf('goughnuts-ring'))
-	if ($('#lens')) W.openCamera({mine, toyOf, demo, notice})
+	if ($('#ring')) openRing(toyOf('goughnuts-ring'))
+	if ($('#lens')) openCamera({mine, toyOf, demo, notice})
 	if (demo === 'empty' && $('#find')) {
 		$('#find').value = '없는 장난감'
 		list()

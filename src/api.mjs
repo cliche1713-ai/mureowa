@@ -52,12 +52,14 @@ async function latestAnswers(week) {
 }
 
 /* 2. 색 문장 뽑기: 규칙은 data/color_rules.json에 있고, 새로 짓는 문장은 없다 */
-const read = file => JSON.parse(fs.readFileSync(`data/${file}.json`, 'utf8'))
-const {color, kinds, tidy, told: toldAs, others, lines} = read('color_rules')
-const uniq = list => [...new Set(list)]
-const re = rule => new RegExp(rule, 'i')
+export const read = file => JSON.parse(fs.readFileSync(`data/${file}.json`, 'utf8'))
+const {color, words, kinds, tidy} = read('color_rules')
+export const uniq = list => [...new Set(list)]
+export const re = rule => new RegExp(rule, 'i')
 const COLOR = re(color.join('|'))
-const RULES = Object.entries(kinds).map(([kind, {rule}]) => [kind, re(rule.join(''))])
+/** <DOG>, <COL>, <SEE>처럼 이름으로 적은 말을 words에서 찾아 넣는다 */
+const spell = s => s.replace(/<([A-Z]+)>/g, (_, name) => spell(words[name]))
+const RULES = Object.entries(kinds).map(([kind, {rule}]) => [kind, re(spell(rule.join('')))])
 const scrub = (text, rules) =>
 	rules.reduce((out, [rule, to = '']) => out.replace(new RegExp(rule, 'gm'), to), text)
 const clean = text => scrub(scrub(text, tidy.links).split(/\n\s*\[1\]\s*\[/)[0], tidy.marks)
@@ -117,7 +119,7 @@ const write = (file, data) => {
 	fs.writeFileSync(`data/${file}.new`, `${JSON.stringify(data, null, 1)}\n`)
 	fs.renameSync(`data/${file}.new`, `data/${file}.json`)
 }
-/** 새 주가 나왔을 때만 받는다. 실패하면 지난 자료를 두고 까닭을 적는다 */
+/** 새 주가 나왔을 때만 받아 더한다(증분). 실패하면 지난 자료를 두고 까닭을 status.json에 적는다 */
 async function refresh(force, seed) {
 	let store = emptyStore()
 	const finish = (ok, note) => {
@@ -145,48 +147,6 @@ async function refresh(force, seed) {
 		return finish(false, e.message)
 	}
 }
-
-/* 5. 저장된 답에서 고르기 */
-/** 장난감 하나가 나온 편수와 보일 한 문장: 색을 말한 한국어부터, 새 주부터 */
-export function tally({match, brand, pick, ...t}, answers, weeks) {
-	const list = answers.filter(a => a.toys.includes(t.id))
-	const [was, now] = weeks.map(w => list.filter(a => a.week === w).length)
-	const makers = answers.filter(a => a.brands.includes(t.maker)).length
-	const [first, own] = [new RegExp(pick || '$^'), re(match)]
-	const rank = ({quote: s, kind}) => (first.test(s) ? 5 : own.test(s) && kind !== 'name' ? 1 : -1)
-	const quote = list
-		.flatMap(a => {
-			const [text, colors] = [a.say[t.id], a.colors.map(c => ({a, text: c.quote, n: rank(c)}))]
-			return text ? [...colors, {a, text, n: first.test(text) ? 2 : 0}] : colors
-		})
-		.filter(({n, text}) => n >= 0 && text.length < 130 && /[가-힣]/.test(text))
-		.filter(({text}) => !/:$|moderate|\[|보다 /.test(text))
-		.sort((x, y) => y.n - x.n || y.a.week.localeCompare(x.a.week))[0]
-	return {...t, count: list.length, makers, was, now, quote}
-}
-export function idsIn(name, toys) {
-	const exact = toys.filter(t => re(t.match).test(name))
-	const maker = t => name.toLowerCase().includes(t.maker.toLowerCase().replace('!', ''))
-	return (exact.length ? exact : toys.filter(maker)).map(t => t.id)
-}
-/** 이 이름만 부른 색 문장 */
-export function quotesOf({name, L}, toys) {
-	const words = name.toLowerCase().split(/[\s()]+/).filter(Boolean)
-	const other = [others, ...toys.map(t => t.brand), ...lines].map(re).filter(r => !r.test(name))
-	const only = s => words.every(w => s.toLowerCase().includes(w)) && !other.some(r => r.test(s))
-	return L.flatMap(a => a.colors.map(c => ({...c, a}))).filter(c => only(c.quote)).slice(-3)
-}
-export const shortQuote = (t, list) =>
-	list
-		.map(a => ({a, text: a.say[t.id]}))
-		.filter(o => o.text?.length < 130)
-		.map(o => {
-			const fits = ([rule, id]) =>
-				new RegExp(rule).test(o.text) && (!id || t.colors.some(c => c.id === id))
-			const [, color = '', told = ''] = toldAs.find(fits) || []
-			return {...o, color, told}
-		})
-		.sort((x, y) => !!y.told - !!x.told || x.text.length - y.text.length)[0]
 
 if (process.argv[1] === import.meta.filename) {
 	const has = name => process.argv.includes(`--${name}`)

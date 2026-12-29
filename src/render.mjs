@@ -1,208 +1,160 @@
-// data/genrank_toys.json(GenRank.com 답)에서 편수와 문장을 세고, 그 값으로 본문을 만든다
-import crypto from 'node:crypto'
-import fs from 'node:fs'
-import {idsIn, quotesOf, shortQuote, tally} from './api.mjs'
-import {NOTICE} from './app.mjs'
-import {thrown} from './card.mjs'
-import {FLOORS, T, dots, esc, look, ranked, segment, tell} from './vision.mjs'
-import {boxHtml, colorsHtml, floorChips, todayOne, weeklyHtml} from './webcam.mjs'
-import {grass} from './yard.mjs'
+// 화면의 글과 틀. 서버와 브라우저가 같은 함수를 쓴다
+import {rival, score, secs, wild} from './card.mjs'
+import {CHEW, FLOORS, dogHex, dots, esc, josa, look, ranked, segment} from './vision.mjs'
 
-const read = file => JSON.parse(fs.readFileSync(`data/${file}.json`, 'utf8'))
-export const [db, official, status] = ['genrank_toys', 'official_toys', 'status'].map(read)
-const [RULES, HOW, copy, shapes] = ['color_rules', 'how', 'copy', 'shapes'].map(read)
-for (const part of [copy.browser, copy.pages])
-	for (const key in part) T[key] = part[key] = [part[key]].flat().join('\n')
-T.shapes = shapes
-export const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8)
+/* 1. 되풀이해 쓰는 조각 */
+export const genrank = (kind, slug, text) =>
+	`<a href="https://www.genrank.com/ko-kr/${kind}/${segment(slug)}">${esc(text)}</a>`
 
-/* 1. 발견을 세는 식. 답 한 편(질문 하나 × AI 하나 × 측정 주 하나)이 한 번씩 들어간다 */
-const has = kind => a => a.colors.some(c => c.kind === kind)
-const count = list => ({
-	total: list.length, // 2026.12.27 주까지 강아지 질문의 AI 답 359편, 전체 431편
-	sight: list.filter(has('dogsight')).length, // 개가 잘 보는 색을 설명: 359편 중 0편, 전체에서 1편
-	colored: list.filter(a => a.colors.length).length, // 색이나 시인성을 말함: 67편
-	red: list.filter(a => a.toys.includes('kong-classic')).length, // 겉이 빨간 KONG 클래식: 57편
-	grade: list.filter(has('grade')).length, // 색을 단단함과 함께 말함: 33편
-	wear: list.filter(has('wear')).length // 색을 치우거나 바꾸는 일과 함께 말함: 11편
-})
-const ANSWERS = db.answers
-const inWeek = (list, w) => list.filter(a => a.week === w)
-const DOGS = ANSWERS.filter(a => db.questions[a.q].dogOnly)
-export const [all, dogs] = [count(ANSWERS), count(DOGS)]
-const [before, week] = db.weeks.slice(-2)
-export {week}
-export const questions = Object.entries(db.questions)
-	.map(([slug, q]) => ({slug, ...q, ...count(ANSWERS.filter(a => a.q === slug))}))
-	.sort((a, b) => b.dogOnly - a.dogOnly || b.colored - a.colored)
-/** dry는 개 눈 색 설명이 없는 채로 이어진 주의 수 */
-const byWeek = db.weeks.map(w => ({w, ...count(inWeek(DOGS, w)), of: count(inWeek(ANSWERS, w))}))
-const dry = byWeek.length - 1 - byWeek.findLastIndex(row => row.sight)
-const {total, sight} = byWeek.at(-1)
-const track = {dogs: total, sight, dry}
+export const source = (week, ...links) => {
+	const list = [...links, genrank('c', 'products-pets-toys', '반려동물 장난감')].join(', ')
+	return `<p class="src">출처: GenRank.com ${list} <span class="nb">${dots(week)} 측정 주</span></p>`
+}
+const tile = (shape, floor, hex, see = h => h) => {
+	const [a, b] = [hex[0], hex.at(-1)].map(see)
+	const style = `background:${see(FLOORS[floor].color)};color:${a};--b:${b}`
+	return `<svg class="tile" viewBox="-32 -26 64 52" style="${style}"><use href="#t-${shape}"/></svg>`
+}
+/** 왼쪽 개 눈, 오른쪽 사람 눈 */
+export const pair = ({t, c, floor}) => `<span class="pair" role="img"
+aria-label="왼쪽은 개 눈 화면, 오른쪽은 사람 눈">${tile(t.shape, floor, c.hex, dogHex)}${tile(t.shape, floor, c.hex)}</span>`
+export const quoted = q => `<blockquote>“${esc(q.text)}”</blockquote>
+<p class="src">${q.label ? `${q.label}. ` : ''}${esc(q.by)}, ${dots(q.week)} 측정 주.
+출처: GenRank.com ${genrank('q', q.q, `질문 “${q.qText}”`)}</p>`
+/** 질문 끝 한 글자가 혼자 다음 줄로 떨어지지 않게 묶는다 */
+export const tidy = text => esc(text).replace(/ (\S+) (\S{1,4})$/, ' $1\u00a0$2')
+export const floorChips = (floor, group) => `<div class="chips floors" role="radiogroup" aria-label="바닥">
+${Object.entries(FLOORS)
+	.map(([key, {name}]) => `<label><input type="radio" name="${group}" value="${key}"${
+		key === floor ? ' checked' : ''}><span>${name}</span></label>`)
+	.join('\n')}</div>`
 
-/* 2. 색을 확인한 장난감 여섯, 그 장난감을 말한 AI 문장, 답에 자주 나온 이름 */
-const AI = read('ai_names')
-const by = a => AI[a.ai] || AI[a.ai.split('/')[0]] || a.ai
-const from = (a, text) => {
-	const {week, q} = a
-	return {text: text.replace(/\*/g, ''), by: by(a), week, q, qText: db.questions[q].text}
+/* 2. 첫 화면. #say는 찾기 전에는 근거를, 찾으면 결과를 보인다 */
+export function heroHtml({o, floor, h1, one, now, today}) {
+	const {t, c} = o
+	const top = t.count === Math.max(...now.toys.map(x => x.count))
+	const why = top && c.id === 'red'
+		? `반려동물 장난감 AI 답변 ${now.all.total}편에서 색을 확인한 ${now.toys.length}종 중 가장 자주 등장한
+빨간 ${t.name}입니다(${t.count}편, 강아지 질문 ${t.dogs}편).`
+		: `${t.name} ${c.name}입니다. 반려동물 장난감 AI 답변 ${now.all.total}편 가운데 ${t.count}편에 나왔습니다.`
+	return `<div class="wrap" id="hero">
+<div class="head"><h1>${h1}</h1><p class="one">${one}</p></div>
+<div class="yard"><canvas id="yard" role="application" tabindex="0"
+aria-label="개 눈높이의 ${o.at}. ${josa(t.name, '가', '이')} 떨어져 있습니다."></canvas>
+<span class="eyes">강아지 눈</span><p class="hint" role="status">잔디를 톡톡 두드려 찾아보세요</p>
+<button type="button" class="cap" id="give" hidden>정답 보기</button>
+<button type="button" class="cap" id="eye" aria-pressed="false">꾹 눌러 사람 눈 엿보기</button></div>
+<div class="walk"><p>오늘 갈 바닥</p>${floorChips(floor, 'floor0')}
+<div id="today-one" hidden>${today}</div></div>
+<a class="btn line tocam" href="#cam">내 집 장난감 카메라로 바로 비춰 보기</a>
+<div class="say" id="say" aria-live="polite"><p class="live"><b class="badge">찾는 중</b> <span id="live">아직 두드리지 않았습니다</span></p>
+${factHtml(now)}
+<p>지금 숨어 있는 것은 ${why}</p>
+${t.quote ? quoted(t.quote) : source(now.week, genrank('e', t.genrank, t.maker))}</div>
+<div id="state"></div></div>`
 }
-export const toys = official.toys
-	.map(t => tally(t, ANSWERS, [before, week]))
-	.map(t => ({...t, quote: t.quote && from(t.quote.a, t.quote.text)}))
-const picks = toys
-	.map(t => ({toy: t.id, ...shortQuote(t, inWeek(ANSWERS, week))}))
-	.filter(p => p.a)
-	.map(({a, text, ...p}) => ({...p, ...from(a, text)}))
-	.sort((x, y) => !!y.told - !!x.told)
-	.slice(0, 3)
-/** 첫 화면에 던지는 것 */
-export const LEAD = ranked([[...toys].sort((a, b) => b.count - a.count)[0]], 'lawn').at(-1)
-export const now = {
-	...{week, before, total: all.total, dogs: dogs.total, dogSight: dogs.sight, track, picks, toys},
-	...{copy: copy.browser, shapes}
-}
-export const nowFile = `/data/now-${hash(JSON.stringify(now))}.json`
-/** GenRank.com이 답에서 뽑은 이름. /b/<slug>/ */
-export const brands = Object.entries(db.entities)
-	.map(([slug, name]) => ({slug, name, L: ANSWERS.filter(a => a.names.includes(slug))}))
-	.map(e => ({...e, n: e.L.length, url: `/b/${segment(e.slug)}/`}))
-	.filter(e => e.n >= 6 && !/[/\\]/.test(e.slug) && !toys.some(t => t.id === e.slug))
-	.sort((a, b) => b.n - a.n)
-	.slice(0, 40)
-export const toysOf = name => toys.filter(t => idsIn(name, official.toys).includes(t.id))
+const factHtml = ({dogs}) => `<p class="big">강아지 장난감 AI 답변 <span class="nb">${dogs.total}편 중</span></p>
+<ul class="fact"><li><strong>${dogs.colored}편</strong>색을 말한 답</li>
+<li class="key"><strong>${dogs.sight}편</strong>개가 잘 보는 색 설명</li></ul>`
 
-/* 3. 발견: AI의 말과 제조사의 말을 한 쌍으로 놓는다 */
-const cite = ({kind, quote}, a) => ({...from(a, ''), quote, kind, label: RULES.kinds[kind].label})
-const quotes = (kind, list = ANSWERS) =>
-	list
-		.flatMap(a => a.colors.map(c => cite(c, a)))
-		.filter(c => !kind || c.kind === kind)
-		.map(c => (kind ? {...c, kind: ''} : c))
-		.reverse()
-const log = (all, open = all.length) => {
-	const [list, rest] = [all.slice(0, open), all.slice(open)]
-	return tell('log', {list, rest, n: rest.length})
+/* 3. 찾은 뒤: 숫자 둘, 바로 아래 발견 한 문장, 그다음이 누를 것 */
+function duo(o, head) {
+	const eye = (mine, name, n, word) => `<li${mine ? ' class="key"' : ''}>${
+		tile(o.t.shape, o.floor, o.c.hex, mine ? dogHex : undefined)}
+<p>${name} <span class="nb">색차</span><strong>ΔE ${n}</strong>${word}</p></li>`
+	const parts = o.parts.map(p => `${p.name} 개 ${p.dog}, 사람 ${p.human}`).join(' / ')
+	return `${head ? `<h3>${head}</h3>` : ''}<ul class="duo">${eye(1, '개 눈 근사', o.dog, o.word)}
+${eye(0, '사람 눈', o.human, o.humanWord)}</ul>${parts && `<p class="src">색마다 ΔE: ${parts}. 큰 숫자는 넓이로 섞은 값</p>`}`
 }
-export const arts = []
-/** 답 한 편이 풀 한 포기. 파란 풀은 개가 보는 색을 설명한 답 */
-function field(answers, file, alt) {
-	const {art, ...size} = grass(answers.map(a => (has('dogsight')(a) ? 2 : a.colors.length ? 1 : 0)))
-	arts.push([`art/${file}.svg`, art])
-	return tell('field', {...size, url: `/art/${file}.svg?${hash(art)}`, alt})
+export const punch = (r, floor, {dogs}) => {
+	const how = look(r, floor).n ? '찾은' : floor === 'wood' ? '마루에 묻힌' : '풀에 묻힌'
+	return `<p class="punch">방금 ${how} ${r.c.name} — 강아지 장난감 AI 답변 ${dogs.total}편 중 색을 말한
+답은 ${dogs.colored}편이었지만, 개가 잘 보는 색을 설명한 답은 <strong>${dogs.sight}편</strong>이었습니다.</p>`
 }
-const askTable = () => {
-	const list = [...questions, {sum: '반려동물 장난감 전체', ...all}]
-	list.splice(questions.filter(q => q.dogOnly).length, 0, {sum: '강아지 질문 합계', ...dogs})
-	return tell('askTable', {from: db.weeks[0], week, n: questions.length, list})
-}
-/** AI의 말 한 문장과, 같은 색을 제조사가 설명한 원문 */
-const against = (kind, name, {maker, quote, ko, url}) => {
-	const said = quotes(kind).find(c => new RegExp(name, 'i').test(c.quote))
-	return `<ul>${tell('quoted', said)}</ul>
-<blockquote lang="en">“${esc(quote)}”</blockquote>
-<p class="src">${maker} 제조사. ${ko} <a href="${url}">원문</a></p>`
-}
-const finding = () => {
-	const t = toys.find(t => t.id === 'kong-puppy')
-	const gaps = [LEAD, look({t, c: t.colors[0]}, 'lawn')].map(o => tell('measured', o))
-	const [kong, goughnuts] = official.makerSays
-	return `<section class="wrap" id="found">
-<h2>강아지 장난감 AI 답 ${dogs.total}편 가운데 개가 잘 보는 색을 설명한 답 ${dogs.sight}편</h2>
-<p class="lead">반려동물 장난감 전체로 넓혀도 ${all.total}편 중 ${all.sight}편입니다. 그런데 색이나 시인성을
-말한 답은 <strong>${all.colored}편</strong>, 겉이 빨간 KONG 클래식이 나온 답은
-<strong>${all.red}편</strong>입니다. 누구의 눈을 말했을까요?</p>
-<ul class="gaps">${gaps.join('')}</ul>
-${T.gapsNote}
-<div class="who">
-<div><h3>색을 단단함과 함께 말한 답 ${all.grade}편</h3>
-${against('grade', 'kong|콩', kong)}</div>
-<div><h3>색을 치우거나 바꾸는 일과 함께 말한 답 ${all.wear}편</h3>
-${against('wear', 'goughnuts', goughnuts)}</div></div>
-<figure>${field([...new Set([...DOGS, ...ANSWERS])], 'answers', `답 ${all.total}편`)}
-${tell('fieldNote', {dark: all.colored - all.sight, blue: all.sight})}</figure>
-${askTable()}
-${tell('all', {week})}</section>`
+export function resultHtml({r, first, floor, friend}, now, mine) {
+	const two = first ? [first, r] : [r]
+	const own = [...two].sort((a, b) => look(a, floor).dog - look(b, floor).dog)[0]
+	const beat = friend && r.ms && !first
+		? `<p>친구 기록은 ${friend}초. ${r.ms / 1000 < friend ? '친구보다 빨랐습니다' : '친구가 더 빨랐습니다'}.</p>` : ''
+	const duos = two.map(o => duo(look(o, floor), first && `${o.c.name} <span class="nb">${score(o)}</span>`))
+	const {ground} = FLOORS[floor]
+	return `<p class="big">${first ? '같은 모양, 두 색의 기록' : r.ms ? score(r) : `${josa(r.c.name, '가', '이')} 여기 있었습니다`}</p>
+${duos.join('\n')}
+${punch(own, floor, now)}${beat}
+${first ? `<p class="note">같은 모양 색상 비교입니다. 두 번째는 요령이 생기니 순서를 바꿔서도 해 보세요.${
+	two.some(wild) ? ' 연타한 기록은 시간이 짧아도 견주지 마세요.' : ''}
+실제 KONG 파랑 계열은 퍼피 등 별도 제품이니, 우리 개 무는 힘에 맞는 파랑·노랑 실물은
+<a class="nb" href="#colors">아래 목록</a>에서 고르세요.</p>` : ''}
+<div class="go"><button type="button" class="btn${first ? ' line' : ''}" data-again>${first
+	? `${r.c.name}부터 순서 바꿔 다시` : `같은 모양 ${rival(r, floor).name} 던져 비교하기`}</button>
+<button type="button" class="btn line" data-dare>친구에게 같은 ${ground} 도전장 보내기</button></div>
+<div class="card"><input data-name maxlength="12" autocomplete="off" placeholder="강아지 이름(선택)"
+aria-label="카드에 넣을 강아지 이름" value="${esc(mine.name)}">
+<button type="button" class="btn line" data-card>비교 카드 보내기</button></div>
+<p class="src">개 눈 색차는 사람의 적록 색각 변환식과 대표 색으로 계산한 근사입니다. 30과 50은 화면 색차를
+나눈 기준일 뿐입니다. <a href="/found/">세어 본 문장</a></p>
+${source(now.week, genrank('e', r.t.genrank, r.t.maker))}`
 }
 
-/* 4. 쪽마다의 본문. 글은 data/copy.json에 있다 */
-const hero = (o, floor, h1, one) => {
-	const [chips, today] = [floorChips(floor, 'floor0'), todayOne(now, floor)]
-	return tell('hero', {...o, h1, one, chips, today, first: thrown(o, now, floor)})
+/* 4. 장난감 목록: 바닥, 무는 힘, 몸무게, 이름에 따라 바뀐다. 첫 HTML은 open만큼만 펼친다 */
+export const kgOk = kg => kg >= 1 && kg <= 90
+export const sizeFor = (t, kg) =>
+	(kgOk(kg) && t.sizes?.filter(([min, max]) => kg >= min && kg <= max).at(-1)?.[2]) || ''
+const badges = o => `<p class="badges"><b class="lv${o.n}">개 눈 ΔE ${o.dog}</b> <span>사람 눈 ${o.human}</span></p>`
+function row(o, {kg, box}) {
+	const {t, c, key} = o
+	const [size, on] = [sizeFor(t, kg), box.includes(key)]
+	const facts = [
+		o.word, t.chew.map(k => CHEW[k]).join(', '), t.use === '던지기' && '던지기용',
+		size ? `이 몸무게는 ${size} 크기` : kg > 0 && t.sizes && '이 몸무게는 크기표에 없음', `AI 답 ${t.count}편`]
+	return `<li class="opt">${pair(o)}<div><h3><a href="/b/${t.id}/">${t.name}</a> ${c.name}</h3>${badges(o)}
+<p class="src facts">${facts.filter(Boolean).map(s => `<span>${s}</span>`).join(' ')}</p></div>
+<div class="opt-b"><button type="button" class="btn sm line" data-throw="${key}">던져 보기</button>
+<button type="button" class="btn sm line" data-box="${key}">${on ? '상자에 있음' : '상자에 넣기'}</button>
+<details><summary>살 때 보기</summary><p class="src"><button type="button" class="link"
+data-copy="${esc([c.search, size].filter(Boolean).join(' '))}">검색어 복사</button>
+<a href="${t.src}">${t.srcKind} 색 안내</a> ${genrank('e', t.genrank, `GenRank.com ${t.maker}`)}</p></details></div></li>`
 }
-const box = (floor = 'lawn') =>
-	tell('boxPart', {week, chips: floorChips(floor, 'floor2'), today: boxHtml(now, floor)})
-export const homeBody = () => {
-	const t = toys.find(t => t.core)
-	const rings = t.colors.filter(c => c.id !== 'black').map((c, i) => ({c, on: !i}))
-	const said = picks.map((q, i) => ({q, i, t: toys.find(t => t.id === q.toy)}))
-	return [
-		hero(LEAD, 'lawn', '지금 당신은 강아지입니다', tell('one', {red: /빨강/.test(LEAD.c.name)})),
-		tell('weeklyPart', {html: weeklyHtml(now)}),
-		...[finding(), colorsHtml(toys, week), said[0] ? tell('picks', {said}) : ''],
-		...[box(), T.camera, tell('ring', {rings, t, week})]
-	].join('\n')
+export function rows(toys, {floor, chew = '', kg = 0, find = '', box = [], open = 0}) {
+	const named = find.trim()
+	const words = find.toLowerCase().replace(/[^0-9a-z가-힣]+/g, ' ').trim().split(' ')
+	const told = ({t, c}) => [t.name, t.maker, t.also, c.name, c.why, c.also].join(' ').toLowerCase()
+	const hit = o => !named || (words[0] && words.every(w => told(o).includes(w)))
+	const list = ranked(toys.filter(t => !chew || t.chew.includes(chew)), floor).filter(hit)
+	if (!list.length) return `<div class="note" data-state="empty"><strong>${named
+		? `“${esc(named)}”에 맞는` : `${CHEW[chew]}에게 맞는`} 장난감이 없습니다</strong>
+<p>가진 장난감이라면 <a href="/#cam">카메라로 비춰 보세요</a>.</p></div>`
+	const cut = open || (named || list.length < 8 ? list.length : 5)
+	const rest = list.slice(cut)
+	const full = part => part.map(o => row(o, {kg, box})).join('\n')
+	const brief = o => `<li><a href="/b/${o.t.id}/">${o.t.name}</a> ${o.c.name} 개 눈 ΔE ${o.dog}</li>`
+	const more = open ? `<ul class="brief">${rest.map(brief).join('')}</ul>`
+		: `<details><summary>덜 튀는 색 ${rest.length}개 더 보기</summary><ul class="opts">${full(rest)}</ul></details>`
+	return `<ul class="opts">${full(list.slice(0, cut))}</ul>${rest.length ? more : ''}`
 }
-const record = list => {
-	const names = l => [...new Set(l.map(by))].join(', ')
-	const row = w => ({w, n: inWeek(list, w).length, names: names(inWeek(list, w))})
-	const ask = q => tell('askedLink', {q, text: db.questions[q].text})
-	const asked = [...new Set(list.map(a => a.q))].map(ask).join(', ')
-	return tell('record', {rows: db.weeks.map(row).filter(r => r.n).reverse(), asked})
-}
-export const questionListBody = (ask = askTable()) =>
-	tell('questionList', {n: questions.length, ask, week})
-export function questionBody(q) {
-	const answers = ANSWERS.filter(a => a.q === q.slug)
-	const n = {}
-	for (const slug of answers.flatMap(a => a.names)) n[slug] = (n[slug] || 0) + 1
-	const named = slug => brands.find(b => b.slug === slug) || {slug, name: db.entities[slug]}
-	const top = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 8)
-	const art = field(answers, `q-${q.slug}`, `이 질문의 답 ${q.total}편`)
-	const said = q.colored > 0 && log(quotes('', answers), 12)
-	const list = top.map(slug => ({...named(slug), n: n[slug]}))
-	return tell('question', {q, week, from: db.weeks[0], art, list, said})
-}
-/** 이름은 잔디에서 개 눈에 튀는 색부터, 나머지는 가나다순 */
-export const categoryBody = () => {
-	const dog = e => e.best?.dog || 0
-	const names = brands
-		.map(e => ({...e, best: ranked(toysOf(e.name), 'lawn')[0], now: inWeek(e.L, week).length}))
-		.sort((a, b) => dog(b) - dog(a) || a.name.localeCompare(b.name, 'ko'))
-	return tell('category', {colors: colorsHtml(toys, week), all, names, week})
-}
-export const floorBody = (floor, o) =>
-	hero(o, floor, `${o.at}에서 튀는 색`, tell('dullest', o)) + colorsHtml(toys, week, floor) + box(floor)
-export function toyBody(t, o) {
-	const cells = c => Object.keys(FLOORS).map(f => ({d: look({t, c}, f).dog}))
-	return tell('toy', {
-		...{t, week, q: t.quote, box: box(), colors: colorsHtml([t], week)},
-		hero: hero(o, 'lawn', `${t.name}, 개 눈으로 찾기`, tell('toyOne', {t})),
-		...{floors: Object.values(FLOORS), gaps: t.colors.map(c => ({c, cells: cells(c)}))},
-		record: record(ANSWERS.filter(a => a.toys.includes(t.id)))
-	})
-}
-export function brandBody(e) {
-	const said = quotesOf(e, official.toys).map(c => cite(c, c.a))
-	const kin = toysOf(e.name).map(t => tell('toyLink', {t})).join(', ')
-	return tell('brand', {e, all, week, said: said[0] && log(said), record: record(e.L), kin})
-}
-export const foundBody = () => {
-	const next = new Date(Date.parse(week) + 7 * 864e5).toISOString().slice(0, 10)
-	const [a, b] = [before, week].map(w => dots(w).slice(5))
-	return tell('found', {
-		...{before, week, next, a, b, n: questions.length, all, HOW, finding: finding()},
-		...{toys: toys.map(t => ({t})), days: [...byWeek].reverse(), eyes: ranked(toys, 'lawn')},
-		...{sight: log(quotes('dogsight')), visible: log(quotes('visible'))},
-		...{wear: log(quotes('wear'), 4), grade: log(quotes('grade'), 4)}
-	})
-}
-export const howBody = () => {
-	const notices = HOW.demo.map(o => {
-		const [title, text] = NOTICE[o.kind](dots(week))
-		return {...o, title, text}
-	})
-	return tell('how', {...HOW, notices, week})
-}
-export const lostBody = () => tell('lostPage')
+export const colorsHtml = (toys, week, floor = 'lawn') => `<section class="wrap" id="colors">
+<h2><span data-floor-name>${FLOORS[floor].name}에서</span> 튀는 색 고르기</h2>
+<p class="lead">그림 왼쪽이 개 눈, 오른쪽이 사람 눈. ΔE(바닥과의 색 차이)가 클수록 튑니다.</p>
+${floorChips(floor, 'floor1')}
+<div class="ask"><select id="chew" aria-label="무는 힘"><option value="">무는 힘 모두</option>
+${Object.entries(CHEW).map(([key, name]) => `<option value="${key}">${name}</option>`).join('')}</select>
+<input id="kg" type="number" inputmode="decimal" min="1" max="90" step="0.1" placeholder="몸무게 kg"
+aria-label="몸무게(kg)"><input id="find" type="search" placeholder="이름, 색" aria-label="장난감 이름이나 색"></div>
+<p class="src" id="kg-note" role="status"></p>
+<div id="list">${rows(toys, {floor, open: 2})}</div>
+${source(week)}</section>`
+
+/* 5. 질문표: 막대는 답 전체, 짙은 칸은 색을 말한 답, 파랑은 개 눈을 설명한 답 */
+export const askTable = (list, {from, week}) => `<table class="ask-table" role="table">
+<caption class="src">${dots(from)}~${dots(week)} 측정 주. 막대는 전체 답 가운데 <b>색을 말한 답</b>입니다.
+단단함·교체는 색과 함께 말한 답이고, 한 답이 여러 칸에 들 수 있습니다.</caption>
+<thead role="rowgroup"><tr role="row">${['질문', 'AI 답', '색 언급', '개 눈 설명', '단단함', '교체']
+	.map(name => `<th role="columnheader">${name}</th>`).join('')}</tr></thead>
+<tbody role="rowgroup">${list.map(q => `<tr role="row"${q.sum ? ' class="sum"' : ''}>
+<th role="rowheader" scope="row">${q.sum || `<a href="/q/${q.slug}/">${tidy(q.text)}</a>`}</th>
+<td role="cell" data-label="AI 답" class="bar"><i><b style="width:${(q.colored / q.total) * 100}%"></b><b
+class="blue" style="width:${(q.sight / q.total) * 100}%"></b></i>${q.total}편</td>
+<td role="cell" data-label="색 언급">${q.colored}편</td>
+<td role="cell" data-label="개 눈 설명"><b class="badge">${q.sight}편</b></td>
+<td role="cell" data-label="단단함">${q.grade}편</td><td role="cell" data-label="교체">${q.wear}편</td></tr>`)
+	.join('\n')}</tbody></table>`

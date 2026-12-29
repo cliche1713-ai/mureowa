@@ -4,60 +4,30 @@ import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
-import {Resvg} from '@resvg/resvg-js'
 import subsetFont from 'subset-font'
-import {CODE, STYLE, codeText, version, writeSite} from '../src/pages.mjs'
-import * as R from '../src/render.mjs'
-import {FLOORS, dogHex, dots, esc, hex, rgb, tell} from '../src/vision.mjs'
-import {change} from '../src/webcam.mjs'
+import {writeSite} from '../src/pages.mjs'
+import {CODE, STYLE, arts, codeText, version} from '../src/sections.mjs'
+import * as T from '../src/tally.mjs'
+import {change} from '../src/toybox.mjs'
+import {dots} from '../src/vision.mjs'
 
-/* 1. HTML 줄 나누기: 100자에서 빈칸을 줄바꿈으로 바꾼다. 보이는 글은 바뀌지 않는다 */
-const RAW = /(<(?:script|style|title)\b[^]*?<\/(?:script|style|title)>)/
-const WORD = /(?:출처: GenRank\.com|\d{4}\.\d\d\.\d\d 측정 주|"[^"]*"|[^\s"])+/g
-const fold = line =>
-	(line.match(WORD) || []).reduce((out, word) => {
-		const last = out.at(-1)
-		if (!last || last.length + word.length >= 100) return [...out, word]
-		return [...out.slice(0, -1), `${last} ${word}`]
-	}, [])
-export const format = html =>
-	html
-		.split(RAW)
-		.flatMap((text, i) => (i % 2 ? [text] : text.split('\n').flatMap(fold)))
-		.filter(Boolean)
-		.join('\n') + '\n'
-
-/* 2. README의 ‘찾은 사실’을 저장된 답에서 다시 센다. 화면과 문서의 수가 갈라지지 않는다 */
+/* 1. README의 ‘찾은 사실’을 저장된 답에서 다시 센다. 화면과 문서의 수가 갈라지지 않는다 */
 export function synced(readme) {
-	const moved = R.toys.filter(t => t.was !== t.now).map(t => `${t.name} ${change(t, R.now)}`)
-	const facts = tell('readme', {
-		...{from: R.db.weeks[0], week: R.week, weeks: R.db.weeks.length, n: R.questions.length},
-		...{all: R.all, dogs: R.dogs, moved: moved.join(',\n  ') || '바뀐 장난감 없음'}
-	})
+	const {all, dogs, db, week, now, toys, LEAD} = T
+	const plain = html => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
+	const moved = toys.filter(t => t.was !== t.now).map(t => `${t.name} ${plain(change(t, now))}`)
+	const facts = `${dots(db.weeks[0])}~${dots(week)} 측정 주 ${db.weeks.length}주, 강아지 질문 5개의 답을 셌습니다.
+
+- **강아지 장난감 AI 답변 ${dogs.total}편 중 색이나 시인성을 말한 답은 ${dogs.colored}편, 개가 잘 보는 색을
+  설명한 답은 ${dogs.sight}편.** 색을 ${dogs.grade}편은 단단함과, ${dogs.wear}편은 교체·회수와 함께 말했습니다.
+- 반려동물 장난감 전체(질문 6개, ${all.total}편)로 넓혀도 개 눈 설명은 ${all.sight}편입니다.
+- 처음 떨어지는 장난감은 전체 ${all.total}편에서 색을 확인한 ${toys.length}종 중 가장 자주 등장한 빨간
+  ${LEAD.t.name}(${LEAD.t.count}편, 강아지 질문만 보면 ${LEAD.t.dogs}편)입니다.
+- 지난주와 이번 주: ${moved.join(',\n  ') || '바뀐 장난감 없음'}.`
 	return readme.replace(/(<!-- 집계 -->\n)[^]*?(\n<!-- 집계 끝 -->)/, (_, a, b) => a + facts + b)
 }
 
-/* 3. 쪽마다 다른 공유 그림 og/<쪽>.png. 왼쪽은 개 눈, 오른쪽은 사람 눈. 풀은 assets/og의 그림이다 */
-function drawOg({t = R.LEAD.t, c = R.LEAD.c, floor = 'lawn', line}) {
-	const base = rgb(FLOORS[floor].color)
-	const tint = k => hex(base.map(v => Math.min(255, v * k)))
-	const ground = fs.readFileSync(`assets/og/${floor === 'wood' ? 'wood' : 'grass'}.svg`, 'utf8')
-	const toy = tell(`og_${t.shape}`, {a: c.hex[0], b: c.hex.at(-1)})
-	const human = ground.replace('<!--toy-->', toy).replace(/k(\d\.\d+)/g, (_, k) => tint(+k))
-	const words = line.length > 22 ? `${line.slice(0, 21).replace(/\s\S*$/, '')}…` : line
-	const dog = human.replace(/#[0-9a-f]{6}/g, dogHex)
-	const svg = tell('og', {human, dog, line: esc(words), week: R.week})
-	const cached = `node_modules/.cache/og/${R.hash(svg)}.png`
-	if (!fs.existsSync(cached)) {
-		const fontFiles = ['Jua', 'LawnKorSansKR'].map(name => `assets/fonts/${name}-Regular.ttf`)
-		const image = new Resvg(svg, {font: {fontFiles, loadSystemFonts: false}}).render().asPng()
-		fs.mkdirSync(path.dirname(cached), {recursive: true})
-		fs.writeFileSync(cached, image)
-	}
-	return fs.readFileSync(cached)
-}
-
-/* 4. 쓰기, 보기, 올리기 */
+/* 2. 쓰기 */
 /** 화면에 나올 수 있는 글자만 남긴다. OFL의 예약 이름 때문에 Plex를 Lawn Kor로 바꿔 둔 파일을 쓴다 */
 const PLEX = 'LawnKorSansKR'
 const FONTS = {jua: 'Jua-Regular', 'plex-400': `${PLEX}-Regular`, 'plex-600': `${PLEX}-SemiBold`}
@@ -68,10 +38,10 @@ async function build(out = 'dist') {
 		fs.mkdirSync(path.dirname(target), {recursive: true})
 		fs.writeFileSync(target, data)
 	}
-	const htmls = writeSite(put, format, drawOg)
+	const htmls = writeSite(put)
 	for (const [file, code] of CODE) put(`js/${version}/${file}`, code) // 판마다 다른 폴더
-	const now = JSON.stringify(R.now)
-	for (const [file, data] of [...R.arts, ['style.css', STYLE], [R.nowFile, now]]) put(file, data)
+	const now = JSON.stringify(T.now)
+	for (const [file, data] of [...arts, ['style.css', STYLE], [T.nowFile, now]]) put(file, data)
 	const copy = (from, to) => fs.cpSync(from, path.join(out, to), {recursive: true})
 	copy('assets/icon.svg', 'icon.svg')
 	copy('assets/sound', 'sound')
@@ -88,6 +58,8 @@ async function build(out = 'dist') {
 	fs.writeFileSync('README.md', synced(fs.readFileSync('README.md', 'utf8')))
 	console.log(`${out}/에 ${htmls.length}쪽을 씀`)
 }
+
+/* 3. 보기와 올리기 */
 const TYPES = {html: 'text/html', css: 'text/css', mjs: 'text/javascript', svg: 'image/svg+xml'}
 function serve(port = process.env.PORT || 4120) {
 	const answer = (request, response) => {

@@ -1,15 +1,53 @@
-// 반반 카메라(왼쪽 개 눈, 오른쪽 사람 눈), 물어뜯는 링, 색 목록, 장난감 상자
+// 반반 카메라(왼쪽 개 눈, 오른쪽 사람 눈)와 물어뜯는 링
+import {drawToy, still} from './canvas.mjs'
 import {INK, shareCard, sound} from './card.mjs'
-import {$, $$, CHEW, FLOORS, T, deltaE, dogRgb, dots, keyOf, level} from './vision.mjs'
-import {look, onlyFor, put, ranked, rgb, tell, toDog} from './vision.mjs'
-import {LENS, drawToy, make, measure, pen, still} from './yard.mjs'
+import {genrank, source} from './render.mjs'
+import {$, $$, FLOORS, deltaE, dogRgb, level, make, pen, put, rgb, toDog} from './vision.mjs'
 
-/* 1. 카메라: 두 눈의 경계를 손가락으로 민다. 사진은 보내지 않는다 */
+/* 1. 카메라: 두 눈의 경계를 손잡이로 민다. 사진은 보내지 않는다 */
 const PRESETS = {
-	a: ['lawn', 'kong-classic', 'red'],
-	b: ['lawn', 'chuckit-ultra-ball', 'orange-blue'],
-	c: ['wood', 'goughnuts-ring', 'green'],
-	d: ['dry', 'west-paw-hurley', 'blue']
+	a: ['잔디 위 빨강', 'lawn', 'kong-classic', 'red'],
+	b: ['잔디 위 주황과 파랑', 'lawn', 'chuckit-ultra-ball', 'orange-blue'],
+	c: ['마루 위 초록 링', 'wood', 'goughnuts-ring', 'green'],
+	d: ['마른 풀 위 파랑', 'dry', 'west-paw-hurley', 'blue']
+}
+export const cameraHtml = () => `<section class="wrap" id="cam">
+<h2>우리 집 장난감 비춰 보기</h2>
+<p class="lead">바닥에 놓인 장난감을 네모 안에 맞추세요. 사진은 휴대폰 안에서만 바꾸고 보내지 않습니다.</p>
+<div class="two"><div class="lensbox"><canvas id="lens" width="480" height="480" role="img"
+aria-label="카메라 화면. 왼쪽은 개 눈, 오른쪽은 사람 눈"></canvas>
+<span class="eyes">강아지 눈</span><span class="eyes r">사람 눈</span>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="개 눈과 사람 눈의 경계 밀기"></div>
+<div><p id="lens-say" class="badges" role="status">네모 안과 둘레의 색 차이를 잽니다</p>
+<div class="go"><button type="button" class="btn" id="cam-on">카메라 켜기</button>
+<button type="button" class="btn line" id="cam-off" hidden>끄기</button>
+<label class="btn line file">사진 고르기<input type="file" id="photo" accept="image/*"></label></div>
+<div id="cam-state"></div>
+<p class="src gap">카메라 없이 보기</p><div class="pre" role="group" aria-label="보기 그림">
+${Object.entries(PRESETS)
+	.map(([key, [name]]) => `<button type="button" data-pre="${key}">${name}</button>`)
+	.join('\n')}</div>
+<div class="go"><button type="button" class="btn line" id="card">두 눈 비교 카드 만들기</button></div>
+<p class="src" id="cam-note" role="status">카드에는 화면에 비친 집 안이 들어갑니다.</p></div></div>
+</section>`
+export const LENS = 480
+const AIM = 62 // 조준 네모의 반쪽
+/** 네모 안 225점과 둘레 3곳을 잰다. 반사광 한 점에 끌리지 않게, 바닥은 가운뎃값,
+    장난감은 바닥과 다른 순서로 세워 50~90% 자리의 평균을 쓴다 */
+export function measure({data}) {
+	const at = (x, y) => [0, 1, 2].map(k => data[(y * LENS + x) * 4 + k])
+	const grid = (cx, cy, half, n) => Array.from({length: n * n}, (_, i) =>
+		at(...[[cx, i % n], [cy, Math.floor(i / n)]].map(([c, k]) =>
+			Math.round(c - half + (2 * half * k) / (n - 1)))))
+	const middle = list => list.sort((a, b) => a - b)[list.length >> 1]
+	const around = [[74, 240], [406, 240], [240, 412]].flatMap(([x, y]) => grid(x, y, 30, 9))
+	const ground = [0, 1, 2].map(k => middle(around.map(c => c[k])))
+	const toy = grid(240, 240, AIM - 8, 15)
+	const gap = see => {
+		const all = toy.map(c => deltaE(see(c), see(ground))).sort((a, b) => a - b).slice(112, 203)
+		return Math.round(all.reduce((sum, v) => sum + v, 0) / all.length)
+	}
+	return {human: gap(c => c), dog: gap(dogRgb)}
 }
 export function openCamera({mine, toyOf, demo, notice}) {
 	const canvas = $('#lens')
@@ -23,18 +61,29 @@ export function openCamera({mine, toyOf, demo, notice}) {
 		x.fillRect(0, 0, LENS, LENS)
 		x.drawImage(src, (w - m) / 2, (h - m) / 2, m, m, 0, 0, LENS, LENS)
 		C.clean = x.getImageData(0, 0, LENS, LENS)
-		C.gap = measure(C.clean)
-		const cut = Math.round(LENS * C.split)
-		if (cut) toDog(x, cut, LENS)
+		if (C.tick++ % 20 === 0) {
+			const {dog, human} = (C.gap = measure(C.clean))
+			$('#lens-say').innerHTML = `<b class="lv${level(dog)[1]}">개 눈 화면 ΔE ${dog}</b>
+<span>사람 눈 ${human}</span> <span>${level(dog)[0]}</span>`
+		}
+		/* 손잡이(너비 48px)의 가운데가 늘 경계선 위에 온다 */
+		const knob = 24 / (canvas.clientWidth || LENS)
+		const cut = Math.round(LENS * (knob + C.split * (1 - 2 * knob)))
+		toDog(x, cut, LENS)
+		x.fillStyle = '#fff'
 		x.fillRect(cut - 1.5, 0, 3, LENS)
-		for (const [lineWidth, strokeStyle, r] of [[3, '#fff', 26], [1.5, INK, 29]]) {
+		const corner = AIM * 0.45
+		for (const [lineWidth, strokeStyle] of [[8, INK], [4, '#fff']]) {
 			Object.assign(x, {lineWidth, strokeStyle})
 			x.beginPath()
-			x.arc(LENS / 2, LENS / 2, r, 0, 6.3)
+			for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+				const [cx, cy] = [LENS / 2 + i * AIM, LENS / 2 + j * AIM]
+				x.moveTo(cx - i * corner, cy)
+				x.lineTo(cx, cy)
+				x.lineTo(cx, cy - j * corner)
+			}
 			x.stroke()
 		}
-		if (C.tick++ % 20 === 0)
-			$('#lens-say').innerHTML = tell('lens', {...C.gap, word: level(C.gap.dog)[0]})
 	}
 	const loop = () => {
 		if (!C.stream) return
@@ -56,7 +105,7 @@ export function openCamera({mine, toyOf, demo, notice}) {
 		for (const b of $$('[data-pre]')) b.setAttribute('aria-pressed', b.dataset.pre === key)
 	}
 	const preset = key => {
-		const [floor, id, color] = PRESETS[key]
+		const [, floor, id, color] = PRESETS[key]
 		const {shape, name, colors} = toyOf(id)
 		const toy = {shape, colors: colors.find(c => c.id === color).hex}
 		show(still(LENS, floor, toy), `${FLOORS[floor].name} 위 ${name}`, key)
@@ -91,21 +140,27 @@ export function openCamera({mine, toyOf, demo, notice}) {
 	$('#photo').onchange = async ({target}) => {
 		const photo = await createImageBitmap(target.files[0]).catch(() => null)
 		if (photo) show(photo)
-		put('#cam-note', T[photo ? 'photo' : 'noPhoto'])
+		put('#cam-note', photo ? '사진은 이 휴대폰 안에서만 바꿉니다.'
+			: '열지 못했습니다. 다른 사진을 골라 주세요.')
 		target.value = ''
 	}
 	for (const b of $$('[data-pre]')) b.onclick = () => preset(b.dataset.pre)
 	$('#split').oninput = ({target}) => {
-		Object.assign(C, {split: target.value / 100, tick: 0})
+		C.split = target.value / 100
 		if (!C.stream && C.src) frame(C.src)
 	}
 	$('#card').onclick = async () => {
 		const image = make(LENS)
 		pen(image).putImageData(C.clean, 0, 0)
-		const title = `${mine.name || '우리 개'} 눈으로 본 ${C.name}`
-		const [lines, text] = [T.camLines.split('\n'), tell('camDare', C.gap)]
-		const card = {image, gap: C.gap, url: `${location.origin}/#cam`, title, lines, text}
-		put('#cam-note', await shareCard(card).catch(() => T.noCard))
+		const card = {
+			...{image, gap: C.gap, url: `${location.origin}/#cam`},
+			title: `${mine.name || '우리 개'} 눈으로 본 ${C.name}`,
+			fact: '네모 안 장난감과 둘레 바닥의 색 차이',
+			record: '조명과 카메라에 따라 달라집니다.',
+			text: `사람 눈엔 색 차이 ${C.gap.human}, 강아지 눈 화면에선 ${C.gap.dog}. 너희 집은?`
+		}
+		const failed = () => '카드를 만들지 못했습니다. 다시 눌러 주세요.'
+		put('#cam-note', await shareCard(card).catch(failed))
 	}
 	const seen = entries => {
 		if (entries.at(-1).isIntersecting) return C.src || C.stream || preset('a')
@@ -119,6 +174,19 @@ export function openCamera({mine, toyOf, demo, notice}) {
 }
 
 /* 2. 링: 네 번 물면 드러나는 빨간 속이 개 눈에도 보이는지 묻는다 */
+export const ringHtml = (t, week) => `<section class="wrap" id="chew-test">
+<h2>빨간 속이 보이면 바꾸라는데, 누가 보나요</h2>
+<div class="two"><div class="ringbox"><canvas id="ring" width="1040" height="720" role="img"
+aria-label="링 장난감. 누르면 물어뜯습니다"></canvas><span class="eyes" id="ring-eye">강아지 눈</span></div>
+<div><div class="chips" role="radiogroup" aria-label="링 색">${t.colors.filter(c => c.id !== 'black')
+	.map((c, i) => `<label><input type="radio" name="ringc" value="${c.id}"${i ? '' : ' checked'}>
+<span>${c.name} 링</span></label>`).join('')}</div>
+<p id="ring-say" class="gap" aria-live="polite">링을 네 번 물어뜯어 보세요.</p>
+<div class="go"><button type="button" class="btn line" id="bite">물어뜯기</button>
+<span id="ring-q" hidden><button type="button" class="btn line" data-seen>안 보인다</button>
+<button type="button" class="btn line" data-seen>보인다</button></span>
+<button type="button" class="btn line" id="ring-flip" hidden>강아지 눈과 번갈아 보기</button></div>
+${source(week, genrank('e', t.genrank, t.maker))}</div></div></section>`
 export function openRing({colors, core}) {
 	const canvas = $('#ring')
 	const R = {}
@@ -130,12 +198,14 @@ export function openRing({colors, core}) {
 		$('#ring-flip').hidden = !asked
 		put('#ring-eye', dog ? '강아지 눈' : '사람 눈')
 		const d = Math.round(deltaE(...[color.hex[0], core].map(h => dogRgb(rgb(h)))))
-		const said = asked ? 'ringSeen' : over ? 'ringAsk' : 'ringBite'
-		put('#ring-say', tell(said, {c: color.name, d, bites}))
+		put('#ring-say', asked
+			? `드러나 있습니다. 개 눈 화면에서는 ${color.name} 겉과 색차 ΔE ${d}입니다. 거둘 때는 사람이 봅니다.`
+			: over ? '많이 뜯겼습니다. 지금 빨간 속이 드러났을까요?'
+				: `링을 네 번 물어뜯어 보세요. ${bites}번 물었습니다.`)
 		const [x, w, h] = [pen(canvas), canvas.width, canvas.height]
 		x.fillStyle = '#e9e4d2'
 		x.fillRect(0, 0, w, h)
-		drawToy(x, {shape: 'ring', colors: color.hex, core, bite: bites}, w / 2, h / 2, h * 0.31)
+		drawToy(x, {shape: 'ring', colors: color.hex, core, bite: bites}, w / 2, h / 2, h * 0.34)
 		if (dog) toDog(x, w, h)
 	}
 	const fresh = () => {
@@ -151,88 +221,4 @@ export function openRing({colors, core}) {
 	$('#ring-flip').onclick = () => set({dog: !R.dog})
 	for (const input of $$('input[name=ringc]')) input.onchange = fresh
 	fresh()
-}
-
-/* 3. 색 목록: 바닥, 무는 힘, 몸무게, 이름에 따라 바뀐다 */
-export const kgOk = kg => kg >= 1 && kg <= 90
-export const sizeFor = (t, kg) =>
-	(kgOk(kg) && t.sizes?.filter(([min, max]) => kg >= min && kg <= max).at(-1)?.[2]) || ''
-/** 첫 HTML은 open만큼만 펼친다 */
-export function rows(toys, {floor, week, chew = '', kg = 0, find = '', box = [], open = 0}) {
-	const named = find.trim()
-	const words = find.toLowerCase().replace(/[^0-9a-z가-힣]+/g, ' ').trim().split(' ')
-	const told = ({t, c}) => [t.name, t.maker, t.also, c.name, c.why, c.also].join(' ').toLowerCase()
-	const hit = o => !named || (words[0] && words.every(w => told(o).includes(w)))
-	const row = o => {
-		const size = sizeFor(o.t, kg)
-		const search = [o.c.search, size].filter(Boolean).join(' ')
-		const more = {fetch: o.t.use === '던지기', odd: !size && kg && o.t.sizes, only: onlyFor(o.t)}
-		return {...o, ...more, size, search, on: box.includes(o.key)}
-	}
-	const fit = toys.filter(t => !chew || t.chew.includes(chew))
-	const list = ranked(fit, floor).filter(hit).map(row)
-	if (!list.length) return tell('none', {named, who: CHEW[chew]})
-	const cut = open || (named || list.length < 8 ? list.length : 5)
-	const rest = list.slice(cut)
-	const once = (o, i) => list.findIndex(other => other.t === o.t) === i + cut
-	const brief = open ? rest.filter(once) : []
-	return tell('rows', {week, list: list.slice(0, cut), brief, n: !open && rest.length, rest})
-}
-export const floorChips = (floor, group) => {
-	const chips = Object.keys(FLOORS).map(f => ({value: f, name: FLOORS[f].name, on: f === floor}))
-	return tell('floors', {group, chips})
-}
-export const colorsHtml = (toys, week, floor = 'lawn') => {
-	const list = rows(toys, {floor, week, open: 2})
-	return tell('colors', {at: FLOORS[floor].name, chips: floorChips(floor, 'floor1'), list, week})
-}
-
-/* 4. 우리 개 장난감 상자: 이 휴대폰에만 저장한다 */
-const NONE = {box: []}
-const boxOrder = (now, {box, chew}, floor) =>
-	ranked(now.toys, floor)
-		.filter(o => box.includes(o.key))
-		.map(o => ({...o, off: !!chew && !o.t.chew.includes(chew)}))
-		.sort((a, b) => a.off - b.off)
-const days = ({before, week}) => ({was: dots(before).slice(5), now: dots(week).slice(5)})
-export const change = (t, now) => tell('change', {t, day: days(now)})
-export const todayOne = (now, floor, mine = NONE) => {
-	const [own] = boxOrder(now, mine, floor)
-	return tell('todayOne', {...(own || ranked(now.toys, floor)[0]), own, mine})
-}
-export const boxHtml = (now, floor, mine = NONE) => {
-	const kept = boxOrder(now, mine, floor)
-	const all = now.toys.map(t => look({t, c: t.colors[0]}, floor))
-	return tell(kept[0] ? 'box' : 'boxEmpty', {...(kept[0] || all[0]), kept, all, day: days(now)})
-}
-export const weeklyHtml = (now, mine = NONE, isNew = false) => {
-	const own = now.toys.filter(t => mine.box.some(key => key.startsWith(`${t.id}.`)))
-	const some = own[0] ? own : now.toys.filter(t => t.was !== t.now)
-	const more = {own: own[0], some: some[0], list: some.map(t => ({t})), day: days(now), mine, isNew}
-	return tell('weekly', {...now, ...now.track, ...more})
-}
-/** 저장값이 깨졌으면 아는 것만 남긴다 */
-export function load(toys) {
-	let o
-	try {
-		o = JSON.parse(localStorage.getItem('mureowa'))
-	} catch {}
-	const known = toys.flatMap(t => t.colors.map(c => keyOf({t, c})))
-	const kept = (key, ok) => (typeof o?.[key] === 'string' && ok(o[key]) ? o[key] : '')
-	return {
-		name: kept('name', v => v).slice(0, 12),
-		chew: kept('chew', v => Object.hasOwn(CHEW, v)),
-		kg: kept('kg', kgOk),
-		floor: kept('floor', v => Object.hasOwn(FLOORS, v)),
-		week: kept('week', v => /^\d{4}-\d\d-\d\d$/.test(v)),
-		box: known.filter(key => Array.isArray(o?.box) && o.box.includes(key))
-	}
-}
-export function save(mine, week) {
-	let told = T.unsaved
-	try {
-		localStorage.setItem('mureowa', JSON.stringify({...mine, week}))
-		told = T.saved
-	} catch {}
-	if ($('#save-note')) put('#save-note', told)
 }
