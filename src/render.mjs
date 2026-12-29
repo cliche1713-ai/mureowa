@@ -1,6 +1,6 @@
 // 화면의 글과 틀. 서버와 브라우저가 같은 함수를 쓴다
 import {FLOORS, dogHex, look} from './cam.mjs'
-import {nextThrow, score, secs, wild} from './card.mjs'
+import {PAINTS, nextThrow, score, secs, versus, wild} from './card.mjs'
 import {floorChips} from './shelf.mjs'
 import {dots, esc, josa, segment} from './util.mjs'
 
@@ -23,16 +23,26 @@ aria-label="개 눈과 사람 눈">${tile(t.shape, floor, c.hex, dogHex)}${tile(
 
 /* 2. 첫 화면. #say는 찾기 전에는 근거를, 찾으면 결과를 보인다 */
 export const hintOf = floor => `${{wood: '마루를', dry: '마른 풀을'}[floor] || '잔디를'} 톡톡 두드려 찾아보세요`
-/** 던질 때마다 새로 쓴다. 앞 게임의 결과가 남지 않는다 */
+/** 제목 아래 한 줄은 늘 지금 던진 것. dare는 친구가 보낸 자리, friend는 겨룰 초 */
+export const oneOf = ({t, c}, {dare, friend} = {}) => {
+	const what = `${t.name} ${c.name}`
+	if (dare) return `${friend ? `친구는 ${friend.toFixed(1)}초.` : '친구가 던진'} ${what}입니다`
+	if (PAINTS[c.id]) return `같은 모양에 비교용 ${c.name}만 입혔습니다`
+	if (`${t.id}.${c.id}` === 'kong-classic.red') return 'AI가 고른 빨간 장난감이 숨었습니다'
+	return `고른 ${josa(what, '가', '이')} 숨었습니다`
+}
 export const introHtml = ({t, c}, {all, dogs, toys, week}) => {
+	const n = `AI 답 ${all.total}편 중 <strong>${t.count}편</strong>(강아지 질문 ${t.dogs}편)에 나왔`
 	const top = t.count === Math.max(...toys.map(x => x.count))
-	const what = c.id[0] === '~' ? `${t.name} 모양에 색만 바꾼 비교용 ${c.name}` : `${t.name} ${c.name}`
+	const what = PAINTS[c.id]
+		? `지금은 ${t.name} 모양에 비교용 <strong>${josa(c.name, '를', '을')}</strong> 입혔습니다. 원제품인 ${josa(t.name, '는', '은')} ${n}습니다.`
+		: `숨은 것은 <strong>${t.name} ${c.name}</strong>. 반려동물 장난감 ${n}고, ${top
+			? `색을 확인한 ${toys.length}종 중 가장 잦습니다` : `${t.maker} 브랜드는 ${t.makers}편에 나왔습니다`}.`
 	return `<p class="live"><b class="badge">찾는 중</b> <span id="live">아직 두드리지 않았습니다</span></p>
 <p class="big">강아지 장난감 AI 답변 <span class="nb">${dogs.total}편 중</span></p>
 <ul class="fact"><li><strong>${dogs.colored}편</strong>색을 말한 답</li>
 <li class="key"><strong>${dogs.sight}편</strong>개가 잘 보는 색 설명</li></ul>
-<p>숨은 것은 <strong>${what}</strong>. 반려동물 장난감 AI 답변 ${all.total}편 중 <strong>${t.count}편</strong>(강아지
-질문 ${t.dogs}편)에 나왔고, ${top ? `색을 확인한 ${toys.length}종 중 가장 잦습니다` : `${t.maker} 브랜드는 ${t.makers}편에 나왔습니다`}.</p>
+<p>${what}</p>
 <p class="src">근거: ${genrank('e', t.genrank, `GenRank.com ${t.maker}`)} <span class="nb">${dots(week)} 측정 주</span></p>`
 }
 export function heroHtml({o, floor, h1, one, now}) {
@@ -79,8 +89,8 @@ const APPROX = `개 눈 색차는 사람의 적록 색각 변환식과 대표 �
 export function resultHtml({r, first, pair, floor, friend}, now, mine) {
 	const two = first ? [first, r] : [r]
 	const own = [...two].sort((a, b) => look(a, floor).dog - look(b, floor).dog)[0]
-	const beat = friend && r.ms && !first
-		? `<p>친구 기록은 ${friend}초. ${r.ms / 1000 < friend ? '친구보다 빨랐습니다' : '친구가 더 빨랐습니다'}.</p>` : ''
+	const won = versus(r, friend)
+	const beat = won && `<p>${won}.</p>`
 	const duos = two.map(o => duo(look(o, floor), first && `${o.c.name} <span class="nb">${score(o)}</span>`))
 	const next = nextThrow({r, first, pair}, floor).c.name
 	const press = (name, text, line) => `<button class="btn${line ? ' line' : ''}" data-${name}>${text}</button>`

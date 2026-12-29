@@ -3,7 +3,7 @@ import * as Box from './box.mjs'
 import {FLOORS, openCamera, ranked} from './cam.mjs'
 import {Yard, place} from './canvas.mjs'
 import {PAINTS, copy, nextThrow, readDare, say, score, sendDare, sound} from './card.mjs'
-import {hintOf, introHtml, resultHtml} from './render.mjs'
+import {hintOf, introHtml, oneOf, resultHtml} from './render.mjs'
 import {openRing} from './ring.mjs'
 import {HORIZON} from './scenery.mjs'
 import {boxHtml, listen, rows, todayOne} from './shelf.mjs'
@@ -90,7 +90,7 @@ function openYard({now, S, mine, toyOf}) {
 		}, TIME.hint)
 		hint(S.friend ? `친구의 기록은 ${S.friend}초` : hintOf(S.floor))
 	}
-	function throwToy(id, color, {at, first = null, pair = null, friend = 0} = {}) {
+	function throwToy(id, color, {at, first = null, pair = null, friend = 0, dare, keep} = {}) {
 		const t = toyOf(id) || now.toys[0]
 		const c = t.colors.find(c => c.id === color) || (Object.hasOwn(PAINTS, color) && PAINTS[color])
 		clearTimeout(late)
@@ -98,7 +98,7 @@ function openYard({now, S, mine, toyOf}) {
 		Object.assign(S, {r, first, pair, friend, phase: 'fly', marks: [], start: performance.now()})
 		yard.ariaLabel = `${FLOORS[S.floor].name} 위 ${josa(`${t.name} ${r.c.name}`, '를', '을')} 찾습니다. 톡 치거나, ` +
 			'화살표로 코를 옮기고 Enter로 뭅니다.'
-		if (friend) put('.one', `친구는 ${friend}초. 같은 자리에 던졌습니다`)
+		if (!keep) put('.one', oneOf(r, {dare, friend}))
 		$('#say').innerHTML = first
 			? `<p class="big">같은 모양 ${r.c.name}, 같은 거리</p>
 <p>${first.c.name}은 ${score(first)}. 이번에는 몇 초일까요?</p>`
@@ -259,7 +259,7 @@ async function start(boot) {
 	listen({mine, now, keep, list, onFloor})
 	const known = toyOf(dare.id)
 	const [id, color] = known ? [dare.id, dare.color] : [boot.toy, boot.color]
-	throwToy?.(id, color, {at: dare.at, friend: known ? dare.friend : 0})
+	throwToy?.(id, color, {at: dare.at, friend: known ? dare.friend : 0, dare: known, keep: !known})
 	refresh()
 	if ($('#ring')) openRing(toyOf('goughnuts-ring'))
 	if ($('#lens')) openCamera({mine, toyOf, demo, notice})

@@ -1,14 +1,23 @@
-// 기록과, 견줄 두 색을 정하는 일, 친구에게 보내는 도전장 /?c=…(같은 풀밭 같은 자리로 열린다).
-// 강아지 이름을 넣은 두 눈 비교 카드(PNG)는 src/snapshot.mjs가 그린다
+// 기록, 견줄 두 색, 친구에게 보내는 도전장 /?c=…(같은 자리로 열린다). 비교 카드(PNG)는 src/snapshot.mjs
 import {FLOORS, look} from './cam.mjs'
 import {$, dots, josa, rgb} from './util.mjs'
 
 /* 1. 기록: 걸린 시간과 헛짚은 횟수를 늘 함께 적는다 */
-export const secs = ms => `${(Math.max(100, ms) / 1000).toFixed(1)}초`
+const tenths = ms => Math.max(1, Math.round(ms / 100)) // 화면, 주소, 승패가 모두 이 0.1초 단위
+export const secs = ms => `${(tenths(ms) / 10).toFixed(1)}초`
 /** 연타: 1초 안에 네 번을 쳤거나, 세 번 이상을 평균 0.22초보다 촘촘히 쳤다. hits는 친 시각(ms) */
 export const wild = ({hits = []}) =>
 	hits.some((t, i) => hits[i + 3] - t <= 1000) ||
 	(hits.length > 2 && (hits.at(-1) - hits[0]) / (hits.length - 1) < 220)
+/** 눈으로 찾은 기록만 시간을 겨룬다 */
+export const fair = r => !!r.ms && !r.peeks && !wild(r)
+export function versus(r, friend) {
+	if (!friend || !fair(r)) return ''
+	const [his, gap] = [secs(friend * 1000), Math.round(friend * 10) - tenths(r.ms)]
+	const far = secs(Math.abs(gap) * 100)
+	if (!gap) return `친구와 같은 기록(${his})입니다`
+	return gap > 0 ? `친구(${his})보다 ${far} 빨랐습니다` : `친구가 ${far} 더 빨랐습니다`
+}
 export const score = r => {
 	if (!r.ms) return '정답을 봄'
 	const miss = r.taps > 1 ? `${r.taps - 1}번 헛짚음${wild(r) ? '(연타)' : ''}` : '한 번에 찾음'
@@ -32,9 +41,10 @@ export const nextThrow = ({r, first, pair}, floor) => {
 }
 
 /* 2. 도전장 /?c=장난감.색.바닥.x.y.기록(0.1초): 받은 사람도 같은 자리에서 시작한다 */
-export const dareUrl = ({t, c, x, y, ms}, floor, origin = location.origin) => {
+export const dareUrl = (r, floor, origin = location.origin) => {
+	const {t, c, x, y, ms} = r
 	const at = [x, y].map(v => Math.round(v * 100))
-	const best = ms && ms < 999000 ? [Math.round(parseFloat(secs(ms)) * 10)] : []
+	const best = fair(r) && ms < 999000 ? [tenths(ms)] : []
 	return `${origin}/?c=${[t.id, c.id, floor, ...at, ...best].join('.')}`
 }
 export function readDare(search) {
@@ -50,7 +60,8 @@ export function readDare(search) {
 }
 export function dareText(r, floor) {
 	const {human, dog, at, t, c} = look(r, floor)
-	const mine = r.ms ? `나는 ${secs(r.ms)} 걸렸어.` : '나는 못 찾고 정답을 봤어.'
+	const mine = fair(r) ? `나는 ${secs(r.ms)} 걸렸어.` : !r.ms ? '나는 못 찾고 정답을 봤어.'
+		: r.peeks ? '나는 사람 눈을 엿봤어.' : '나는 마구 두드려 찾았어.'
 	return `사람 눈엔 색 차이 ${human}, 강아지 눈 화면에선 ${dog}. ${at}에서 ${t.name} ${
 		josa(c.name, '를', '을')} 찾아봐. ${mine}`
 }

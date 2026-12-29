@@ -1,6 +1,5 @@
 // 개 눈높이의 풀밭과 고무 장난감을 코드로 그린다. 사진은 쓰지 않는다.
-// 장난감을 깎고, 앞을 가리는 풀잎을 세우고, 떨어지는 움직임과 두 눈이 바뀌는 순간을 그린다.
-// 여덟 겹 풀밭과 공원 나무의 붓질은 src/scenery.mjs의 meadow()에 있다
+// 풀밭과 나무의 붓질은 src/scenery.mjs의 meadow()에 있다
 import {FLOORS, toDog} from './cam.mjs'
 import {HORIZON, blade, clamp, leaf, meadow, near, oval, seeded} from './scenery.mjs'
 import {make, pen, rgb} from './util.mjs'
@@ -114,7 +113,7 @@ export function still(size, floor, toy) {
 	settle(p, toy, size / 2, size / 2, size * 0.16, floor)
 	return c
 }
-/** 풀밭 한 장면. 크기나 바닥이 바뀔 때만 두 눈의 바닥을 다시 그린다 */
+/** 풀밭 한 장면. 두 눈의 바닥은 크기나 바닥이 바뀔 때만 그린다 */
 export class Yard {
 	constructor(c) {
 		Object.assign(this, {c, x: c.getContext('2d')})
@@ -195,7 +194,7 @@ export class Yard {
 		x.fill(tip)
 	}
 }
-/** 던질 자리. 두 번째는 화면 한가운데를 축으로 맞은편, 같은 거리에 둔다. 가리는 풀도 똑같다 */
+/** 던질 자리. 두 번째는 맞은편, 같은 거리. 가리는 풀도 똑같다 */
 export function place(first) {
 	if (first) return {x: Math.abs(first.x - 0.5) > 0.1 ? 1 - first.x : first.x + 0.28, y: first.y}
 	const side = Math.random() < 0.5 ? 0.14 : 0.64

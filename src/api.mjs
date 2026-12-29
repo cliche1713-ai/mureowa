@@ -154,11 +154,11 @@ async function refresh(force, seed) {
 /* 5. 집계: 답 한 편(질문 하나 × AI 하나 × 측정 주 하나)을 한 번씩만 센다. 화면과 README의 모든 수 */
 const has = kind => a => a.colors.some(c => c.kind === kind)
 export const count = list => ({
-	total: list.length, // 2026.12.27 주까지 강아지 질문 5개의 답 359편, 전체 질문 6개의 답 431편
-	colored: list.filter(a => a.colors.length).length, // 색이나 시인성을 말함: 359편 중 52편
-	sight: list.filter(has('dogsight')).length, // 개가 잘 보는 색을 설명: 359편 중 0편, 전체에서 1편
-	grade: list.filter(has('grade')).length, // 색을 단단함과 함께 말함: 31편
-	wear: list.filter(has('wear')).length // 색을 치우거나 바꾸는 일과 함께 말함: 7편
+	total: list.length,
+	colored: list.filter(a => a.colors.length).length, // 색이나 시인성을 말함
+	sight: list.filter(has('dogsight')).length, // 개가 잘 보는 색을 설명
+	grade: list.filter(has('grade')).length, // 색을 단단함과 함께 말함
+	wear: list.filter(has('wear')).length // 색을 치우거나 바꾸는 일과 함께 말함
 })
 export const inWeek = (list, w) => list.filter(a => a.week === w)
 export function tally(db, official) {
@@ -167,7 +167,7 @@ export function tally(db, official) {
 	const questions = Object.entries(db.questions)
 		.map(([slug, q]) => ({slug, ...q, ...count(ANSWERS.filter(a => a.q === slug))}))
 		.sort((a, b) => b.dogOnly - a.dogOnly || b.colored - a.colored)
-	/* 주마다 물은 AI의 수가 다르다(11월 48편, 12월 36편). 편수 옆에 늘 그 주의 답 수를 적는다 */
+	/* 주마다 물은 AI의 수가 달라, 편수 옆에 그 주의 답 수를 적는다 */
 	const byWeek = db.weeks.map(w => {
 		const {total: all, sight: allSight} = count(inWeek(ANSWERS, w))
 		return {w, ...count(inWeek(DOGS, w)), all, allSight}
@@ -179,7 +179,7 @@ export function tally(db, official) {
 		const dogs = list.filter(a => DOGS.includes(a)).length
 		return {...t, count: list.length, dogs, makers, was, now}
 	})
-	/* 처음 던질 장난감: 색을 확인한 6종 중 전체 답에 가장 자주 나온 것(KONG 클래식 57편) */
+	/* 처음 던질 장난감: 색을 확인한 6종 중 전체 답에 가장 자주 나온 것 */
 	const lead = [...toys].sort((a, b) => b.count - a.count)[0]
 	const both = {all: count(ANSWERS), dogs: count(DOGS)}
 	return {ANSWERS, DOGS, before, week, questions, byWeek, toys, lead, ...both}

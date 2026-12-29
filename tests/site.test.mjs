@@ -185,7 +185,7 @@ test('첫 화면과 README의 수가 저장된 답과 같다', () => {
 	const hero = plain(home.doc.querySelector('#hero'))
 	const red = a => a.toys.includes('kong-classic')
 	assert.ok(hero.includes('색을 확인한 6종 중 가장 잦습니다'))
-	assert.ok(hero.includes(`AI 답변 ${all}편 중 ${count(red)}편(강아지 질문 ${count(isDog, red)}편)`))
+	assert.ok(hero.includes(`AI 답 ${all}편 중 ${count(red)}편(강아지 질문 ${count(isDog, red)}편)`))
 	assert.ok(!home.doc.querySelector('#made-for-phone'))
 	const all6 = now.toys.map(t => count(a => a.toys.includes(t.id)))
 	assert.equal(Math.max(...all6), count(red))

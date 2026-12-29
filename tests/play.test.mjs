@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as card from '../src/card.mjs'
 import {FLOORS, LENS, measure} from '../src/cam.mjs'
-import {hintOf, introHtml, resultHtml, verdict} from '../src/render.mjs'
+import {hintOf, introHtml, oneOf, resultHtml, verdict} from '../src/render.mjs'
 import {now} from '../src/site.mjs'
 import {rgb} from '../src/util.mjs'
 
@@ -85,4 +85,44 @@ test('연타는 친 횟수가 아니라 간격으로 가르고, 새로 던지면
 	assert.ok(intro.includes('GenRank.com KONG</a>') && intro.includes('측정 주') && !/duo|더 빨리/.test(intro))
 	assert.equal(hintOf('wood'), '마루를 톡톡 두드려 찾아보세요')
 	assert.equal(new Set(Object.keys(FLOORS).map(hintOf)).size, 3)
+})
+test('제목 아래 한 줄과 설명은 늘 지금 던진 것을 말한다', () => {
+	const toy = id => now.toys.find(t => t.id === id)
+	const t = toy('kong-classic')
+	const red = {t, c: t.colors[0]}
+	const blue = {t, c: card.nextThrow({r: red}, 'lawn').c}
+	const puppy = toy('kong-puppy')
+	assert.equal(oneOf(red), 'AI가 고른 빨간 장난감이 숨었습니다')
+	assert.equal(oneOf(blue), '같은 모양에 비교용 파랑만 입혔습니다')
+	assert.equal(oneOf({t, c: card.PAINTS['~red']}), '같은 모양에 비교용 빨강만 입혔습니다')
+	assert.equal(oneOf({t: puppy, c: puppy.colors[0]}), '고른 KONG 퍼피 하늘색이 숨었습니다')
+	assert.equal(oneOf(red, {dare: true, friend: 4}), '친구는 4.0초. KONG 클래식 빨강입니다')
+	assert.equal(oneOf(blue, {dare: true, friend: 0}), '친구가 던진 KONG 클래식 파랑입니다')
+	assert.equal(oneOf(red), 'AI가 고른 빨간 장난감이 숨었습니다')
+	const intro = introHtml(blue, now).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
+	assert.ok(intro.includes('지금은 KONG 클래식 모양에 비교용 파랑을 입혔습니다. 원제품인 KONG 클래식은 ' +
+		`AI 답 ${now.all.total}편 중 ${t.count}편(강아지 질문 ${t.dogs}편)에 나왔습니다.`), intro)
+})
+test('도전장은 눈으로 찾은 기록만 겨루고, 화면에 보이는 0.1초로 가른다', () => {
+	const [t] = now.toys
+	const r = {t, c: t.colors[0], x: 0.3, y: 0.55, ms: 4600, taps: 1, hits: [4600], peeks: 0}
+	const foul = [{peeks: 1}, {taps: 4, hits: [0, 200, 400, 600]}, {ms: 0}]
+	const url = more => card.dareUrl({...r, ...more}, 'lawn', '')
+	assert.equal(url({}), '/?c=kong-classic.red.lawn.30.55.46')
+	for (const more of foul) {
+		assert.equal(url(more), '/?c=kong-classic.red.lawn.30.55')
+		assert.equal(card.readDare(url(more).slice(1)).friend, 0)
+	}
+	const told = (more, friend) => resultHtml({r: {...r, ...more}, first: null, floor: 'lawn', friend}, now, {name: ''})
+	for (const ms of [4551, 4600, 4649]) assert.match(told({ms}, 4.6), /친구와 같은 기록\(4\.6초\)입니다/)
+	assert.match(told({ms: 4100}, 4.6), /친구\(4\.6초\)보다 0\.5초 빨랐습니다/)
+	assert.match(told({ms: 4700}, 4.6), /친구가 0\.1초 더 빨랐습니다/)
+	for (const more of foul) assert.ok(!/친구와|친구\(|친구가/.test(told(more, 4.6)))
+	assert.ok(!/친구와|친구\(|친구가/.test(told({}, 0)))
+	/* 보이는 초, 주소의 초, 승패가 어느 밀리초에서도 갈라지지 않는다 */
+	for (let ms = 50; ms < 9000; ms += 7) {
+		const {friend} = card.readDare(url({ms}).slice(1))
+		assert.equal(`${friend.toFixed(1)}초`, card.secs(ms))
+		assert.match(card.versus({...r, ms}, friend), /같은 기록/)
+	}
 })
