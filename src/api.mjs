@@ -1,4 +1,4 @@
-// GenRank.com API v2의 답을 받아 data/genrank_toys.json에 쌓는다. 화면의 편수, 인용, 장난감이 여기서 나온다
+// GenRank.com API v2의 답을 받아 web/data/genrank_toys.json에 쌓는다. 화면의 편수, 인용, 장난감이 여기서 나온다
 import fs from 'node:fs'
 
 const BASE = 'https://www.genrank.com/api/v2'
@@ -51,8 +51,8 @@ async function latestAnswers(week) {
 	})
 }
 
-/* 2. 색 문장 뽑기: 규칙은 data/color_rules.json에 있고, 새로 짓는 문장은 없다 */
-export const read = file => JSON.parse(fs.readFileSync(`data/${file}.json`, 'utf8'))
+/* 2. 색 문장 뽑기: 규칙은 web/data/color_rules.json에 있고, 새로 짓는 문장은 없다 */
+export const read = file => JSON.parse(fs.readFileSync(`web/data/${file}.json`, 'utf8'))
 const {color, words, kinds, tidy} = read('color_rules')
 export const uniq = list => [...new Set(list)]
 export const re = rule => new RegExp(rule, 'i')
@@ -77,7 +77,8 @@ export function colorSentences(text) {
 	const [[kind, dogsight]] = RULES
 	const joined = sentences(plain.replace(/\s*\n(?![\s]*[-*•|#\d])\s*/g, ' '))
 	/* “이 공은 노란색입니다. 강아지도 쉽게 구별할 수 있어요.”처럼 두 문장에 나눠 말한 것 */
-	const pairs = joined.flatMap((s, i) => (NAMED.test(s) && NEXT.test(joined[i + 1]) ? `${s} ${joined[i + 1]}` : []))
+	const pairs = joined.flatMap((s, i) => 
+		NAMED.test(s) && NEXT.test(joined[i + 1]) ? `${s} ${joined[i + 1]}` : [])
 	const split = [...joined.filter(s => s.length > 8 && dogsight.test(s)), ...pairs]
 	return [...out, ...split.map(s => ({kind, quote: s.slice(0, 170)}))]
 }
@@ -119,8 +120,8 @@ export function ingest(store, {question, responses}, toys, {week, replace} = {})
 
 /* 4. 저장: 다 쓴 뒤에 이름을 바꿔, 끊겨도 지난 자료가 남는다 */
 const write = (file, data) => {
-	fs.writeFileSync(`data/${file}.new`, `${JSON.stringify(data, null, 1)}\n`)
-	fs.renameSync(`data/${file}.new`, `data/${file}.json`)
+	fs.writeFileSync(`web/data/${file}.new`, `${JSON.stringify(data, null, 1)}\n`)
+	fs.renameSync(`web/data/${file}.new`, `web/data/${file}.json`)
 }
 /** 새 주가 나왔을 때만 받아 더한다(증분). 실패하면 지난 자료를 두고 까닭을 status.json에 적는다 */
 async function refresh(force, seed) {

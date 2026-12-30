@@ -1,7 +1,10 @@
 // 개 눈에 가까운 색, 바닥과의 색 차이(ΔE), 두 눈을 반반 보여 주는 카메라
-import {still} from './canvas.mjs'
-import {INK, camCard} from './snapshot.mjs'
-import {$, $$, hex, make, pen, put, rgb} from './util.mjs'
+import {drawToy} from './render.mjs'
+import {still} from './scene.mjs'
+import {$, $$, INK, camCard, make, pen, put, sound} from './share.mjs'
+
+export const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+export const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
 
 /* 1. 개는 원뿔세포가 두 가지다(Neitz 외 1989). 개 전용 공개 변환식을 찾지 못해
    사람의 적록 색각 변환식을 빌린다(Machado 외 2009, 녹색형 1.0) */
@@ -212,4 +215,40 @@ export function openCamera({mine, toyOf, demo, notice}) {
 	addEventListener('pagehide', stop)
 	document.addEventListener('visibilitychange', () => document.hidden && stop())
 	if (demo === 'nocam') refuse()
+}
+/* 4. 물어뜯는 링: 네 번 물면 드러나는 빨간 속이 개 눈에도 보이는지 묻는다 */
+export function openRing({colors, core}) {
+	const canvas = $('#ring')
+	const R = {}
+	const set = more => {
+		const {bites, asked, color, dog} = Object.assign(R, more)
+		const over = bites > 3
+		$('#bite').hidden = over
+		$('#ring-q').hidden = !over || asked
+		$('#ring-flip').hidden = !asked
+		put('#ring-eye', dog ? '강아지 눈' : '사람 눈')
+		const d = Math.round(deltaE(...[color.hex[0], core].map(h => dogRgb(rgb(h)))))
+		put('#ring-say', asked
+			? `드러나 있습니다. 개 눈 화면에서는 ${color.name} 겉과 색차 ΔE ${d}입니다. 거둘 때는 사람이 봅니다.`
+			: over ? '많이 뜯겼습니다. 지금 빨간 속이 드러났을까요?'
+				: `링을 네 번 물어뜯어 보세요. ${bites}번 물었습니다.`)
+		const [x, w, h] = [pen(canvas), canvas.width, canvas.height]
+		x.fillStyle = '#e9e4d2'
+		x.fillRect(0, 0, w, h)
+		drawToy(x, {shape: 'ring', colors: color.hex, core, bite: bites}, w / 2, h / 2, h * 0.34)
+		if (dog) toDog(x, w, h)
+	}
+	const fresh = () => {
+		const {value} = $('input[name=ringc]:checked')
+		set({color: colors.find(c => c.id === value), bites: 0, dog: true, asked: false})
+	}
+	canvas.onclick = $('#bite').onclick = () => {
+		if (R.bites > 3) return
+		set({bites: R.bites + 1})
+		sound('bite')
+	}
+	for (const b of $$('[data-seen]')) b.onclick = () => set({asked: true, dog: false})
+	$('#ring-flip').onclick = () => set({dog: !R.dog})
+	for (const input of $$('input[name=ringc]')) input.onchange = fresh
+	fresh()
 }

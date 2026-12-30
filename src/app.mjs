@@ -1,14 +1,10 @@
-// 첫 화면을 움직인다: 안 될 때의 안내, 열자마자 던지는 잔디밭 찾기, 고른 대로 바뀌는 목록과 상자
-import * as Box from './box.mjs'
-import {FLOORS, openCamera, ranked} from './cam.mjs'
-import {Yard, place} from './canvas.mjs'
-import {PAINTS, copy, nextThrow, readDare, say, score, sendDare, sound} from './card.mjs'
-import {hintOf, introHtml, oneOf, resultHtml} from './render.mjs'
-import {openRing} from './ring.mjs'
-import {HORIZON} from './scenery.mjs'
-import {boxHtml, listen, rows, todayOne} from './shelf.mjs'
-import {sendCard} from './snapshot.mjs'
-import {$, $$, dots, josa, put} from './util.mjs'
+// 첫 화면을 움직인다: 안 될 때의 안내, 풀밭 찾기, 목록과 상자
+import {FLOORS, openCamera, openRing, ranked} from './cam.mjs'
+import {dots, introHtml, josa, rows, weeklyHtml} from './links.mjs'
+import {boxHtml, hintOf, oneOf, resultHtml, todayOne} from './render.mjs'
+import {HORIZON, Yard, clamp, place} from './scene.mjs'
+import {$, $$, PAINTS, copy, listen, load, nextThrow, put, readDare, save, say, score, sendCard,
+	sendDare, sound} from './share.mjs'
 
 /* 1. 안 될 때 화면에 뜨는 안내. /?demo=empty, slow, api, nocam으로 직접 본다 */
 export const NOTICE = {
@@ -16,9 +12,9 @@ export const NOTICE = {
 	empty: () => ['찾는 장난감이 없습니다', '색을 확인한 목록에 없는 이름입니다. 카메라로 비춰 보세요.'],
 	// 느린 응답: 3초를 넘기면
 	slow: () => ['연결이 느립니다', '지금 보이는 답은 쓸 수 있고, 새 측정이 나왔는지 확인하는 중입니다.'],
-	// API 오류: 저장한 마지막 주를 보인다
+	// API 오류: 저장한 주를 보인다
 	api: day => ['GenRank.com의 새 답을 받지 못했습니다', `${day} 측정 주에 저장한 답을 보여 드립니다.`],
-	// 카메라 권한이 꺼졌거나 없다
+	// 카메라 거부
 	nocam: () => ['카메라를 켤 수 없습니다', '권한이 꺼져 있거나 카메라가 없습니다. 사진을 골라도 됩니다.'],
 	offline: day => ['새 측정을 확인하지 못했습니다', `지금은 ${day} 측정 주의 저장된 답입니다.`],
 	lost: () => ['장난감 자료를 읽지 못했습니다', '<a href="">다시 읽기</a>']
@@ -50,7 +46,7 @@ async function checkNew(boot, demo) {
 		const {week, ok} = await patient(late.then(read))
 		if (demo === 'api' || !ok) notice('api', day)
 		if (week <= boot.week || sessionStorage.getItem(week)) return
-		sessionStorage.setItem(week, '1') // 한 번만 새로 읽는다
+		sessionStorage.setItem(week, '1')
 		location.reload()
 	} catch {
 		notice('offline', day)
@@ -67,7 +63,7 @@ function openYard({now, S, mine, toyOf}) {
 	const view = new Yard(yard)
 	let [raf, late] = [0, 0]
 	const ask = () => (raf ||= requestAnimationFrame(paint))
-	const since = (t, start, ms) => (calm ? 1 : Math.min(1, Math.max(0, t - start) / ms))
+	const since = (t, start, ms) => (calm ? 1 : clamp((t - start) / ms, 0, 1))
 	function paint(t) {
 		raf = 0
 		const fly = S.phase === 'fly' ? since(t, S.start, TIME.fly) : 1
@@ -96,9 +92,9 @@ function openYard({now, S, mine, toyOf}) {
 		clearTimeout(late)
 		const r = {t, c: c || t.colors[0], ...(at || place(first)), taps: 0, hits: [], peeks: 0, ms: 0}
 		Object.assign(S, {r, first, pair, friend, phase: 'fly', marks: [], start: performance.now()})
-		yard.ariaLabel = `${FLOORS[S.floor].name} 위 ${josa(`${t.name} ${r.c.name}`, '를', '을')} 찾습니다. 톡 치거나, ` +
-			'화살표로 코를 옮기고 Enter로 뭅니다.'
-		if (!keep) put('.one', oneOf(r, {dare, friend}))
+		yard.ariaLabel = `${FLOORS[S.floor].name} 위 ${josa(`${t.name} ${r.c.name}`, '를', '을')} 찾습니다. ` +
+			'톡 치거나, 화살표로 코를 옮기고 Enter로 뭅니다.'
+		if (!keep) put('.one', oneOf(r, {dare, friend, lead: now.lead}))
 		$('#say').innerHTML = first
 			? `<p class="big">같은 모양 ${r.c.name}, 같은 거리</p>
 <p>${first.c.name}은 ${score(first)}. 이번에는 몇 초일까요?</p>`
@@ -108,7 +104,6 @@ function openYard({now, S, mine, toyOf}) {
 		turn('dog')
 		hint('던졌습니다')
 	}
-	/** 찾은 자리에서부터 다른 눈의 색이 원으로 퍼진다 */
 	function turn(to, sweep) {
 		Object.assign(S, {eye: to, turned: sweep ? performance.now() : -1e4})
 		const [human, done] = [to === 'human', S.phase === 'done']
@@ -164,8 +159,8 @@ function openYard({now, S, mine, toyOf}) {
 		e.preventDefault()
 		const n = (S.nose ||= {x: 0.5, y: 0.6})
 		if (!step) return tap(n.x, n.y)
-		n.x = Math.min(0.96, Math.max(0.04, n.x + step[0] * 0.05))
-		n.y = Math.min(0.94, Math.max(HORIZON + 0.04, n.y + step[1] * 0.05))
+		n.x = clamp(n.x + step[0] * 0.05, 0.04, 0.96)
+		n.y = clamp(n.y + step[1] * 0.05, HORIZON + 0.04, 0.94)
 		ask()
 	}
 	/* 엿보기: 누르고 있는 동안만 사람 눈 */
@@ -183,7 +178,7 @@ function openYard({now, S, mine, toyOf}) {
 	eye.onclick = () => {
 		if (S.phase === 'done') return turn(S.eye === 'human' ? 'dog' : 'human', true)
 		if (held) return (held = 0)
-		peek(true) // 화면 낭독기는 누르고 있을 수 없다
+		peek(true) // 화면 낭독기용
 		setTimeout(() => peek(false), 1500)
 	}
 	give.onclick = () => S.phase === 'look' && done(false)
@@ -191,12 +186,12 @@ function openYard({now, S, mine, toyOf}) {
 	return throwToy
 }
 
-/* 3. 시작: 친구가 보낸 자리나 지난번 바닥에 바로 던진다 */
+/* 3. 시작: 친구가 보낸 자리나 지난번 바닥에 던진다 */
 async function start(boot) {
 	const demo = new URLSearchParams(location.search).get('demo')
 	const read = cache => json(boot.data, 12000, cache)
 	const now = await patient(read().catch(() => read('reload')))
-	const mine = Box.load(now.toys)
+	const mine = load(now.toys)
 	const isNew = !!mine.week && mine.week < now.week
 	const toyOf = id => now.toys.find(t => t.id === id)
 	const dare = readDare(location.search)
@@ -215,7 +210,7 @@ async function start(boot) {
 		fill('#today-one', todayOne(now, S.floor, mine))
 		if (mine.box[0] && $('#today-one')) $('#today-one').hidden = false
 		fill('#today', boxHtml(now, S.floor, mine))
-		fill('#weekly', Box.weeklyHtml(now, mine, isNew))
+		fill('#weekly', weeklyHtml(now, mine, isNew))
 		for (const i of $$('input[name^=floor]')) i.checked = i.value === S.floor
 	}
 	function fetchToy(key, how) {
@@ -225,10 +220,9 @@ async function start(boot) {
 		throwToy(...key.split('.'), how)
 	}
 	const keep = more => {
-		Box.save(Object.assign(mine, more), now.week)
+		save(Object.assign(mine, more), now.week)
 		refresh()
 	}
-	/* data-<이름> 단추 */
 	const PRESS = {
 		again() {
 			const {c, ...how} = nextThrow(S, S.floor)
@@ -252,14 +246,16 @@ async function start(boot) {
 	const onFloor = floor => {
 		S.floor = floor
 		if (!throwToy) return
-		/* 비교하던 중이면 실제로 파는 색으로 새로 던진다 */
+		/* 비교하던 중이면 파는 색으로 새로 던진다 */
 		const {t, c} = S.r
 		throwToy(t.id, ((S.pair || [c]).find(one => !(one.id in PAINTS)) || c).id)
 	}
 	listen({mine, now, keep, list, onFloor})
 	const known = toyOf(dare.id)
 	const [id, color] = known ? [dare.id, dare.color] : [boot.toy, boot.color]
-	throwToy?.(id, color, {at: dare.at, friend: known ? dare.friend : 0, dare: known, keep: !known})
+	/* 자리까지 적힌 주소만 친구의 도전장이다. 목록에서 고른 것은 자리가 없다 */
+	const {at, friend} = known ? dare : {}
+	throwToy?.(id, color, {at, friend, dare: !!at, keep: !known})
 	refresh()
 	if ($('#ring')) openRing(toyOf('goughnuts-ring'))
 	if ($('#lens')) openCamera({mine, toyOf, demo, notice})

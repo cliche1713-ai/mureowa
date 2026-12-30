@@ -1,11 +1,16 @@
 // 찾은 뒤의 화면과 카메라 재기를 본다
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import test from 'node:test'
-import * as card from '../src/card.mjs'
-import {FLOORS, LENS, measure} from '../src/cam.mjs'
-import {hintOf, introHtml, oneOf, resultHtml, verdict} from '../src/render.mjs'
-import {now} from '../src/site.mjs'
-import {rgb} from '../src/util.mjs'
+import {FLOORS, LENS, look, measure, rgb} from '../src/cam.mjs'
+import {introHtml, tint} from '../src/links.mjs'
+import {hintOf, oneOf, resultHtml, verdict} from '../src/render.mjs'
+import {home} from '../src/pages.mjs'
+import * as card from '../src/share.mjs'
+import * as T from '../src/site.mjs'
+import {synced} from '../tools/build.mjs'
+
+const {now} = T
 
 test('카메라는 반사광 한 점이 아니라 네모 안 색의 가운데 무리를 잰다', () => {
 	const data = new Uint8ClampedArray(LENS * LENS * 4)
@@ -92,13 +97,14 @@ test('제목 아래 한 줄과 설명은 늘 지금 던진 것을 말한다', ()
 	const red = {t, c: t.colors[0]}
 	const blue = {t, c: card.nextThrow({r: red}, 'lawn').c}
 	const puppy = toy('kong-puppy')
-	assert.equal(oneOf(red), 'AI가 고른 빨간 장난감이 숨었습니다')
+	const lead = 'kong-classic.red'
+	assert.equal(oneOf(red, {lead}), 'AI가 고른 빨간 장난감이 숨었습니다')
+	assert.equal(oneOf(red, {lead: 'kong-extreme.black'}), '고른 KONG 클래식 빨강이 숨었습니다')
 	assert.equal(oneOf(blue), '같은 모양에 비교용 파랑만 입혔습니다')
 	assert.equal(oneOf({t, c: card.PAINTS['~red']}), '같은 모양에 비교용 빨강만 입혔습니다')
 	assert.equal(oneOf({t: puppy, c: puppy.colors[0]}), '고른 KONG 퍼피 하늘색이 숨었습니다')
 	assert.equal(oneOf(red, {dare: true, friend: 4}), '친구는 4.0초. KONG 클래식 빨강입니다')
 	assert.equal(oneOf(blue, {dare: true, friend: 0}), '친구가 던진 KONG 클래식 파랑입니다')
-	assert.equal(oneOf(red), 'AI가 고른 빨간 장난감이 숨었습니다')
 	const intro = introHtml(blue, now).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
 	assert.ok(intro.includes('지금은 KONG 클래식 모양에 비교용 파랑을 입혔습니다. 원제품인 KONG 클래식은 ' +
 		`AI 답 ${now.all.total}편 중 ${t.count}편(강아지 질문 ${t.dogs}편)에 나왔습니다.`), intro)
@@ -124,5 +130,35 @@ test('도전장은 눈으로 찾은 기록만 겨루고, 화면에 보이는 0.1
 		const {friend} = card.readDare(url({ms}).slice(1))
 		assert.equal(`${friend.toFixed(1)}초`, card.secs(ms))
 		assert.match(card.versus({...r, ms}, friend), /같은 기록/)
+	}
+})
+
+test('가장 자주 나온 장난감이 검정으로 바뀌면 첫 화면, 설명, README의 색도 바뀐다', () => {
+	const t = now.toys.find(t => t.id === 'kong-extreme')
+	const lead = look({t, c: t.colors[0]}, 'lawn')
+	assert.equal(tint(lead.c), '검정')
+	const page = home(lead)
+	const [head] = page.body().match(/<div class="head">[^]*?<\/div>/)
+	assert.match(head, /AI가 고른 검정 장난감이 숨었습니다/)
+	assert.deepEqual(page.boot, {toy: 'kong-extreme', color: 'black'})
+	assert.ok(![head, page.desc, page.og.line].join().includes('빨'))
+	const text = synced(fs.readFileSync('README.md', 'utf8'), {...T, LEAD: lead})
+	assert.match(text, /가장 자주 등장한 검정\n {2}KONG 익스트림\(/)
+	assert.match(home().body(), new RegExp(`AI가 고른 ${tint(T.LEAD.c)} 장난감이`))
+})
+test('견줄 상대로만 나온 장난감에는 그 문장을 붙이지 않는다', () => {
+	const toy = id => now.toys.find(t => t.id === id)
+	const says = (id, text) => T.shortQuote(toy(id), [{...T.ANSWERS.at(-1), say: {[id]: text}}])
+	const hard = '특징: 일반 빨간색 콩 제품보다 훨씬 단단한 검은색 특수 천연 고무로 제작되어 쉽게 찢어지지 않습니다.'
+	assert.equal(says('kong-classic', hard), undefined)
+	assert.equal(says('kong-classic', '일반 빨간 콩 대신 검은색 콩이 낫습니다.'), undefined)
+	const both = '콩(KONG) 익스트림: 일반 빨간 콩보다 검은색 고무 배합이 더 단단합니다.'
+	assert.equal(says('kong-classic', both), undefined)
+	assert.equal(says('kong-extreme', both).color, 'black')
+	assert.equal(says('kong-classic', '일반 빨간색 콩은 물에 뜹니다.').color, 'red')
+	for (const {toy: id, color, text} of now.picks) {
+		const {match} = T.official.toys.find(t => t.id === id)
+		assert.match(T.subject(text), new RegExp(match, 'i'))
+		assert.ok(!color || toy(id).colors.some(c => c.id === color), text)
 	}
 })

@@ -1,0 +1,13 @@
+<svg hidden><style>symbol { overflow: visible } .shade { fill: #000; fill-opacity: .22 }
+.shine { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 2.6; stroke-linecap: round }</style><symbol id="t-kong"><g transform="rotate(9)">
+<path d="M-14-13H16V9H-14Z"/><ellipse cx="-13" rx="11" ry="18"/><ellipse cx="5" rx="9.5" ry="13.5"/>
+<ellipse cx="19" rx="7.5" ry="9.5"/><path class="shade" d="M-24 2A11 18 0 0 0-3 8 9.5 13.5 0 0 0 13 7 7.5 9.5 0 0 0 26.5 2
+Q0 7-24 2Z"/><ellipse cx="23.5" rx="1.8" ry="4" fill="#000" fill-opacity=".5"/>
+<path class="shine" d="M-18-9q2-4 5-4M1-7q2-3 4-3M16-4q1-2 3-2"/></g></symbol>
+<symbol id="t-ball"><circle r="19"/><path d="M-18-7Q0-1 18-8L19 3Q0 9-19 4Z" fill="var(--b,currentColor)"/>
+<path class="shade" d="M-18 5A19 19 0 0 0 18 5Q0 14-18 5Z"/><path class="shine" d="M-10-12q3-3 8-3"/></symbol>
+<symbol id="t-bone"><g transform="rotate(-12)"><path d="M-17-6H17V6H-17Z"/><circle cx="-18" cy="-6"
+r="8"/><circle cx="-18" cy="6" r="8"/><circle cx="18" cy="-6" r="8"/><circle cx="18" cy="6" r="8"/>
+<path class="shine" d="M-9-3H9"/></g></symbol>
+<symbol id="t-ring"><path fill-rule="evenodd" d="M-25 0a25 18 0 1 0 50 0a25 18 0 1 0-50 0Z
+M-13 0a13 8 0 1 0 26 0a13 8 0 1 0-26 0Z"/><path class="shine" d="M-18-6Q-12-12-2-13"/></symbol></svg>

@@ -1,48 +1,35 @@
-/* 폭 320px 휴대폰이 기본값이고, 넓어지면 변수와 칸 수만 바꾼다.
-   색은 셋: 마른 풀 종이, 먹, 파랑. 모두 개 눈 화면에 남는다 */
-:root {
-  --paper: #f3edd2;
-  --light: #fbf8ea;
-  --ink: #25230f;
-  --soft: #5a5534;
-  --line: #cdc394;
-  --blue: #174a96;
-  --title: Jua, Plex, sans-serif;
-  --text: Plex, "Apple SD Gothic Neo", sans-serif;
-  --h1: 26px;
-  --h2: 25px;
-  --side: 16px;
-  --gap: 44px;
-  --tap: 48px;
-  --pair: 104px;
-  /* 제목, 풀밭, 바닥 네 칸이 스크롤 없이 한 화면에 */
-  --yard: clamp(280px, calc(100svh - 340px), 560px);
-  --floors: 1fr 1fr;
+/* 본문 Plex는 IBM Plex Sans KR 한글·숫자 서브셋 */
+@font-face { font-family: Jua; font-display: swap; src: url(/f/jua.woff2?v) }
+@font-face { font-family: Plex; font-display: swap; src: url(/f/plex-400.woff2?v) }
+@font-face {
+  font-family: Plex; font-weight: 600; font-display: swap; src: url(/f/plex-600.woff2?v)
 }
-/* 360px: 바닥 네 칸이 한 줄 */
+/* 폭 320px 휴대폰에서 시작해 넓혀 간다.
+   1. 색 셋(마른 풀 종이, 먹, 파랑)은 개 눈 화면에도 남는 색. 그라데이션, 유리 상자, 색 띠 카드 없음 */
+:root {
+  --paper: #f3edd2; --light: #fbf8ea; --line: #cdc394; --ink: #25230f; --soft: #5a5534;
+  --blue: #174a96;
+  --title: Jua, Plex, sans-serif; --text: Plex, "Apple SD Gothic Neo", sans-serif;
+  --h1: 26px; --h2: 25px; --side: 16px; --gap: 44px; --pair: 104px;
+  --tap: 48px; /* 한 손 엄지로 누르는 높이 */
+  /* 제목, 풀밭, 바닥 네 칸이 스크롤 없이 한 화면에 */
+  --yard: clamp(280px, calc(100svh - 340px), 560px); --floors: 1fr 1fr;
+}
+/* 360~414px: 바닥 네 칸이 한 줄 */
 @media (min-width: 360px) {
   :root { --h1: 30px; --h2: 27px; --side: 20px; --pair: 120px; --floors: repeat(4, 1fr) }
 }
-/* 700px: 태블릿. 표가 펴지고 목록이 한 줄 */
 @media (min-width: 700px) {
   :root { --h1: 38px; --h2: 34px; --side: 32px; --gap: 68px; --pair: 136px }
 }
 
-@font-face { font-family: Jua; font-display: swap; src: url(/f/jua.woff2?v) }
-@font-face { font-family: Plex; font-display: swap; src: url(/f/plex-400.woff2?v) }
-@font-face { font-family: Plex; font-weight: 600; font-display: swap; src: url(/f/plex-600.woff2?v) }
-
-/* 바탕과 글 */
+/* 2. 글: 본문 17px, 줄 간격 1.6, 가장 작은 글자 15px. */
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 html { scroll-behavior: smooth }
 body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 17px/1.6 var(--text);
-  word-break: keep-all;
-  overflow-wrap: break-word;
+  margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--text);
+  word-break: keep-all; overflow-wrap: break-word;
 }
 h1, h2, h3, p, ul, figure, blockquote { margin: 0; padding: 0; list-style: none }
 h1, h2, .big, .mark { font: 400 var(--h1)/1.24 var(--title); text-wrap: balance }
@@ -50,9 +37,7 @@ h2 { font-size: var(--h2) }
 .big { font-size: 24px }
 h3 { font-size: 18px; line-height: 1.4 }
 .wrap {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding-inline: max(var(--side), env(safe-area-inset-left));
+  max-width: 1160px; margin: 0 auto; padding-inline: max(var(--side), env(safe-area-inset-left));
 }
 section { padding-block: var(--gap) 8px }
 .src, .weekly, .eyes, footer { font-size: 15px; line-height: 1.55 }
@@ -65,25 +50,16 @@ a, .link, summary { color: var(--blue); text-underline-offset: 3px }
 
 .top { display: flex; align-items: center; justify-content: space-between; min-height: 52px }
 .top a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 clamp(4px, 2vw, 12px);
-  color: var(--ink);
-  font-size: 16px;
-  text-decoration: none;
+  padding: 0 clamp(4px, 2vw, 12px); color: var(--ink); font-size: 16px; text-decoration: none;
 }
 .top .mark { padding: 0; font-size: 22px }
 
-/* 첫 화면: 풀밭이 폭을 다 쓰고, 찾으면 결과가 풀밭 바로 아래로 온다 */
+/* 3. 첫 화면: 풀밭이 폭을 다 쓰고, 찾으면 결과가 바로 아래로 온다 */
 #hero { display: flex; flex-direction: column }
 .head { padding-bottom: 12px }
 .yard {
-  position: relative;
-  height: var(--yard);
-  margin-inline: calc(-1 * var(--side));
-  overflow: hidden;
-  background: #6d632d;
+  position: relative; height: var(--yard); margin-inline: calc(-1 * var(--side));
+  overflow: hidden; background: #6d632d;
 }
 canvas { display: block; touch-action: manipulation }
 .yard canvas { width: 100%; height: 100% }
@@ -95,35 +71,26 @@ canvas { display: block; touch-action: manipulation }
 .done .walk { padding-top: 24px }
 .eyes, .hint, .cap, .skip { position: absolute }
 .eyes, .hint, .weekly, .punch, footer, :checked + span, [data-pre][aria-pressed=true] {
-  background: var(--ink);
-  color: var(--light);
+  background: var(--ink); color: var(--light);
 }
 .eyes { left: 0; top: 0; padding: 4px 10px }
 .r { left: auto; right: 0 }
 .demo { left: 50%; transform: translateX(-50%); background: var(--light); color: var(--ink) }
 .yard .eyes { left: var(--side); top: 14px }
-.hint { left: var(--side); top: 51px; max-width: 88%; padding: 8px 14px; font: 400 19px/1.3 var(--title) }
-/* 엿보기와 정답은 구석의 작은 캡슐 */
+.hint {
+  left: var(--side); top: 51px; max-width: 88%; padding: 8px 14px; font: 400 19px/1.3 var(--title);
+}
 .cap {
-  right: 12px;
-  bottom: 12px;
-  min-height: var(--tap);
-  padding: 0 16px;
-  border: 0;
-  border-radius: 24px;
-  background: rgba(37, 35, 15, .8);
-  color: var(--light);
-  font-size: 15px;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+  right: 12px; bottom: 12px; min-height: var(--tap); padding: 0 16px; border: 0;
+  border-radius: 24px; background: rgba(37, 35, 15, .8); color: var(--light); font-size: 15px;
+  touch-action: none; user-select: none; -webkit-user-select: none;
 }
 #give { right: auto; left: 12px }
 
-/* 찾은 뒤: 숫자 둘 → 발견 한 문장 → 누를 것 */
-.duo, .fact, .pre { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+/* 4. 찾은 뒤: 숫자 둘 → 발견 한 문장 → 누를 것 */
+.duo, .fact, .pre, .card { display: grid; grid: auto / 1fr 1fr; gap: 8px }
 .duo { margin-top: 8px }
-.duo li { display: grid; grid-template-columns: 54px 1fr; background: var(--light) }
+.duo li { display: grid; grid: auto / 54px 1fr; background: var(--light) }
 .duo p { padding: 7px 0 7px 9px; font-size: 15px; line-height: 1.35 }
 .duo strong, .fact strong { display: block; font: 400 27px/1.2 var(--title) }
 .say h3 { margin-top: 12px }
@@ -135,61 +102,49 @@ canvas { display: block; touch-action: manipulation }
 .verdict { margin-top: 6px; font-weight: 600; line-height: 1.45 }
 .punch { padding: 12px 16px 14px; font-size: 17px; line-height: 1.5 }
 .punch strong { font: 400 26px/1 var(--title) }
-.shine { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 2.6; stroke-linecap: round }
-symbol { overflow: visible }
-.shade { fill: #000; fill-opacity: .22 }
 .tile { display: block; fill: currentColor; width: 100%; height: 100%; min-height: 56px }
 
-/* 누르는 것: 높이 48px부터. 채운 파랑은 화면마다 다음에 할 일 하나뿐 */
+/* 5. 누르는 것: 채운 파랑은 화면마다 다음에 할 일 하나뿐 */
 button, input, select { font: inherit; color: inherit; cursor: pointer }
-.btn, .link, .chips span, .idx a, .ask-table th a:first-child {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
+.btn, .link, .top a, .chips span, .idx a, .ask-table th a:first-child {
+  display: inline-flex; align-items: center; min-height: var(--tap);
 }
 .btn {
-  justify-content: center;
-  padding: 8px 18px;
-  border: 2px solid var(--blue);
-  background: var(--blue);
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
+  justify-content: center; padding: 8px 18px; border: 2px solid var(--blue);
+  background: var(--blue); color: #fff; font-weight: 600; text-decoration: none;
 }
 .btn.line { background: none; color: var(--blue) }
 .btn.sm { padding: 6px 14px; border-width: 1.5px; font-size: 16px }
 .link { padding: 0; border: 0; background: none; font-size: 16px; text-decoration: underline }
 .go, .chips, .opt-b, .weekly ul, .badges { display: flex; flex-wrap: wrap; gap: 8px }
 .say .go .btn { flex: 1 1 240px }
-.card { display: grid; grid-template-columns: 1fr 1.1fr; gap: 8px; margin-bottom: 12px }
+.card { grid: auto / 1fr 1.1fr; margin-bottom: 12px }
 .chips label, .file, .ringbox, .lensbox { position: relative }
-.chips input, .file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0 }
+.chips input, .file input {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0;
+}
 .chips span { justify-content: center; width: 100%; padding: 0 15px; border: 1.5px solid }
-.floors { display: grid; grid-template-columns: var(--floors); gap: 6px; max-width: 560px }
+.floors { display: grid; grid: auto / var(--floors); gap: 6px; max-width: 560px }
 .floors span { padding: 0 2px; font-size: 16px }
 select, [type=number], [type=search], [data-name], #link {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--tap);
-  padding: 0 10px;
-  border: 1.5px solid var(--ink);
-  border-radius: 0;
-  background: var(--light);
-  font-size: 16px;
+  width: 100%; min-width: 0; min-height: var(--tap); padding: 0 10px;
+  border: 1.5px solid var(--ink); border-radius: 0; background: var(--light); font-size: 16px;
 }
 .pre button { min-height: var(--tap); border: 1.5px solid; background: none; font-size: 16px }
 :focus-visible, .file:focus-within, input:focus-visible + span { outline: 3px solid var(--blue) }
 
-/* 장난감 목록: 그림 | 이름과 배지 | 할 일. 상자 대신 선 하나로 나눈다 */
-.ask { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; max-width: 760px }
+/* 6. 장난감 목록: 상자 대신 선 하나 */
+.ask { display: grid; grid: auto / 1.25fr 1fr 1fr; gap: 6px; max-width: 760px }
 .opts { border-top: 2px solid var(--ink) }
 .opts li, .picks li, .mine li, .idx li, th, td { border-bottom: 1px solid var(--line) }
 .opts li, .picks li { padding: 16px 0 }
-.opt { display: grid; grid-template-columns: var(--pair) 1fr; gap: 10px 14px }
+.opt { display: grid; grid: auto / var(--pair) 1fr; gap: 10px 14px }
 .pair { display: flex; flex: none; width: var(--pair); height: 64px }
 td .pair { width: 96px; height: 48px }
 .badges { gap: 2px 10px; align-items: center; margin-top: 4px; font-size: 16px }
-.badges b, .badge { padding: 1px 8px; border: 1.5px solid var(--blue); color: var(--blue); white-space: nowrap }
+.badges b, .badge {
+  padding: 1px 8px; border: 1.5px solid var(--blue); color: var(--blue); white-space: nowrap;
+}
 .badges .lv2, .badge { background: var(--blue); color: #fff }
 .badges .lv0 { border-color: var(--ink); color: var(--ink) }
 .facts { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 4px }
@@ -198,18 +153,93 @@ td .pair { width: 96px; height: 48px }
 .opt-b details[open] { flex-basis: 100% }
 .opt-b .src * { margin-right: 10px }
 summary { padding: 11px 0; font-size: 16px; font-weight: 600; cursor: pointer }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
 
+/* 7. 질문표: 699px까지는 질문 한 줄, 막대 하나, 숫자 네 칸의 격자로 바뀐다 */
+table {
+  width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums;
+}
+caption { padding-bottom: 10px; text-align: left }
+th, td { padding: 10px 8px 10px 0; text-align: left }
+thead th { border-bottom: 2px solid var(--ink) }
+.bar i {
+  display: flex; width: 100%; min-width: 120px; height: 12px; margin-bottom: 2px;
+  background: var(--line);
+}
+.bar b { background: var(--ink) }
+.bar .blue { background: var(--blue) }
+.sum { background: var(--light) }
+@media (max-width: 699px) {
+  .ask-table thead { position: absolute; clip-path: inset(50%) }
+  .ask-table tbody { display: block; border-top: 2px solid var(--ink) }
+  .ask-table tr {
+    display: grid; grid: auto / 1fr 1.3fr .8fr .7fr; gap: 0 8px; padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ask-table th, .ask-table td { padding: 0; border: 0; font-size: 18px }
+  .ask-table th, .ask-table .bar { grid-column: 1 / -1 }
+  .ask-table th { font-size: 17px }
+  .ask-table .sum { padding-inline: 10px }
+  .ask-table td::before { content: "색 언급"; display: block; color: var(--soft); font-size: 15px }
+  .ask-table td:nth-of-type(3)::before { content: "개 눈 설명" }
+  .ask-table td:nth-of-type(4)::before { content: "단단함" }
+  .ask-table td:nth-of-type(5)::before { content: "교체" }
+  .ask-table .bar {
+    display: grid; grid: auto / 1fr auto; gap: 10px; align-items: center;
+    margin-bottom: 6px; font-size: 16px;
+  }
+  .ask-table .bar::before { display: none }
+}
+
+/* 8. 반반 카메라: 손잡이가 경계 위에 있다 */
+.lensbox, .ringbox, .mybox, .pre { max-width: 560px }
+.two canvas, .field, figure img { width: 100%; height: auto }
+[type=range] {
+  position: absolute; inset: auto 0 10px; width: 100%; height: var(--tap); margin: 0;
+  appearance: none; background: none;
+}
+::-webkit-slider-thumb {
+  appearance: none; width: 48px; height: 48px; border: 3px solid var(--ink); border-radius: 50%;
+  background: var(--light) url(/knob.svg);
+}
+::-moz-range-thumb { width: 42px; height: 42px; border: 3px solid; background: var(--light) }
+
+.skip { left: -999px }
+.skip:focus { left: 0; z-index: 9 }
+
+.two, .mybox, .picks, .idx, .who { display: grid; gap: 14px }
+.go + .src { margin-top: 10px }
+.note { padding: 12px 16px; outline: 1.5px solid; background: var(--light) }
+.weekly .wrap { padding-block: 16px }
+.weekly { margin-top: 32px }
+.weekly ul { gap: 4px 22px }
+.weekly a, .weekly .src, footer a { color: var(--light) }
+.weekly li a, .crumb a, footer a { display: inline-block; padding: 8px 10px 8px 0 }
+.idx { grid: auto / 1fr 1fr }
+figure img[alt]:not(.field) { max-width: 390px }
+.picks .btn { margin-top: 10px }
+li > blockquote { margin: 0 }
+.mine li {
+  display: grid; grid: auto / 1fr auto; align-items: center; gap: 12px; padding: 6px 0;
+}
+.mine .src { display: block }
+footer { margin-top: 56px; padding-block: 26px 40px }
+
+.how h2 { margin-top: var(--gap) }
+
+/* 9. 태블릿 */
 @media (min-width: 700px) {
-  .opt { grid-template-columns: var(--pair) 1fr auto; align-items: center }
+  .opt { grid: auto / var(--pair) 1fr auto; align-items: center }
   .opt-b { grid-column: auto; max-width: 380px }
   .yard { height: 460px }
+  .who, .picks { grid: auto / 1fr 1fr; gap: 12px 36px }
 }
-/* 960px: 왼쪽은 풀밭과 바닥, 오른쪽은 찾는 까닭과 결과 */
+/* 10. PC: 왼쪽은 풀밭과 바닥, 오른쪽은 찾는 까닭과 결과 */
 @media (min-width: 960px) {
   #hero {
-    display: grid;
-    grid-template: "head head" auto "yard say" auto "walk cam" 1fr / minmax(0, 1.3fr) minmax(0, 1fr);
-    column-gap: 36px;
+    display: grid; column-gap: 36px;
+    grid-template: "head head" auto "yard say" auto "walk cam" 1fr
+      / minmax(0, 1.3fr) minmax(0, 1fr);
   }
   .head { grid-area: head }
   .yard { grid-area: yard; margin: 0 }
@@ -217,6 +247,6 @@ summary { padding: 11px 0; font-size: 16px; font-weight: 600; cursor: pointer }
   .say { grid-area: say; padding: 0 }
   .tocam { grid-area: cam; align-self: start; margin-top: 42px }
   #state { grid-column: 1 / -1 }
-  .two { grid-template-columns: minmax(0, 520px) 1fr; gap: 44px; align-items: start }
+  .two { grid: auto / minmax(0, 520px) 1fr; gap: 44px; align-items: start }
+  .idx, .picks { grid: auto / repeat(3, 1fr) }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
