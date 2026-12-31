@@ -1,18 +1,19 @@
-// 첫 화면을 움직인다: 안 될 때의 안내, 풀밭 찾기, 목록과 상자
-import {FLOORS, openCamera, openRing, ranked} from './cam.mjs'
-import {dots, introHtml, josa, rows, weeklyHtml} from './links.mjs'
-import {boxHtml, hintOf, oneOf, resultHtml, todayOne} from './render.mjs'
-import {HORIZON, Yard, clamp, place} from './scene.mjs'
+// 첫 화면: 안 될 때의 안내, 풀밭 찾기, 목록과 상자
+import {HORIZON} from './canvas.mjs'
+import {dots, floorChips, introHtml, weeklyHtml} from './links.mjs'
+import {aimOf, boxHtml, hintOf, oneOf, resultHtml, rows, secondHtml, todayOne} from './render.mjs'
 import {$, $$, PAINTS, copy, listen, load, nextThrow, put, readDare, save, say, score, sendCard,
 	sendDare, sound} from './share.mjs'
+import {FLOORS, openCamera, ranked} from './vision.mjs'
+import {Yard, calm, openRing, place} from './yard.mjs'
 
 /* 1. 안 될 때 화면에 뜨는 안내. /?demo=empty, slow, api, nocam으로 직접 본다 */
 export const NOTICE = {
 	// 빈 결과
 	empty: () => ['찾는 장난감이 없습니다', '색을 확인한 목록에 없는 이름입니다. 카메라로 비춰 보세요.'],
-	// 느린 응답: 3초를 넘기면
+	// 느린 응답(3초)
 	slow: () => ['연결이 느립니다', '지금 보이는 답은 쓸 수 있고, 새 측정이 나왔는지 확인하는 중입니다.'],
-	// API 오류: 저장한 주를 보인다
+	// API 오류
 	api: day => ['GenRank.com의 새 답을 받지 못했습니다', `${day} 측정 주에 저장한 답을 보여 드립니다.`],
 	// 카메라 거부
 	nocam: () => ['카메라를 켤 수 없습니다', '권한이 꺼져 있거나 카메라가 없습니다. 사진을 골라도 됩니다.'],
@@ -53,29 +54,26 @@ async function checkNew(boot, demo) {
 	}
 }
 
-/* 2. 잔디밭. S.phase는 fly(날아옴), look(찾는 중), done */
-const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+/* 2. 풀밭 찾기. S.phase는 fly(날아옴), look(찾는 중), done. 그리기는 src/yard.mjs */
 const behavior = calm ? 'auto' : 'smooth'
-const TIME = {fly: 760, rest: 600, sweep: 450, mark: 900, hint: 8000}
 const hint = text => put('.hint', text)
 function openYard({now, S, mine, toyOf}) {
-	const [yard, eye, give] = ['#yard', '#eye', '#give'].map($)
-	const view = new Yard(yard)
-	let [raf, late] = [0, 0]
-	const ask = () => (raf ||= requestAnimationFrame(paint))
-	const since = (t, start, ms) => (calm ? 1 : clamp((t - start) / ms, 0, 1))
-	function paint(t) {
-		raf = 0
-		const fly = S.phase === 'fly' ? since(t, S.start, TIME.fly) : 1
-		const rest = S.phase === 'look' ? 1 - since(t, S.start, TIME.rest) : 0
-		const sweep = since(t, S.turned, TIME.sweep)
-		S.marks = S.marks.filter(m => (m.a = 1 - (t - m.t) / TIME.mark) > 0)
-		const {x, y, t: toy, c} = S.r
-		const nose = S.phase === 'look' && S.nose
-		const drawn = {shape: toy.shape, colors: c.hex, x, y}
-		view.draw(S.eye, drawn, {fly, rest, sweep, nose, marks: S.marks})
-		if (S.phase === 'fly' && fly >= 1) land()
-		if (S.phase === 'fly' || rest || sweep < 1 || S.marks.length) ask()
+	const [yard, give] = [$('#yard'), $('#give')]
+	const view = new Yard(S, {land, tap})
+	let late = 0
+	function throwToy(id, color, {at, first = null, pair = null, friend = 0, dare, keep} = {}) {
+		const t = toyOf(id) || now.toys[0]
+		const c = t.colors.find(c => c.id === color) || (Object.hasOwn(PAINTS, color) && PAINTS[color])
+		clearTimeout(late)
+		const r = {t, c: c || t.colors[0], ...(at || place(first)), taps: 0, hits: [], peeks: 0, ms: 0}
+		Object.assign(S, {r, first, pair, friend, phase: 'fly', marks: [], start: performance.now()})
+		yard.ariaLabel = aimOf(r, S.floor)
+		if (!keep) put('.one', oneOf(r, {dare, friend, lead: now.lead}))
+		$('#say').innerHTML = first ? secondHtml(r, first) : introHtml(r, now)
+		$('#hero').classList.remove('done')
+		give.hidden = true
+		view.turn('dog')
+		hint('던졌습니다')
 	}
 	function land() {
 		Object.assign(S, {phase: 'look', start: performance.now()})
@@ -83,39 +81,8 @@ function openYard({now, S, mine, toyOf}) {
 		late = setTimeout(() => {
 			give.hidden = S.phase !== 'look'
 			if (S.phase === 'look') hint('못 찾겠으면 정답을 봐도 됩니다')
-		}, TIME.hint)
+		}, 8000)
 		hint(S.friend ? `친구의 기록은 ${S.friend}초` : hintOf(S.floor))
-	}
-	function throwToy(id, color, {at, first = null, pair = null, friend = 0, dare, keep} = {}) {
-		const t = toyOf(id) || now.toys[0]
-		const c = t.colors.find(c => c.id === color) || (Object.hasOwn(PAINTS, color) && PAINTS[color])
-		clearTimeout(late)
-		const r = {t, c: c || t.colors[0], ...(at || place(first)), taps: 0, hits: [], peeks: 0, ms: 0}
-		Object.assign(S, {r, first, pair, friend, phase: 'fly', marks: [], start: performance.now()})
-		yard.ariaLabel = `${FLOORS[S.floor].name} 위 ${josa(`${t.name} ${r.c.name}`, '를', '을')} 찾습니다. ` +
-			'톡 치거나, 화살표로 코를 옮기고 Enter로 뭅니다.'
-		if (!keep) put('.one', oneOf(r, {dare, friend, lead: now.lead}))
-		$('#say').innerHTML = first
-			? `<p class="big">같은 모양 ${r.c.name}, 같은 거리</p>
-<p>${first.c.name}은 ${score(first)}. 이번에는 몇 초일까요?</p>`
-			: introHtml(r, now)
-		$('#hero').classList.remove('done')
-		give.hidden = true
-		turn('dog')
-		hint('던졌습니다')
-	}
-	function turn(to, sweep) {
-		Object.assign(S, {eye: to, turned: sweep ? performance.now() : -1e4})
-		const [human, done] = [to === 'human', S.phase === 'done']
-		eye.ariaPressed = human
-		eye.textContent = !done ? '꾹 눌러 사람 눈 엿보기' : human ? '강아지 눈으로 보기' : '사람 눈으로 보기'
-		put('.yard .eyes', human ? '사람 눈' : '강아지 눈')
-		fit()
-	}
-	function fit() {
-		const {width, height} = yard.parentElement.getBoundingClientRect()
-		if (width) view.set(width, height, S.floor)
-		ask()
 	}
 	function tap(x, y) {
 		if (S.phase === 'fly' || y < HORIZON) return
@@ -123,7 +90,7 @@ function openYard({now, S, mine, toyOf}) {
 		S.marks.push({x, y, t: performance.now(), turn: (Math.random() - 0.5) * 0.9})
 		sound('rustle', 0.8 + Math.random() * 0.4)
 		navigator.vibrate?.(9)
-		ask()
+		view.ask()
 		if (S.phase === 'done') return
 		r.taps++
 		r.hits.push(performance.now())
@@ -138,7 +105,7 @@ function openYard({now, S, mine, toyOf}) {
 		if (found) r.ms = performance.now() - S.start
 		S.phase = 'done'
 		give.hidden = true
-		turn('human', true)
+		view.turn('human', true) // 찾은 자리에서 사람 눈의 색이 퍼진다
 		hint(found ? score(r) : '여기 있었습니다')
 		if (found) navigator.vibrate?.([14, 40, 22]), sound('found')
 		$('#hero').classList.add('done')
@@ -146,43 +113,7 @@ function openYard({now, S, mine, toyOf}) {
 		$('#say').innerHTML = resultHtml(S, now, mine)
 		$(S.first ? '#say .duo' : '#say .go').scrollIntoView({behavior, block: 'nearest'})
 	}
-	yard.onpointerdown = e => {
-		const b = yard.getBoundingClientRect()
-		S.nose = null
-		tap((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height)
-	}
-	const STEP = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}
-	const press = e => e.key === 'Enter' || e.key === ' '
-	yard.onkeydown = e => {
-		const step = STEP[e.key]
-		if (!step && !press(e)) return
-		e.preventDefault()
-		const n = (S.nose ||= {x: 0.5, y: 0.6})
-		if (!step) return tap(n.x, n.y)
-		n.x = clamp(n.x + step[0] * 0.05, 0.04, 0.96)
-		n.y = clamp(n.y + step[1] * 0.05, HORIZON + 0.04, 0.94)
-		ask()
-	}
-	/* 엿보기: 누르고 있는 동안만 사람 눈 */
-	let held = 0
-	const peek = on => {
-		if (S.phase === 'done' || on === (S.eye === 'human')) return
-		if (on) held = S.r.peeks++ || 1
-		turn(on ? 'human' : 'dog')
-	}
-	eye.onpointerdown = () => peek(true)
-	eye.onkeydown = e => press(e) && peek(true)
-	for (const off of ['pointerup', 'pointercancel', 'pointerleave', 'blur', 'keyup'])
-		eye.addEventListener(off, () => peek(false))
-	eye.oncontextmenu = e => e.preventDefault()
-	eye.onclick = () => {
-		if (S.phase === 'done') return turn(S.eye === 'human' ? 'dog' : 'human', true)
-		if (held) return (held = 0)
-		peek(true) // 화면 낭독기용
-		setTimeout(() => peek(false), 1500)
-	}
 	give.onclick = () => S.phase === 'look' && done(false)
-	new ResizeObserver(fit).observe(yard.parentElement)
 	return throwToy
 }
 
@@ -253,12 +184,14 @@ async function start(boot) {
 	listen({mine, now, keep, list, onFloor})
 	const known = toyOf(dare.id)
 	const [id, color] = known ? [dare.id, dare.color] : [boot.toy, boot.color]
-	/* 자리까지 적힌 주소만 친구의 도전장이다. 목록에서 고른 것은 자리가 없다 */
+	/* 자리까지 적힌 주소만 친구의 도전장이다 */
 	const {at, friend} = known ? dare : {}
 	throwToy?.(id, color, {at, friend, dare: !!at, keep: !known})
+	for (const at of $$('[data-floors]')) at.outerHTML = floorChips(S.floor, at.dataset.floors)
 	refresh()
-	if ($('#ring')) openRing(toyOf('goughnuts-ring'))
-	if ($('#lens')) openCamera({mine, toyOf, demo, notice})
+	if ($('#chew-test')) openRing(toyOf('goughnuts-ring'))
+	if ($('#cam')) openCamera({mine, toyOf, demo, notice})
+	document.getElementById(location.hash.slice(1))?.scrollIntoView()
 	if (demo === 'empty' && $('#find')) {
 		$('#find').value = '없는 장난감'
 		list()

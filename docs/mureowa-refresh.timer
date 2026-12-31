@@ -1,0 +1,9 @@
+# 서버의 systemd 타이머. 같은 이름의 .service가
+# npm run refresh && WEB_ROOT=/var/www/mureowa npm run deploy
+[Unit]
+Description=mureowa: 매일 새 측정 확인
+[Timer]
+OnCalendar=*-*-* 06:35 Asia/Seoul
+Persistent=true
+[Install]
+WantedBy=timers.target

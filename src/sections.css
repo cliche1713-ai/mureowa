@@ -1,0 +1,61 @@
+/* 글 아래로 이어지는 구역. src/design.css의 색과 치수를 그대로 쓴다 */
+/* 1. 질문표: 699px까지는 질문 한 줄, 막대 하나, 숫자 네 칸의 격자로 바뀐다 */
+table {
+  width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums;
+}
+caption { padding-bottom: 10px; text-align: left }
+th, td { padding: 10px 8px 10px 0; text-align: left }
+thead th { border-bottom: 2px solid }
+.bar i {
+  display: flex; min-width: 120px; height: 12px; margin-bottom: 2px; background: var(--line);
+}
+.bar b { background: var(--ink) }
+.bar .blue { background: var(--blue) }
+@media (max-width: 699px) {
+  .ask-table thead { position: absolute; clip-path: inset(50%) }
+  .ask-table tbody { display: block; border-top: 2px solid }
+  .ask-table tr {
+    display: grid; grid: auto / 1fr 1.3fr .8fr .7fr; gap: 0 8px; padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ask-table .sum { padding-inline: 10px }
+  .ask-table th, .ask-table td { padding: 0; border: 0; font-size: 18px }
+  .ask-table th, .ask-table .bar { grid-column: 1 / -1; font-size: 17px }
+  .bar ~ td::before { content: "색 언급"; display: block; color: var(--soft); font-size: 15px }
+  .bar ~ td ~ td::before { content: "개 눈 설명" }
+  .bar ~ td ~ td ~ td::before { content: "단단함" }
+  .bar ~ td ~ td ~ td ~ td::before { content: "교체" }
+  .ask-table .bar {
+    display: grid; grid: auto / 1fr auto; gap: 10px; align-items: center;
+    margin-bottom: 6px; font-size: 16px;
+  }
+}
+
+/* 2. 반반 카메라: 손잡이가 경계 위에 있다 */
+.two canvas, .field, figure img { width: 100%; height: auto }
+[type=range] {
+  position: absolute; inset: auto 0 10px; width: 100%; height: var(--tap); margin: 0;
+  appearance: none; background: none;
+}
+::-webkit-slider-thumb {
+  appearance: none; width: 48px; height: 48px; border: 3px solid var(--ink); border-radius: 50%;
+  background: var(--light) url(/knob.svg);
+}
+::-moz-range-thumb { width: 42px; height: 42px; border: 3px solid; background: var(--light) }
+
+/* 3. 주간 소식, 상자, 끝 */
+.weekly { margin-top: 32px }
+.weekly .wrap { padding-block: 16px }
+.weekly ul { gap: 4px 22px }
+.weekly li span { display: block }
+.weekly a, .weekly .src, footer a { color: var(--light) }
+.weekly li a, .crumb a, footer a { display: inline-block; padding: 8px 10px 8px 0 }
+figure img[alt]:not(.field) { max-width: 390px }
+.picks .btn { margin-top: 10px }
+li > blockquote, .who blockquote { margin: 0 }
+.mine li {
+  display: grid; grid: auto / 1fr auto; align-items: center; gap: 12px; padding: 6px 0;
+}
+.mine .src { display: block }
+footer { margin-top: 56px; padding-block: 26px 40px }
+.how h2 { margin-top: var(--gap) }

@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import {FLOORS, LENS, look, measure, rgb} from '../src/cam.mjs'
+import {QUESTIONS, emptyStore, ingest} from '../src/api.mjs'
 import {introHtml, tint} from '../src/links.mjs'
 import {hintOf, oneOf, resultHtml, verdict} from '../src/render.mjs'
 import {home} from '../src/pages.mjs'
 import * as card from '../src/share.mjs'
 import * as T from '../src/site.mjs'
+import {FLOORS, LENS, look, measure, rgb} from '../src/vision.mjs'
 import {synced} from '../tools/build.mjs'
 
 const {now} = T
@@ -160,5 +161,29 @@ test('견줄 상대로만 나온 장난감에는 그 문장을 붙이지 않는�
 		const {match} = T.official.toys.find(t => t.id === id)
 		assert.match(T.subject(text), new RegExp(match, 'i'))
 		assert.ok(!color || toy(id).colors.some(c => c.id === color), text)
+	}
+})
+test('대표 인용도 견줄 상대로만 나온 장난감에는 붙이지 않는다', () => {
+	const quote = (id, text) => {
+		const [store, week] = [emptyStore(), '2027-01-03']
+		const answer = {status: 'ok', week_start: week, model_id: 'a/b', response_text: text}
+		ingest(store, {question: {slug: QUESTIONS[0], text: '강아지'}, responses: [answer]}, T.official.toys, {week})
+		assert.ok(store.answers[0].toys.includes(id), `${id}: ${text}`)
+		return T.best(T.official.toys.find(t => t.id === id), store.answers)?.text
+	}
+	const short = (id, text) =>
+		T.shortQuote(now.toys.find(t => t.id === id), [{...T.ANSWERS.at(-1), say: {[id]: text}}])
+	for (const than of [' 대신', ' 대신에', ' 대신에는', ' 대신엔', '에 비해', '에 비해서는', '에 비해선', '보다도', '보다는', '보단']) {
+		const other = `클래식한 빨간색 고무 콩${than} 검은색 콩을 추천합니다.`
+		assert.equal(quote('kong-classic', other), undefined, other)
+		assert.equal(short('kong-classic', other), undefined, other)
+		assert.equal(quote('kong-extreme', other), other)
+		assert.equal(short('kong-extreme', other).color, 'black', other)
+	}
+	const alone = '클래식한 빨간색 고무 콩을 가장 먼저 추천합니다.'
+	assert.equal(quote('kong-classic', alone), alone)
+	for (const t of now.toys) {
+		const {match, pick = '$^'} = T.official.toys.find(o => o.id === t.id)
+		assert.ok(new RegExp(`${match}|${pick}`, 'i').test(T.subject(t.quote.text)), t.quote.text)
 	}
 })

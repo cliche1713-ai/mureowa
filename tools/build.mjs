@@ -6,6 +6,7 @@ import path from 'node:path'
 import subsetFont from 'subset-font'
 import {change, dots, tint} from '../src/links.mjs'
 import {writeSite} from '../src/pages.mjs'
+import {CODE, STYLE, codeText, version} from '../src/shell.mjs'
 import * as T from '../src/site.mjs'
 import {serve} from './serve.mjs'
 
@@ -31,12 +32,11 @@ const FONTS = {jua: 'Jua-Regular', 'plex-400': `${PLEX}-Regular`, 'plex-600': `$
 async function build(out = 'dist') {
 	fs.rmSync(out, {recursive: true, force: true}) // 목록에서 빠진 이름의 옛 쪽을 남기지 않는다
 	const {htmls, write} = writeSite(out)
-	const {CODE, STYLE, arts, codeText, version} = T
 	for (const [file, code] of CODE) write(`js/${version}/${file}`, code) // 판마다 다른 폴더
 	const now = JSON.stringify(T.now)
-	for (const [file, data] of [...arts, ['style.css', STYLE], [T.nowFile, now]]) write(file, data)
+	for (const [file, data] of [...T.arts, ['style.css', STYLE], [T.nowFile, now]]) write(file, data)
 	const copy = (from, to) => fs.cpSync(from, path.join(out, to), {recursive: true})
-	for (const f of ['icon.svg', 'knob.svg']) copy(`web/assets/${f}`, f)
+	for (const f of ['icon.svg', 'knob.svg', 'toys.svg']) copy(`web/assets/${f}`, f)
 	copy('web/assets/sound', 'sound')
 	copy('web/phone', 'phone')
 	for (const f of ['status', 'genrank_toys', 'official_toys', 'color_rules'])

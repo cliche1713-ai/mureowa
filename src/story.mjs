@@ -1,32 +1,39 @@
 // 쪽마다의 본문. 주소와 제목은 src/pages.mjs가 정하고, 긴 해설은 web/data/how.json에 있다
 import {inWeek, read} from './api.mjs'
 import {NOTICE} from './app.mjs'
-import {FLOORS, look, ranked} from './cam.mjs'
 import * as R from './links.mjs'
 import {boxPart, oneOf, pair} from './render.mjs'
+import {cameraHtml, heroHtml} from './shell.mjs'
 import * as T from './site.mjs'
+import {FLOORS, look, ranked} from './vision.mjs'
 
 const {all, dogs, week, toys, now, questions, brands} = T
-const {asked, back, cameraHtml, field, finding, list, log, part, table} = T
+const {asked, back, field, finding, list, log, part, table} = T
 const {change, colorsHtml, dots, esc, genrank, josa, quoted, source, tidy} = R
 const first = T.db.weeks[0]
 const HOW = read('how')
 /* 1. 첫 화면과 장난감·바닥 쪽 */
-const hero = (o, floor, h1, one) => T.heroHtml({o, floor, h1, one, now})
+const hero = (o, floor, h1, one) => heroHtml({o, floor, h1, one, now})
 const picked = () => part('이번 주 AI의 말을 골라 던지기', `<ul class="picks">${list(now.picks, q => `<li>${
 	quoted(q, 1)}
 <button class="btn sm line" data-pick="${now.picks.indexOf(q)}">${
 	toys.find(t => t.id === q.toy).name} 던지기</button></li>`)}</ul>`, 'week')
+/** 물어뜯는 링. 움직임은 src/yard.mjs의 openRing() */
+const ringHtml = (t, week) => `<section class="wrap" id="chew-test">
+<h2>빨간 속이 보이면 바꾸라는데, 누가 보나요</h2>
+<div class="two"></div>
+<p class="src">근거: ${genrank('e', t.genrank, `GenRank.com ${t.maker}`)} ${
+	dots(week)} 측정 주</p></section>`
 export const homeBody = (lead = T.LEAD) => [
 	hero(lead, 'lawn', '지금 당신은 강아지입니다', oneOf(lead, {lead: lead.key})),
 	`<div class="weekly"><div class="wrap"><div id="weekly">${R.weeklyHtml(now)}</div>${
 		source(week)}</div></div>`,
-	finding(), cameraHtml(), colorsHtml(toys, week), boxPart(now),
-	now.picks[0] ? picked() : '', R.ringHtml(toys.find(t => t.core), week)
+	finding(true), cameraHtml(), colorsHtml(toys, week), boxPart(now),
+	now.picks[0] ? picked() : '', ringHtml(toys.find(t => t.core), week)
 ].join('\n')
 export const floorBody = (floor, o) =>
 	hero(o, floor, `${o.at}에서 튀는 색`, `가장 묻히는 ${o.t.name} ${o.c.name}부터 찾아보세요`) +
-	colorsHtml(toys, week, floor) + cameraHtml() + boxPart(now, floor)
+	colorsHtml(toys, week, floor) + cameraHtml() + boxPart(now)
 const record = answers => {
 	const names = l => [...new Set(l.map(T.by))].join(', ')
 	const rows = T.byWeek.map(({w, all}) => ({w, all, L: inWeek(answers, w)})).filter(r => r.L.length)
@@ -103,16 +110,6 @@ ${said[0] ? log(said) : ''}${record(e.L)}${source(week, genrank('e', e.slug, e.n
 	!kin && near ? ` 같은 제조사에서 색을 확인한 것: ${near}` : ''}</p></div>
 ${cameraHtml()}`
 }
-const links = list => `<ul>${list.map(([url, name]) => `<li><a href="${url}">${
-	name}</a></li>`).join('')}</ul>`
-export const index = () => `<section class="wrap" id="index"><h2>장난감, 브랜드, 바닥마다 보기</h2><div
-class="idx">
-<div><h3>장난감</h3>${links(toys.map(t => [`/b/${t.id}/`, t.name]))}</div>
-<div><h3>브랜드</h3>${links([...brands.slice(0, 5).map(e => [e.url, esc(e.name)]),
-	['/c/products-pets-toys/', `이름 ${brands.length}개, 튀는 색부터`]])}</div>
-<div><h3>바닥과 질문</h3>${links([...Object.entries(FLOORS).map(([key, f]) => [`/floor/${
-	key}/`, f.name]),
-	['/q/', `질문 ${questions.length}개`]])}</div></div>${source(week)}</section>`
 /* 3. 발견, 방법, 없는 쪽 */
 export const foundBody = () => {
 	const next = new Date(Date.parse(week) + 7 * 864e5).toISOString().slice(0, 10)

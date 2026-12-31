@@ -1,7 +1,7 @@
 // 기록과 견줄 두 색, 친구에게 보내는 도전장 /?c=…(같은 자리로 열린다), 두 눈 비교 카드(PNG), 상자 저장
-import {CHEW, FLOORS, keyOf, level, look, rgb, toDog} from './cam.mjs'
-import {dots, josa, kgOk} from './links.mjs'
-import {still} from './scene.mjs'
+import {dots, josa} from './links.mjs'
+import {CHEW, FLOORS, keyOf, level, look, rgb, toDog} from './vision.mjs'
+import {still} from './yard.mjs'
 /* 1. 기록: 걸린 시간과 헛짚은 횟수를 늘 함께 적는다 */
 const tenths = ms => Math.max(1, Math.round(ms / 100)) // 화면, 주소, 승패가 모두 이 0.1초 단위
 export const secs = ms => `${(tenths(ms) / 10).toFixed(1)}초`
@@ -52,9 +52,8 @@ export function readDare(search) {
 	/* 전에 보낸 주소 ?t=장난감.색&at=바닥.x.y&s=초 */
 	const old = [q.get('t'), q.get('at') || q.get('floor'), q.get('s') && Math.round(q.get('s') * 10)]
 	const [id, color, floor, x, y, s] = (q.get('c') || old.filter(Boolean).join('.')).split('.')
-	const within = (v, min, max) => Math.min(max, Math.max(min, v / 100))
 	const ok = /^\d{1,2}$/.test(x) && /^\d{1,2}$/.test(y)
-	const at = ok ? {x: within(x, 0.08, 0.92), y: within(y, 0.36, 0.88)} : null
+	const at = ok ? {x: clamp(x / 100, 0.08, 0.92), y: clamp(y / 100, 0.36, 0.88)} : null
 	const friend = ok && /^\d{1,4}$/.test(s) && +s ? s / 10 : 0
 	return {id, color, floor: FLOORS[floor]?.color ? floor : '', at, friend}
 }
@@ -165,6 +164,7 @@ export function camCard({clean, gap, name}, owner) {
 	})
 }
 /* 5. 우리 개 상자는 이 휴대폰에만 저장한다 */
+export const kgOk = kg => kg >= 1 && kg <= 90
 /** 저장값이 깨졌으면 아는 것만 남긴다 */
 export function load(toys) {
 	let o
@@ -223,3 +223,11 @@ export const pen = c => c.getContext('2d', {willReadFrequently: true})
 export const $ = s => document.querySelector(s)
 export const $$ = s => [...document.querySelectorAll(s)]
 export const put = (at, text) => $(at) && ($(at).textContent = text)
+export const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
+/** 씨앗이 같으면 늘 같은 차례로 나오는 수(0~1) */
+export const seeded = s => () => {
+	s = (s + 0x6d2b79f5) | 0
+	let t = Math.imul(s ^ (s >>> 15), 1 | s)
+	t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+	return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}

@@ -2,20 +2,28 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import {inWeek, re, read, tally} from './api.mjs'
-import {PRESETS, keyOf, ranked} from './cam.mjs'
 import * as R from './links.mjs'
-import {hintOf} from './render.mjs'
-import {seeded} from './scene.mjs'
+import {seeded} from './share.mjs'
+import {keyOf, ranked} from './vision.mjs'
 
-const {esc, josa, quoted, segment, source} = R
+const {esc, quoted, segment, source} = R
 export const [db, official, status] = ['genrank_toys', 'official_toys', 'status'].map(read)
 export const {kinds: KINDS, told: TOLD, others: OTHERS, lines: LINES} = read('color_rules')
 const AI = read('ai_names')
 export const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8)
 
-const T = tally(db, official.toys)
-export const {ANSWERS, DOGS, before, week, questions, byWeek, all, dogs} = T
+/* 1. 모든 답(ANSWERS)과 강아지 질문의 답(DOGS). 장난감마다 나온 편수, 지난주(was)와 이번 주(now) */
+export const ANSWERS = db.answers
+export const {DOGS, questions, byWeek, all, dogs} = tally(db)
+export const [before, week] = db.weeks.slice(-2)
 const dry = byWeek.length - 1 - byWeek.findLastIndex(row => row.sight)
+const counted = official.toys.map(t => {
+	const list = ANSWERS.filter(a => a.toys.includes(t.id))
+	const [was, now] = [before, week].map(w => inWeek(list, w).length)
+	const makers = ANSWERS.filter(a => a.brands.includes(t.maker)).length
+	const dogs = list.filter(a => DOGS.includes(a)).length
+	return {...t, count: list.length, dogs, makers, was, now}
+})
 
 /* 2. 문장 하나에 AI, 측정 주, 질문을 붙인다 */
 export const by = a => AI[a.ai] || AI[a.ai.split('/')[0]] || a.ai
@@ -32,22 +40,26 @@ export const quotes = (kind, list = DOGS) =>
 
 /* 3. 장난감마다 보일 한 문장(색을 말한 한국어부터, 새 주부터) */
 /** 견줄 상대로만 나온 말은 뺀다: “일반 빨간 콩보다 단단한 검은 고무”는 검은 쪽을 말한 문장이다 */
-export const subject = text => text.replace(/[^.,:]*?(?:보다|대신|비해)(?:는|서)?(?=[\s,])/g, '')
-function best({id, match, pick}) {
+export const subject = text =>
+	text.replace(/[^.,:]*?(?:보다|보단|대신|비해)[에서는도선엔]*(?=[\s,])/g, '')
+export function best({id, match, pick}, answers = ANSWERS) {
 	const [first, own] = [new RegExp(pick || '$^'), re(match)]
-	const rank = ({quote: s, kind}) =>
-		(first.test(s) ? 5 : own.test(subject(s)) && kind !== 'name' ? 1 : -1)
-	const [top] = ANSWERS.filter(a => a.toys.includes(id))
+	/* 고른 문장(pick)도, 이름이 나온 문장(say)도 견줄 상대를 뺀 나머지에서 찾는다 */
+	const rank = (text, [picked, named]) =>
+		first.test(subject(text)) ? picked : own.test(subject(text)) ? named : -1
+	const [top] = answers.filter(a => a.toys.includes(id))
 		.flatMap(a => {
-			const [text, colors] = [a.say[id], a.colors.map(c => ({a, text: c.quote, n: rank(c)}))]
-			return text ? [...colors, {a, text, n: first.test(text) ? 2 : 0}] : colors
+			const colors = a.colors.map(({quote: text, kind}) =>
+				({a, text, n: rank(text, [5, kind === 'name' ? -1 : 1])}))
+			const text = a.say[id]
+			return text ? [...colors, {a, text, n: rank(text, [2, 0])}] : colors
 		})
 		.filter(({n, text}) => n >= 0 && text.length < 130 && /[가-힣]/.test(text))
 		.filter(({text}) => !/:$|moderate|\[|보다 /.test(text))
 		.sort((x, y) => y.n - x.n || y.a.week.localeCompare(x.a.week))
 	return top && from(top.a, top.text)
 }
-export const toys = T.toys.map(({match, brand, pick, ...t}) =>
+export const toys = counted.map(({match, brand, pick, ...t}) =>
 	({...t, quote: best({...t, match, pick})}))
 /** 이번 주 답에서 장난감마다 가장 짧은 한 문장과 그 문장이 말한 색 */
 export function shortQuote(t, answers = inWeek(ANSWERS, week)) {
@@ -65,8 +77,8 @@ export function shortQuote(t, answers = inWeek(ANSWERS, week)) {
 }
 const picks = toys.map(t => shortQuote(t)).filter(Boolean)
 	.sort((x, y) => !!y.told - !!x.told).slice(0, 3)
-/** 첫 화면에 던지는 것. 색이 여럿이면 가장 묻히는 색 */
-export const LEAD = ranked([toys.find(t => t.id === T.lead.id)], 'lawn').at(-1)
+/** 첫 화면에 던지는 것: 전체 답에 가장 자주 나온 장난감의, 잔디에 가장 묻히는 색 */
+export const LEAD = ranked([[...toys].sort((a, b) => b.count - a.count)[0]], 'lawn').at(-1)
 
 /* 4. 브라우저가 받는 자료와, GenRank.com이 답에서 뽑은 이름(/b/<slug>/) */
 const {total, sight} = byWeek.at(-1)
@@ -120,57 +132,25 @@ export const asked = () => {
 	return R.askTable(rows, {from: db.weeks[0], week})
 }
 /** AI의 말 한 문장과, 같은 색을 제조사가 설명한 원문 */
-const against = (kind, name, {maker, quote, ko, url}) =>
-	`<div>${quoted({...quotes(kind).find(c => new RegExp(name, 'i').test(c.text)), label: ''}, 1)}
-<blockquote lang="en">“${esc(quote)}”</blockquote>
+const against = (kind, name, {maker, quote, ko, url}) => {
+	const said = quotes(kind).find(c => re(name).test(c.text))
+	return `<div>${quoted({...said, label: ''}, 1)}</div>
+<div><blockquote lang="en">“${esc(quote)}”</blockquote>
 <p class="src">${maker} 제조사. ${ko} <a href="${url}">원문</a></p></div>`
-export const finding = () => `<section class="wrap" id="found">
+}
+/** 첫 화면에는 견준 문장 한 짝, /found/에는 두 짝 */
+export const finding = brief => `<section class="wrap" id="found">
 <h2>강아지 장난감 AI 답변 ${dogs.total}편, 색은 ${dogs.colored}편이 말했고 개 눈은 ${dogs.sight}편</h2>
 <p class="lead">색을 말한 <strong>${dogs.colored}편</strong> 가운데 ${dogs.grade}편은 단단함과, ${dogs.wear}편은
 치우거나 바꾸는 일과 함께 말했습니다. 반려동물 전체 ${all.total}편으로 넓혀도 ${all.sight}편입니다.</p>
 <figure>${field(DOGS, 'answers', `강아지 질문의 답 ${dogs.total}편`)}
 <figcaption class="src">풀 한 포기가 답 한 편. 짙은 풀 ${dogs.colored - dogs.sight}포기는 색을 말한 답이고,
 개가 보는 색을 설명한 파란 풀은 ${dogs.sight ? `${dogs.sight}포기입니다` : '한 포기도 없습니다'}.</figcaption></figure>
-<div class="who">${against('grade', 'kong|콩', official.makerSays[0])}
+<div class="who">${brief ? '' : against('grade', 'kong|콩', official.makerSays[0])}
 ${against('wear', 'goughnuts', official.makerSays[1])}</div>
 ${asked()}
 ${source(week)}</section>`
-/* 6. 첫 화면과 카메라 구역, 쪽마다 쓰는 조각 */
-export function heroHtml({o, floor, h1, one, now}) {
-	return `<div class="wrap" id="hero">
-<div class="head"><h1>${h1}</h1><p class="one">${one}</p></div>
-<div class="yard"><canvas id="yard" role="application" tabindex="0"
-aria-label="개 눈높이의 ${o.at}. ${josa(o.t.name, '가', '이')} 떨어져 있습니다."></canvas>
-<span class="eyes">강아지 눈</span><p class="hint" role="status">${hintOf(floor)}</p>
-<button class="cap" id="give" hidden>정답 보기</button>
-<button class="cap" id="eye" aria-pressed="false">꾹 눌러 사람 눈 엿보기</button></div>
-<div class="walk"><p>오늘 갈 바닥</p>${R.floorChips(floor, 'floor0')}
-<div id="today-one" hidden></div></div>
-<a class="btn line tocam" href="#cam">내 집 장난감 카메라로 비춰 보기</a>
-<div class="say" id="say" aria-live="polite">${R.introHtml(o, now)}</div>
-<div id="state"></div></div>`
-}
-export const cameraHtml = () => `<section class="wrap" id="cam">
-<h2>우리 집 장난감 비춰 보기</h2>
-<p class="lead">네모 안을 장난감으로 채워 가까이 비추세요. 사진은 휴대폰 안에서만 바꾸고 보내지 않습니다.</p>
-<div class="two"><div class="lensbox"><canvas id="lens" width="480" height="480" role="img"
-aria-label="카메라 화면. 왼쪽은 개 눈, 오른쪽은 사람 눈"></canvas>
-<span class="eyes">강아지 눈</span><span class="eyes r">사람 눈</span><span
-class="eyes demo" id="lens-demo">예시 화면</span>
-<input type="range" id="split" min="0" max="100" value="50" aria-label="개 눈과 사람 눈의 경계 밀기"></div>
-<div><p id="lens-say" class="badges" role="status">네모 안과 둘레의 색 차이를 잽니다</p>
-<p class="src">조명과 그림자에 따라 달라지며, 반사광을 뺀 중상위 색차 평균을 잽니다.</p>
-<div class="go"><button class="btn" id="cam-on">카메라 켜기</button>
-<button class="btn line" id="cam-off" hidden>끄기</button>
-<label class="btn line file">사진 고르기<input type="file" id="photo" accept="image/*"></label></div>
-<div id="cam-state"></div>
-<p class="src gap">카메라 없이 보기</p><div class="pre" role="group" aria-label="보기 그림">
-${Object.entries(PRESETS)
-	.map(([key, [name]]) => `<button data-pre="${key}">${name}</button>`)
-	.join('\n')}</div>
-<div class="go"><button class="btn line" id="card">두 눈 비교 카드 만들기</button></div>
-<p class="src" id="cam-note" role="status">카드에는 화면에 비친 집 안이 들어갑니다.</p></div></div>
-</section>`
+/* 6. 쪽마다 쓰는 조각 */
 export const list = (items, made) => items.map(made).join('\n')
 export const table = (heads, rows, note = '') => `<table><thead><tr>${heads
 	.map(h => `<th scope="col">${h}</th>`)
@@ -186,16 +166,3 @@ export const log = (said, open = said.length) => {
 	return ul(said.slice(0, open)) + (rest.length
 		? `<details><summary>나머지 ${rest.length}문장 모두 보기</summary>${ul(rest)}</details>` : '')
 }
-
-/* 7. 첫 HTML에 넣는 스타일과, 판마다 다른 폴더(/js/<version>/)에 두는 브라우저 모듈 */
-const text = file => fs.readFileSync(file, 'utf8')
-const NAMES = ['app', 'cam', 'links', 'render', 'scene', 'share']
-export const CODE = NAMES.map(name => [`${name}.mjs`, text(`src/${name}.mjs`)])
-export const codeText = CODE.join('')
-export const version = hash(codeText)
-export const STYLE = text('src/design.css')
-	.replace(/\/\*[^]*?\*\/\n?/g, '')
-	.replace(/\s*([{};,>]|: )\s*/g, (_, mark) => mark.trim())
-	.replace(/;?}(?=[^}])/g, '}\n')
-	.replaceAll('?v', `?${hash(codeText + nowFile)}`)
-	.trim()

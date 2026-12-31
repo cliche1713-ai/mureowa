@@ -1,8 +1,8 @@
 // GenRank.com 자료를 화면에 적는 구역들. 편수와 AI 문장 바로 옆에 그 자료가 나온 GenRank.com 쪽의
 // 링크(genrank)와 측정 주를 함께 쓴다. /found/와 하위 쪽의 표도 여기의 genrank(), source()를 쓴다
-import {CHEW, FLOORS, ranked} from './cam.mjs'
-import {pair} from './render.mjs'
+import {rows} from './render.mjs'
 import {PAINTS} from './share.mjs'
+import {CHEW, FLOORS} from './vision.mjs'
 
 /* 1. 링크. kind는 q(질문), e(브랜드와 제품), c(카테고리) */
 export const segment = s => (/^[\p{L}\p{N}._~-]+$/u.test(s) ? s : encodeURIComponent(s))
@@ -64,13 +64,16 @@ export const change = (t, {before, week, n}) => {
 }
 export const weeklyHtml = (now, mine = {box: []}, isNew = false) => {
 	const own = now.toys.filter(t => mine.box.some(key => key.startsWith(`${t.id}.`)))
-	const list = own[0] ? own : now.toys.filter(t => t.was !== t.now)
+	const moved = now.toys.filter(t => t.was !== t.now)
+	/* 모두 그대로인 주에는 가장 자주 나온 장난감 하나를 적는다 */
+	const top = now.toys.filter(t => now.lead.startsWith(`${t.id}.`))
+	const list = own[0] ? own : moved[0] ? moved : top
 	const {dogs, sight, dry} = now.track
 	return `<p><strong>${isNew ? `${whose(mine)}에 새 측정이 왔습니다. ` : ''}${
-		own[0] ? '상자 속 장난감이' : '지난주와 달라진 장난감이'} AI 답에 나온 편수</strong></p>
-${list[0] ? `<ul>${list.map(t => `<li>${genrank('e', t.genrank, t.name)} ${
-	change(t, now)}</li>`).join('\n')}</ul>`
-		: '<p>지난주와 모두 같습니다.</p>'}
+		own[0] ? '상자 속 장난감이' : moved[0] ? '지난주와 달라진 장난감이'
+			: '지난주와 모두 같습니다. 가장 잦은 장난감이'} AI 답에 나온 편수</strong></p>
+<ul>${list.map(t => `<li><a href="/b/${t.id}/">${t.name}</a> ${
+	genrank('e', t.genrank, 'GenRank.com')} <span>${change(t, now)}</span></li>`).join('\n')}</ul>
 <p>개가 잘 보는 색을 설명한 답은 이번 주 강아지 질문 ${dogs}편 중 <strong>${sight}편</strong>${
 	sight ? '. 이번 주에 나왔습니다' : `, ${dry}주째 없습니다`}.</p>`
 }
@@ -81,52 +84,10 @@ ${Object.entries(FLOORS)
 	.map(([key, {name}]) => `<label><input type="radio" name="${group}" value="${key}"${
 		key === floor ? ' checked' : ''}><span>${name}</span></label>`)
 	.join('\n')}</div>`
-export const kgOk = kg => kg >= 1 && kg <= 90
-export const sizeFor = (t, kg) =>
-	(kgOk(kg) && t.sizes?.filter(([min, max]) => kg >= min && kg <= max).at(-1)?.[2]) || ''
-const badges = o => `<p class="badges"><b class="lv${o.n}">개 눈 ΔE ${o.dog}</b> <span>사람 눈 ${
-	o.human}</span></p>`
-function row(o, {kg, box, week}) {
-	const {t, c, key} = o
-	const [size, on] = [sizeFor(t, kg), box.includes(key)]
-	const area = c.parts &&
-		`${c.parts.map((name, i) => `${name} ${Math.round(c.area[i] * 100)}`).join(' : ')} 대표 면적 비율`
-	const facts = [
-		o.word, area, t.chew.map(k => CHEW[k]).join(', '), t.use === '던지기' && '던지기용',
-		size ? `이 몸무게는 ${size} 크기` : kg > 0 && t.sizes && '이 몸무게는 크기표에 없음', `AI 답 ${t.count}편`]
-	return `<li class="opt">${pair(o)}<div><h3><a href="/b/${t.id}/">${t.name}</a> ${c.name}</h3>${
-		badges(o)}
-<p class="src facts">${facts.filter(Boolean).map(s => `<span>${s}</span>`).join(' ')}
-<span>${genrank('e', t.genrank, `GenRank.com ${t.maker}`)}</span> <span>${
-	dots(week)} 측정 주</span></p></div>
-<div class="opt-b"><button class="btn sm line" data-throw="${key}">던져 보기</button>
-<button class="btn sm line" data-box="${key}">${on ? '상자에 있음' : '상자에 넣기'}</button>
-<details><summary>살 때 보기</summary><p class="src"><button class="link"
-data-copy="${esc([c.search, size].filter(Boolean).join(' '))}">검색어 복사</button>
-<a href="${t.src}">${t.srcKind} 색 안내</a></p></details></div></li>`
-}
-export function rows(toys, {floor, week, chew = '', kg = 0, find = '', box = [], open = 0}) {
-	const named = find.trim()
-	const words = find.toLowerCase().replace(/[^0-9a-z가-힣]+/g, ' ').trim().split(' ')
-	const told = ({t, c}) => [t.name, t.maker, t.also, c.name, c.why, c.also].join(' ').toLowerCase()
-	const hit = o => !named || (words[0] && words.every(w => told(o).includes(w)))
-	const list = ranked(toys.filter(t => !chew || t.chew.includes(chew)), floor).filter(hit)
-	if (!list.length) return `<div class="note" data-state="empty"><strong>${named
-		? `“${esc(named)}”에 맞는` : `${CHEW[chew]}에게 맞는`} 장난감이 없습니다</strong>
-<p>가진 장난감이라면 <a href="/#cam">카메라로 비춰 보세요</a>.</p></div>`
-	const cut = open || (named || list.length < 8 ? list.length : 5)
-	const rest = list.slice(cut)
-	const full = part => part.map(o => row(o, {kg, box, week})).join('\n')
-	const brief = o => `${o.t.name} ${o.c.name} ${o.dog}`.replaceAll(' ', '\u00a0')
-	const more = open ? `<p class="src gap">이어서 개 눈 ΔE: ${rest.map(brief).join(', ')}</p>`
-		: `<details><summary>덜 튀는 색 ${rest.length}개 더 보기</summary><ul class="opts">${
-			full(rest)}</ul></details>`
-	return `<ul class="opts">${full(list.slice(0, cut))}</ul>${rest.length ? more : ''}`
-}
 export const colorsHtml = (toys, week, floor = 'lawn') => `<section class="wrap" id="colors">
 <h2><span data-floor-name>${FLOORS[floor].name}에서</span> 튀는 색 고르기</h2>
 <p class="lead">현재 개 눈 색차(ΔE) 순 · 무는 힘을 고르면 맞는 제품만 남습니다. 그림 왼쪽이 개 눈입니다.</p>
-${floorChips(floor, 'floor1')}
+<div data-floors="floor1"></div>
 <div class="ask"><select id="chew" aria-label="무는 힘"><option value="">무는 힘 모두</option>
 ${Object.entries(CHEW).map(([key, name]) => `<option value="${key}">${
 	name}</option>`).join('')}</select>
@@ -134,23 +95,8 @@ ${Object.entries(CHEW).map(([key, name]) => `<option value="${key}">${
 aria-label="몸무게(kg)"><input id="find" type="search" placeholder="이름, 색"
 aria-label="장난감 이름이나 색"></div>
 <p class="src" id="kg-note" role="status"></p>
-<div id="list">${rows(toys, {floor, week, open: 2})}</div></section>`
-/* 6. 물어뜯는 링(#chew-test). 움직임은 src/cam.mjs의 openRing() */
-export const ringHtml = (t, week) => `<section class="wrap" id="chew-test">
-<h2>빨간 속이 보이면 바꾸라는데, 누가 보나요</h2>
-<div class="two"><div class="ringbox"><canvas id="ring" width="1040" height="720" role="img"
-aria-label="링 장난감. 누르면 물어뜯습니다"></canvas><span class="eyes" id="ring-eye">강아지 눈</span></div>
-<div><div class="chips" role="radiogroup" aria-label="링 색">${t.colors.filter(c => c.id !== 'black')
-	.map((c, i) => `<label><input type="radio" name="ringc" value="${c.id}"${i ? '' : ' checked'}>
-<span>${c.name} 링</span></label>`).join('')}</div>
-<p id="ring-say" class="gap" aria-live="polite">링을 네 번 물어뜯어 보세요.</p>
-<div class="go"><button class="btn line" id="bite">물어뜯기</button>
-<span id="ring-q" hidden><button class="btn line" data-seen>안 보인다</button>
-<button class="btn line" data-seen>보인다</button></span>
-<button class="btn line" id="ring-flip" hidden>강아지 눈과 번갈아 보기</button></div>
-<p class="src">근거: ${genrank('e', t.genrank, `GenRank.com ${t.maker}`)} ${
-	dots(week)} 측정 주</p></div></div></section>`
-/* 7. 글 도구 */
+<div id="list">${rows(toys, {floor, week, open: 1})}</div></section>`
+/* 6. 글 도구 */
 /** 꾸미는 말로 쓴 색: 빨간 장난감, 검정 장난감 */
 export const tint = c => (c.id === 'red' ? '빨간' : c.name)
 export const dots = week => week.replaceAll('-', '.')

@@ -1,86 +1,19 @@
-// 고무 장난감을 빚고, 찾은 뒤의 결과와 상자를 적는다. 서버와 브라우저가 같은 함수를 쓴다
-import {FLOORS, dogHex, keyOf, look, ranked, rgb} from './cam.mjs'
-import {change, esc, floorChips, genrank, josa, source, tint, whose} from './links.mjs'
-import {clamp} from './scene.mjs'
-import {PAINTS, make, nextThrow, score, secs, versus, wild} from './share.mjs'
-/* 1. 장난감: 모양마다 높이(z)를 식으로 만들고, 점마다 빛을 계산해 고무처럼 칠한다.
-   KONG은 돌려 깎은 모양: 넓은 아래 링, 잘록한 허리, 가운데 링, 작은 꼭지. [가운데, 반높이, 반지름] */
-const RINGS = [[0.5, 0.56, 0.86], [-0.28, 0.44, 0.67], [-0.88, 0.33, 0.47]]
-const LOBES = [[-0.98, -0.25], [-0.98, 0.25], [0.98, -0.25], [0.98, 0.25]]
-const TILT = {kong: 1.85, ball: 0.4, bone: -0.24, ring: 0}
-const dome = (...parts) => Math.sqrt(Math.max(0, 1 - Math.hypot(...parts) ** 2))
-const join = (list, p) => list.reduce((sum, z) => sum + z ** p, 0) ** (1 / p)
-const FORMS = {
-	kong: (u, v) => {
-		if (v > 0.96) return 0
-		const waist = v > -1.05 ? 0.54 + 0.17 * v : 0
-		const radius = join([waist, ...RINGS.map(([c, h, w]) => w * dome((v - c) / h) ** 0.8)], 8)
-		return Math.sqrt(Math.max(0, radius ** 2 - u ** 2))
-	},
-	ball: (u, v) => 0.9 * dome(u / 0.9, v / 0.9),
-	bone: (u, v) =>
-		join([0.32 * dome(u / 1.3, v / 0.34),
-			...LOBES.map(([x, y]) => 0.42 * dome((u - x) / 0.44, (v - y) / 0.4))], 5),
-	ring: (u, v) => Math.sqrt(Math.max(0, 0.085 - (Math.hypot(u, v / 0.72) - 0.95) ** 2))
-}
-/** 반지름 r인 장난감의 픽셀. bite(0~4)는 링을 문 횟수이고, 세 번째부터 빨간 속(core)이 드러난다 */
-export function sculpt({shape, colors, core, bite = 0}, r) {
-	const [size, tilt, height] = [Math.ceil(r * 3.1), TILT[shape], FORMS[shape]]
-	const data = new Uint8ClampedArray(size * size * 4)
-	const [main, band, red] = [colors[0], colors.at(-1), core || colors[0]].map(rgb)
-	const [cos, sin, e] = [Math.cos(tilt), Math.sin(tilt), 0.02]
-	for (let k = 0; k < size * size; k++) {
-		const [i, j] = [((k % size) - size / 2) / r, (Math.floor(k / size) - size / 2) / r]
-		const [u, v] = [i * cos + j * sin, j * cos - i * sin]
-		const z = height(u, v)
-		if (!z) continue
-		const [du, dv] = [z - height(u + e, v), z - height(u, v + e)].map(d => d / e)
-		const [nx, ny] = [du * cos - dv * sin, du * sin + dv * cos]
-		const n = Math.hypot(nx, ny, 1)
-		const lit = Math.max(0, (-0.45 * nx - 0.68 * ny + 0.58) / n)
-		const shine = Math.max(0, (-0.26 * nx - 0.4 * ny + 0.88) / n) ** 34
-		let c = shape === 'ball' && Math.abs(v + 0.16 * u) < 0.24 ? band : main
-		let k1 = 0.48 + 0.74 * lit
-		if (shape === 'kong' && (u / 0.15) ** 2 + ((v + 1.12) / 0.07) ** 2 < 1) k1 *= 0.4
-		const from = Math.abs(Math.atan2(v / 0.72, u) - 0.95) - 0.02 * Math.sin(u * 40)
-		if (bite && from < 0.1 + bite * 0.11) {
-			const inside = bite > 2 && from < bite * 0.09 && z > 0.12
-			c = inside ? red : c
-			k1 *= inside ? 0.95 : 0.6
-		}
-		for (let q = 0; q < 3; q++) data[k * 4 + q] = c[q] * k1 + 72 * shine
-		data[k * 4 + 3] = 255 * clamp((z * r) / 4, 0, 1)
-	}
-	return {size, data}
-}
-const kept = new Map()
-function sprite(toy, r) {
-	const key = [toy.shape, toy.colors, toy.bite, Math.round(r)].join()
-	if (!kept.has(key)) {
-		const {size, data} = sculpt(toy, Math.round(r))
-		kept.set(key, make(size)).get(key).getContext('2d').putImageData(new ImageData(data, size), 0, 0)
-	}
-	return kept.get(key)
-}
-export function drawToy(x, toy, cx, cy, r, {dim = 1, turn = 0} = {}) {
-	const s = sprite(toy, r)
-	x.save()
-	x.translate(cx, cy)
-	x.rotate(turn)
-	x.filter = dim < 1 ? `brightness(${dim})` : 'none'
-	x.drawImage(s, -s.width / 2, -s.height / 2)
-	x.restore()
-}
-/* 2. 목록의 작은 그림. 모양은 web/assets/toys.svg */
+// 장난감 그림과, 찾은 뒤의 결과, 목록의 줄, 상자를 HTML로 적는다. 서버와 브라우저가 같은 함수를 쓴다
+import {change, dots, esc, genrank, josa, source, tint, whose} from './links.mjs'
+import {PAINTS, kgOk, nextThrow, score, secs, versus, wild} from './share.mjs'
+import {CHEW, FLOORS, dogHex, keyOf, look, ranked} from './vision.mjs'
+
+/* 1. 목록의 작은 그림. 모양은 web/assets/toys.svg */
 const tile = (shape, floor, hex, see = h => h) => {
 	const [a, b] = [hex[0], hex.at(-1)].map(see)
 	const style = `background:${see(FLOORS[floor].color)};color:${a}${a === b ? '' : `;--b:${b}`}`
-	return `<svg class="tile" viewBox="-32 -26 64 52" style="${style}"><use href="#t-${shape}"/></svg>`
+	return `<svg class="tile" viewBox="-32 -26 64 52" style="${style}"><use
+href="/toys.svg#t-${shape}"/></svg>`
 }
 /** 왼쪽 개 눈, 오른쪽 사람 눈 */
 export const pair = ({t, c, floor}) => `<span class="pair" role="img"
 aria-label="개 눈과 사람 눈">${tile(t.shape, floor, c.hex, dogHex)}${tile(t.shape, floor, c.hex)}</span>`
-/* 3. 제목 아래 한 줄은 늘 지금 던진 것을 말한다 */
+/* 2. 제목 아래 한 줄은 늘 지금 던진 것을 말한다 */
 export const hintOf = floor => `${{wood: '마루를', dry: '마른 풀을'}[floor] || '잔디를'} 톡톡 두드려 찾아보세요`
 /** dare는 친구가 보낸 자리, friend는 겨룰 초, lead는 AI 답에 가장 자주 나온 장난감과 색 */
 export const oneOf = ({t, c}, {dare, friend, lead} = {}) => {
@@ -90,7 +23,11 @@ export const oneOf = ({t, c}, {dare, friend, lead} = {}) => {
 	if (keyOf({t, c}) === lead) return `AI가 고른 ${tint(c)} 장난감이 숨었습니다`
 	return `고른 ${josa(what, '가', '이')} 숨었습니다`
 }
-/* 4. 찾은 뒤: 숫자 둘, 바로 아래 발견 한 문장, 그다음이 누를 것 */
+export const aimOf = ({t, c}, floor) => `${FLOORS[floor].name} 위 ${
+	josa(`${t.name} ${c.name}`, '를', '을')} 찾습니다. 톡 치거나, 화살표로 코를 옮기고 Enter로 뭅니다.`
+export const secondHtml = ({c}, first) => `<p class="big">같은 모양 ${c.name}, 같은 거리</p>
+<p>${josa(first.c.name, '는', '은')} ${score(first)}. 이번에는 몇 초일까요?</p>`
+/* 3. 찾은 뒤: 숫자 둘, 바로 아래 발견 한 문장, 그다음이 누를 것 */
 function duo(o, head) {
 	const eye = (mine, name, n, word) => `<li${mine ? ' class="key"' : ''}>${
 		tile(o.t.shape, o.floor, o.c.hex, mine ? dogHex : undefined)}
@@ -147,6 +84,48 @@ ${duos.join('\n')}${punch(own, floor, now)}
 <details><summary>색각 근사 방식과 한계</summary><p class="src">${APPROX} 두 번째에는 요령이 생기니 순서를 바꿔서도 해
 보세요. 파는 KONG의 파랑은 퍼피처럼 재질이 다른 제품입니다.</p></details>${cite}`
 }
+/* 4. 장난감 목록의 줄: 바닥, 무는 힘, 몸무게, 이름에 따라 바뀐다. 줄마다 브랜드 링크와 측정 주 */
+export const sizeFor = (t, kg) =>
+	(kgOk(kg) && t.sizes?.filter(([min, max]) => kg >= min && kg <= max).at(-1)?.[2]) || ''
+const badges = o => `<p class="badges"><b class="lv${o.n}">개 눈 ΔE ${o.dog}</b> <span>사람 눈 ${
+	o.human}</span></p>`
+function row(o, {kg, box, week}) {
+	const {t, c, key} = o
+	const [size, on] = [sizeFor(t, kg), box.includes(key)]
+	const area = c.parts &&
+		`${c.parts.map((name, i) => `${name} ${Math.round(c.area[i] * 100)}`).join(' : ')} 대표 면적 비율`
+	const facts = [
+		o.word, area, t.chew.map(k => CHEW[k]).join(', '), t.use === '던지기' && '던지기용',
+		size ? `이 몸무게는 ${size} 크기` : kg > 0 && t.sizes && '이 몸무게는 크기표에 없음', `AI 답 ${t.count}편`]
+	return `<li class="opt">${pair(o)}<div><h3><a href="/b/${t.id}/">${t.name}</a> ${c.name}</h3>${
+		badges(o)}
+<p class="src facts">${facts.filter(Boolean).map(s => `<span>${s}</span>`).join(' ')}
+<span>${genrank('e', t.genrank, `GenRank.com ${t.maker}`)}</span> <span>${
+	dots(week)} 측정 주</span></p></div>
+<div class="opt-b"><button class="btn sm line" data-throw="${key}">던져 보기</button>
+<button class="btn sm line" data-box="${key}">${on ? '상자에 있음' : '상자에 넣기'}</button>
+<details><summary>살 때 보기</summary><p class="src"><button class="link"
+data-copy="${esc([c.search, size].filter(Boolean).join(' '))}">검색어 복사</button>
+<a href="${t.src}">${t.srcKind} 색 안내</a></p></details></div></li>`
+}
+export function rows(toys, {floor, week, chew = '', kg = 0, find = '', box = [], open = 0}) {
+	const named = find.trim()
+	const words = find.toLowerCase().replace(/[^0-9a-z가-힣]+/g, ' ').trim().split(' ')
+	const told = ({t, c}) => [t.name, t.maker, t.also, c.name, c.why, c.also].join(' ').toLowerCase()
+	const hit = o => !named || (words[0] && words.every(w => told(o).includes(w)))
+	const list = ranked(toys.filter(t => !chew || t.chew.includes(chew)), floor).filter(hit)
+	if (!list.length) return `<div class="note" data-state="empty"><strong>${named
+		? `“${esc(named)}”에 맞는` : `${CHEW[chew]}에게 맞는`} 장난감이 없습니다</strong>
+<p>가진 장난감이라면 <a href="/#cam">카메라로 비춰 보세요</a>.</p></div>`
+	const cut = open || (named || list.length < 8 ? list.length : 5)
+	const rest = list.slice(cut)
+	const full = part => part.map(o => row(o, {kg, box, week})).join('\n')
+	const brief = o => `${o.t.name} ${o.c.name} ${o.dog}`.replaceAll(' ', '\u00a0')
+	const more = open ? `<p class="src gap">이어서 개 눈 ΔE: ${rest.map(brief).join(', ')}</p>`
+		: `<details><summary>덜 튀는 색 ${rest.length}개 더 보기</summary><ul class="opts">${
+			full(rest)}</ul></details>`
+	return `<ul class="opts">${full(list.slice(0, cut))}</ul>${rest.length ? more : ''}`
+}
 /* 5. 우리 개 장난감 상자 */
 const NONE = {box: []}
 const order = (now, {box, chew}, floor) =>
@@ -179,11 +158,11 @@ export const boxHtml = (now, floor, mine = NONE) => {
 	return `<p class="big">오늘 ${at}에서는 ${t.name} ${c.name}</p><ul class="mine">${
 		kept.map(item).join('\n')}</ul>`
 }
-export const boxPart = (now, floor = 'lawn') => `<section class="wrap" id="box">
+export const boxPart = now => `<section class="wrap" id="box">
 <h2>우리 개 장난감 상자</h2>
 <p class="lead">담아 두면 오늘 바닥에서 가장 튀고 무는 힘에 맞는 것을 골라 줍니다.</p>
 <div class="mybox"><input data-name maxlength="12" autocomplete="off" placeholder="강아지 이름. 예: 몽이"
-aria-label="강아지 이름">${floorChips(floor, 'floor2')}
-<div id="today" aria-live="polite">${boxHtml(now, floor)}</div>
+aria-label="강아지 이름"><div data-floors="floor2"></div>
+<div id="today" aria-live="polite"></div>
 <p class="src" id="save-note" role="status">이 휴대폰에만 저장됩니다.</p></div>
 ${source(now.week)}</section>`

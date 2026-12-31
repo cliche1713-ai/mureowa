@@ -2,11 +2,11 @@
 import fs from 'node:fs'
 import zlib from 'node:zlib'
 import {Resvg} from '@resvg/resvg-js'
-import {FLOORS, dogPixels, gap} from '../src/cam.mjs'
+import {meadow, sculpt} from '../src/canvas.mjs'
 import {dots, esc} from '../src/links.mjs'
-import {sculpt} from '../src/render.mjs'
-import {cover, meadow} from '../src/scene.mjs'
 import {LEAD, hash, week} from '../src/site.mjs'
+import {FLOORS, dogPixels, gap} from '../src/vision.mjs'
+import {cover} from '../src/yard.mjs'
 
 /** RGBA 픽셀을 data: 주소의 PNG로 */
 function png(width, height, data) {
@@ -32,7 +32,7 @@ const fontFiles = ['Jua', 'LawnKorSansKR'].map(name => `web/assets/fonts/${name}
 const render = svg => new Resvg(svg, {font: {fontFiles, loadSystemFonts: false}}).render()
 const image = (href, x, y, w, h) => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${
 	h}"/>`
-/** src/scene.mjs의 meadow(), cover()가 만든 [선, 색] 목록 */
+/** meadow()와 cover()가 만든 [선, 색] 목록 */
 const strokes = list => list.map(([d, fill], i) => Array.isArray(fill)
 	? `<linearGradient id="g${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${fill[2]}" y2="${
 		fill[3]}">

@@ -1,0 +1,30 @@
+# 월·수 06:20(한국 시간)에 새 측정 주를 확인한다
+name: 새 측정 주
+on:
+  schedule:
+    - cron: '20 21 * * 0'
+    - cron: '20 21 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm install
+      - env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          [ -n "$GENRANK_API_KEY" ] || { echo 'API 키가 없어 쉽니다'; exit 0; }
+          npm run refresh -- --strict
+          git diff --quiet web/data/genrank_toys.json && exit 0
+          npm run build
+          npm test
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/data README.md
+          git commit -m '새 측정 주'
+          git push

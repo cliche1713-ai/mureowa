@@ -1,7 +1,6 @@
 // 개 눈에 가까운 색, 바닥과의 색 차이(ΔE), 두 눈을 반반 보여 주는 카메라
-import {drawToy} from './render.mjs'
-import {still} from './scene.mjs'
-import {$, $$, INK, camCard, make, pen, put, sound} from './share.mjs'
+import {$, $$, INK, camCard, make, pen, put} from './share.mjs'
+import {still} from './yard.mjs'
 
 export const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
 export const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
@@ -87,6 +86,24 @@ export const PRESETS = {
 	c: ['마루 위 초록 링', 'wood', 'goughnuts-ring', 'green'],
 	d: ['마른 풀 위 파랑', 'dry', 'west-paw-hurley', 'blue']
 }
+/** 누르고 미는 것. 자리(#cam .two)는 src/shell.mjs의 cameraHtml() */
+const lensHtml = () => `<div class="lensbox"><canvas id="lens" width="480" height="480" role="img"
+aria-label="카메라 화면. 왼쪽은 개 눈, 오른쪽은 사람 눈"></canvas>
+<span class="eyes">강아지 눈</span><span class="eyes r">사람 눈</span><span
+class="eyes demo" id="lens-demo">예시 화면</span>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="개 눈과 사람 눈의 경계 밀기"></div>
+<div><p id="lens-say" class="badges" role="status">네모 안과 둘레의 색 차이를 잽니다</p>
+<p class="src">조명과 그림자에 따라 달라지며, 반사광을 뺀 중상위 색차 평균을 잽니다.</p>
+<div class="go"><button class="btn" id="cam-on">카메라 켜기</button>
+<button class="btn line" id="cam-off" hidden>끄기</button>
+<label class="btn line file">사진 고르기<input type="file" id="photo" accept="image/*"></label></div>
+<div id="cam-state"></div>
+<p class="src gap">카메라 없이 보기</p><div class="pre" role="group" aria-label="보기 그림">
+${Object.entries(PRESETS)
+	.map(([key, [name]]) => `<button data-pre="${key}">${name}</button>`)
+	.join('\n')}</div>
+<div class="go"><button class="btn line" id="card">두 눈 비교 카드 만들기</button></div>
+<p class="src" id="cam-note" role="status">카드에는 화면에 비친 집 안이 들어갑니다.</p></div>`
 export const LENS = 480
 const AIM = 62 // 조준 네모의 반쪽
 /** 네모 안 225점과 둘레 3곳을 잰다. 바닥은 가운뎃값, 장난감은 바닥과 다른 순서로 세워
@@ -107,6 +124,7 @@ export function measure({data}) {
 	return {human: gap(c => c), dog: gap(dogRgb)}
 }
 export function openCamera({mine, toyOf, demo, notice}) {
+	$('#cam .two').innerHTML = lensHtml()
 	const canvas = $('#lens')
 	const x = pen(canvas)
 	const video = Object.assign(document.createElement('video'), {playsInline: true, muted: true})
@@ -215,40 +233,4 @@ export function openCamera({mine, toyOf, demo, notice}) {
 	addEventListener('pagehide', stop)
 	document.addEventListener('visibilitychange', () => document.hidden && stop())
 	if (demo === 'nocam') refuse()
-}
-/* 4. 물어뜯는 링: 네 번 물면 드러나는 빨간 속이 개 눈에도 보이는지 묻는다 */
-export function openRing({colors, core}) {
-	const canvas = $('#ring')
-	const R = {}
-	const set = more => {
-		const {bites, asked, color, dog} = Object.assign(R, more)
-		const over = bites > 3
-		$('#bite').hidden = over
-		$('#ring-q').hidden = !over || asked
-		$('#ring-flip').hidden = !asked
-		put('#ring-eye', dog ? '강아지 눈' : '사람 눈')
-		const d = Math.round(deltaE(...[color.hex[0], core].map(h => dogRgb(rgb(h)))))
-		put('#ring-say', asked
-			? `드러나 있습니다. 개 눈 화면에서는 ${color.name} 겉과 색차 ΔE ${d}입니다. 거둘 때는 사람이 봅니다.`
-			: over ? '많이 뜯겼습니다. 지금 빨간 속이 드러났을까요?'
-				: `링을 네 번 물어뜯어 보세요. ${bites}번 물었습니다.`)
-		const [x, w, h] = [pen(canvas), canvas.width, canvas.height]
-		x.fillStyle = '#e9e4d2'
-		x.fillRect(0, 0, w, h)
-		drawToy(x, {shape: 'ring', colors: color.hex, core, bite: bites}, w / 2, h / 2, h * 0.34)
-		if (dog) toDog(x, w, h)
-	}
-	const fresh = () => {
-		const {value} = $('input[name=ringc]:checked')
-		set({color: colors.find(c => c.id === value), bites: 0, dog: true, asked: false})
-	}
-	canvas.onclick = $('#bite').onclick = () => {
-		if (R.bites > 3) return
-		set({bites: R.bites + 1})
-		sound('bite')
-	}
-	for (const b of $$('[data-seen]')) b.onclick = () => set({asked: true, dog: false})
-	$('#ring-flip').onclick = () => set({dog: !R.dog})
-	for (const input of $$('input[name=ringc]')) input.onchange = fresh
-	fresh()
 }

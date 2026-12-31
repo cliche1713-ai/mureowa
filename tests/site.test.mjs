@@ -4,11 +4,12 @@ import fs from 'node:fs'
 import test from 'node:test'
 import {JSDOM} from 'jsdom'
 import * as api from '../src/api.mjs'
-import * as V from '../src/cam.mjs'
 import * as links from '../src/links.mjs'
 import * as render from '../src/render.mjs'
 import * as card from '../src/share.mjs'
-import {LEAD, STYLE, now} from '../src/site.mjs'
+import {STYLE, squeeze} from '../src/shell.mjs'
+import {LEAD, now} from '../src/site.mjs'
+import * as V from '../src/vision.mjs'
 import {synced} from '../tools/build.mjs'
 
 const A = {...V, ...links, ...render, ...card}
@@ -27,7 +28,7 @@ const WEEK = `${A.dots(db.weeks.at(-1))} 측정 주`
 const GENRANK = /^https:\/\/www\.genrank\.com\/ko-kr\/(q|e|c)\/(.+)/
 const cited = e => [...e.querySelectorAll('a')].some(a => GENRANK.test(a.href))
 
-/* 화면의 수와 견줄 값. src/render.mjs를 거치지 않고 자료에서 다시 센다 */
+/* 화면의 수와 견줄 값. src/site.mjs를 거치지 않고 자료에서 다시 센다 */
 const has = kind => a => a.colors.some(c => c.kind === kind)
 const isDog = a => db.questions[a.q].dogOnly
 const colored = a => a.colors.length > 0
@@ -202,4 +203,27 @@ test('첫 화면과 README의 수가 저장된 답과 같다', () => {
 	const text = read('README.md')
 	assert.equal(synced(text), text)
 	assert.ok(text.includes(`AI 답변 ${dogs}편 중 색이나 시인성을 말한 답은 ${told}편`))
+})
+
+/* 빈칸을 줄인 스타일이 원본과 같은 규칙인지: 선택자, 속성, 값, 순서를 하나씩 견준다 */
+const rulesOf = css => {
+	const {document} = new JSDOM(`<style>${css}</style>`).window
+	const tidy = s => s.replace(/("[^"]*"|calc\([^)]*\)+)|\s*([,>+~/:])\s*|\s+/g, (all, keep, mark) => keep || mark || ' ')
+	const flat = list => [...list].flatMap(rule => rule.media
+		? [`@${tidy(rule.media.mediaText)}`, ...flat(rule.cssRules)]
+		: [`${tidy(rule.selectorText || '@font-face')}{${[...rule.style].map(name =>
+			`${name}:${tidy(rule.style.getPropertyValue(name))}${rule.style.getPropertyPriority(name)}`).join(';')}}`])
+	return flat(document.styleSheets[0].cssRules)
+}
+test('첫 HTML의 스타일은 빈칸만 줄었고, calc()와 따옴표 안의 빈칸은 남아 있다', () => {
+	const source = read('src/design.css') + read('src/sections.css')
+	const [before, after] = [source, squeeze(source)].map(rulesOf)
+	assert.ok(before.length > 150, before.length)
+	assert.deepEqual(after, before)
+	assert.ok(squeeze(source).length < source.length * 0.85)
+	for (const kept of ['calc(100svh - 340px)', 'calc(-1 * var(--side))', 'content:"개 눈 설명"',
+		'"head head" auto "yard say" auto "walk cam" 1fr', '"Apple SD Gothic Neo"'])
+		assert.ok(STYLE.includes(kept), kept)
+	assert.equal(squeeze('a { width: calc(1px + (2px + 3px)); margin: 0 }'), 'a{width:calc(1px + (2px + 3px));margin:0}')
+	assert.equal(squeeze('.a :checked + b { content: "a: b" }'), '.a :checked+b{content:"a: b"}')
 })
