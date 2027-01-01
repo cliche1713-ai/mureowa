@@ -4,13 +4,14 @@ import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import subsetFont from 'subset-font'
-import {change, dots, tint} from '../src/links.mjs'
-import {writeSite} from '../src/pages.mjs'
+import {change, dots, josa, tint} from '../src/links.mjs'
+import {ROUTES, writeSite} from '../src/pages.mjs'
 import {CODE, STYLE, codeText, version} from '../src/shell.mjs'
 import * as T from '../src/site.mjs'
+import {check} from './check.mjs'
 import {serve} from './serve.mjs'
 
-/* 1. README의 ‘찾은 사실’을 저장된 답에서 다시 센다. 화면과 문서의 수가 갈라지지 않는다 */
+/* 1. README의 ‘한 질문을 따라가면’과 ‘찾은 사실’을 저장된 답에서 다시 센다. 화면과 문서의 수가 갈라지지 않는다 */
 export function synced(readme, {all, dogs, db, week, now, toys, LEAD} = T) {
 	const plain = html => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
 	const moved = toys.filter(t => t.was !== t.now).map(t => `${t.name} ${plain(change(t, now))}`)
@@ -22,7 +23,23 @@ export function synced(readme, {all, dogs, db, week, now, toys, LEAD} = T) {
 - 처음 떨어지는 장난감은 전체 ${all.total}편에서 색을 확인한 ${toys.length}종 중 가장 자주 등장한 ${tint(LEAD.c)}
   ${LEAD.t.name}(${LEAD.t.count}편, 강아지 질문만 보면 ${LEAD.t.dogs}편)입니다.
 - 지난주와 이번 주: ${moved.join(',\n  ') || '바뀐 장난감 없음'}.`
-	return readme.replace(/(<!-- 집계 -->\n)[^]*?(\n<!-- 집계 끝 -->)/, (_, a, b) => a + facts + b)
+	const fill = (text, mark, body) => text.replace(
+		new RegExp(`(<!-- ${mark} -->\\n)[^]*?(\\n<!-- ${mark} 끝 -->)`), (_, a, b) => a + body + b)
+	return fill(fill(readme, '집계', facts), '예시', trail(LEAD))
+}
+/** 가장 자주 나온 장난감으로, 질문에서 개 눈 실험까지 실제 주소와 그 쪽의 제목 */
+function trail({t}) {
+	const {ask} = T.toys.find(x => x.id === t.id)
+	const steps = [
+		[`/q/${ask.slug}/`, `AI에게 물은 질문. 답 ${ask.total}편 중 ${ask.n}편이 ${josa(t.name, '를', '을')} 말함`],
+		[`/b/${t.id}/`, '그 장난감. 열면 풀숲에 떨어지고, 개 눈으로 찾음'],
+		['/floor/wood/', '같은 장난감들을 마루에서 보면'],
+		['/b/kong/', '브랜드가 나온 답과 측정 주']
+	]
+	const site = 'https://mureowa.kms.hertalab.com'
+	const row = ([url, what]) => `| [\`${url}\`](${site}${url}) | ${what} | ${
+		ROUTES.find(r => r.url === url).title} |`
+	return `| 주소 | 하는 일 | 그 쪽의 제목 |\n|---|---|---|\n${steps.map(row).join('\n')}`
 }
 
 /* 2. 쓰기 */
@@ -49,7 +66,9 @@ async function build(out = 'dist') {
 		write(`f/${name}.woff2`, await subsetFont(font, letters, {targetFormat: 'woff2'}))
 	}
 	fs.writeFileSync('README.md', synced(fs.readFileSync('README.md', 'utf8')))
-	console.log(`${out}/에 ${htmls.length}쪽을 씀`)
+	const {told, bad} = check(out)
+	console.log(told)
+	if (bad.length) throw new Error(`쪽 검사에서 걸림:\n${bad.join('\n')}`) // 올리기 전에 멈춘다
 }
 
 /* 3. 올리기 */

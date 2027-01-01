@@ -1,4 +1,4 @@
-// 기록과 견줄 두 색, 친구에게 보내는 도전장 /?c=…(같은 자리로 열린다), 두 눈 비교 카드(PNG), 상자 저장
+// 기록과 견줄 두 색, 친구가 같은 조건으로 다시 해 보는 주소(/b/<장난감>/?c=…), 두 눈 비교 카드(PNG), 상자 저장
 import {dots, josa} from './links.mjs'
 import {CHEW, FLOORS, keyOf, level, look, rgb, toDog} from './vision.mjs'
 import {still} from './yard.mjs'
@@ -17,6 +17,17 @@ export function versus(r, friend) {
 	const far = secs(Math.abs(gap) * 100)
 	if (!gap) return `친구와 같은 기록(${his})입니다`
 	return gap > 0 ? `친구(${his})보다 ${far} 빨랐습니다` : `친구가 ${far} 더 빨랐습니다`
+}
+/** 친구가 보낸 두 색의 기록(초, [먼저, 나중])이 내 기록과 같은 쪽인지. 눈으로 찾은 기록 넷이 다 있을 때만 */
+export function echo(two, theirs) {
+	if (!theirs?.every(Boolean) || !two.every(fair)) return ''
+	const [his, mine] = [theirs.map(s => Math.round(s * 10)), two.map(r => tenths(r.ms))]
+	const gap = his[0] - his[1]
+	const [his1, my1] = [gap, mine[0] - mine[1]].map(Math.sign)
+	const who = his1 === my1 ? '친구도' : his1 && my1 ? '친구는 반대로' : '친구는'
+	const told = gap ? `${josa(two[gap > 0 ? 1 : 0].c.name, '를', '을')} ${
+		secs(Math.abs(gap) * 100)} 더 빨리` : `두 색을 똑같이 ${secs(theirs[0] * 1000)} 만에`
+	return `${who} ${told} 찾았습니다. 두 사람뿐이라 우연일 수 있습니다.`
 }
 export const score = r => {
 	if (!r.ms) return '정답을 봄'
@@ -40,25 +51,39 @@ export const nextThrow = ({r, first, pair}, floor) => {
 	return first ? {c: two[0], first: null, pair: two} : {c: two[1], first: r, pair: two}
 }
 
-/* 2. 도전장 /?c=장난감.색.바닥.x.y.기록(0.1초): 받은 사람도 같은 자리에서 시작한다 */
-export const dareUrl = (r, floor, origin = location.origin) => {
-	const {t, c, x, y, ms} = r
-	const at = [x, y].map(v => Math.round(v * 100))
-	const best = fair(r) && ms < 999000 ? [tenths(ms)] : []
-	return `${origin}/?c=${[t.id, c.id, floor, ...at, ...best].join('.')}`
+/* 2. 도전장 /b/장난감/?c=장난감.색.바닥.x.y.기록(0.1초): 받은 사람도 같은 자리에서 시작한다.
+   두 색을 견준 뒤에는 .둘째 색.x.y.기록이 더 붙어, 두 번째 색까지 같은 조건으로 이어진다(0은 겨루지 않는 기록).
+   장난감 쪽의 주소라서 메신저 미리보기에 그 장난감의 제목과 공유 그림이 뜬다 */
+export const dareUrl = (r, floor, origin = location.origin, then = null) => {
+	const at = ({x, y}) => [x, y].map(v => Math.round(v * 100))
+	const best = r => fair(r) && r.ms < 999000 ? tenths(r.ms) : 0
+	const one = [r.t.id, r.c.id, floor, ...at(r), ...(then || best(r) ? [best(r)] : [])]
+	const two = then ? [then.c.id, ...at(then), best(then)] : []
+	return `${origin}/b/${r.t.id}/?c=${[...one, ...two].join('.')}`
 }
+const spot = (x, y) => [x, y].every(v => /^\d{1,2}$/.test(v))
+	? {x: clamp(x / 100, 0.08, 0.92), y: clamp(y / 100, 0.36, 0.88)} : null
+const time = s => /^\d{1,4}$/.test(s) ? s / 10 : 0
 export function readDare(search) {
 	const q = new URLSearchParams(search)
 	/* 전에 보낸 주소 ?t=장난감.색&at=바닥.x.y&s=초 */
 	const old = [q.get('t'), q.get('at') || q.get('floor'), q.get('s') && Math.round(q.get('s') * 10)]
-	const [id, color, floor, x, y, s] = (q.get('c') || old.filter(Boolean).join('.')).split('.')
-	const ok = /^\d{1,2}$/.test(x) && /^\d{1,2}$/.test(y)
-	const at = ok ? {x: clamp(x / 100, 0.08, 0.92), y: clamp(y / 100, 0.36, 0.88)} : null
-	const friend = ok && /^\d{1,4}$/.test(s) && +s ? s / 10 : 0
-	return {id, color, floor: FLOORS[floor]?.color ? floor : '', at, friend}
+	const [id, color, floor, x, y, s, ...then] =
+		(q.get('c') || old.filter(Boolean).join('.')).split('.')
+	const [at, at2] = [spot(x, y), spot(then[1], then[2])]
+	const next = at && at2 && {color: then[0], at: at2, friend: time(then[3])}
+	return {id, color, floor: FLOORS[floor]?.color ? floor : '', at, friend: at ? time(s) : 0,
+		...(next && {next})}
 }
-export function dareText(r, floor) {
+export function dareText(r, floor, then) {
 	const {human, dog, at, t, c} = look(r, floor)
+	if (then) {
+		const two = [r, then]
+		const told = two.every(fair) ? `나는 ${two.map(o => `${o.c.name} ${secs(o.ms)}`).join(', ')} 걸렸어.`
+			: '나는 두 색 다 찾아봤어.'
+		return `${at}에서 같은 모양 ${t.name}, 강아지 눈 화면의 색 차이는 ${
+			two.map(o => `${o.c.name} ${look(o, floor).dog}`).join(', ')}. ${told} 같은 자리에서 너도 해 봐.`
+	}
 	const mine = fair(r) ? `나는 ${secs(r.ms)} 걸렸어.` : !r.ms ? '나는 못 찾고 정답을 봤어.'
 		: r.peeks ? '나는 사람 눈을 엿봤어.' : '나는 마구 두드려 찾았어.'
 	return `사람 눈엔 색 차이 ${human}, 강아지 눈 화면에선 ${dog}. ${at}에서 ${t.name} ${
@@ -70,8 +95,13 @@ export const share = async data =>
 	!!navigator.share &&
 	(!data.files || !!navigator.canShare?.(data)) &&
 	navigator.share({title: '물어 와!', ...data}).then(() => true, e => e.name === 'AbortError')
-export async function sendDare(r, floor) {
-	const [text, url] = [dareText(r, floor), dareUrl(r, floor)]
+/** 두 색을 다 찾았으면 둘 다, 아니면 방금 찾은 하나를 보낸다 */
+const letter = ({first, r}, floor) => {
+	const [one, then] = first ? [first, r] : [r]
+	return {text: dareText(one, floor, then), url: dareUrl(one, floor, location.origin, then)}
+}
+export async function sendDare(S) {
+	const {text, url} = letter(S, S.floor)
 	if (await share({text, url})) return ''
 	return (await copy(`${text} ${url}`)) ? '도전장을 복사했습니다' : url
 }
@@ -127,7 +157,7 @@ async function shareCard({image, gap, title, record, fact, text, url}) {
 	write(record, 48, 1170, 30, '400 Plex')
 	write('사람의 적록 색각 변환식을 빌린 근사입니다. 개는 냄새와 움직임으로도 찾습니다.',
 		48, 1214, 28, '400 Plex', SOFT)
-	write(`물어 와!  ${url.replace(/^https?:\/\//, '')}`, 48, 1300, 34)
+	write(`물어 와!  ${url.replace(/^https?:\/\/|\?.*/g, '')}`, 48, 1300, 34)
 	const blob = await new Promise(done => card.toBlob(done, 'image/png'))
 	const file = new File([blob], 'mureowa.png', {type: 'image/png'})
 	if (await share({files: [file], text: `${text} ${url}`})) return ''
@@ -148,7 +178,7 @@ export function sendCard({first, r, floor}, name, {dogs, week}) {
 		title: `${name || '우리 개'} 눈으로 본 ${t.name} ${c.name}`,
 		fact: `강아지 장난감 AI 답변 ${dogs.total}편 중 개가 잘 보는 색 설명 ${dogs.sight}편`,
 		record: `내 기록: ${records.join(' / ')} (GenRank.com ${dots(week)} 측정 주)`,
-		...{text: dareText(quiz, floor), url: dareUrl(quiz, floor)}
+		...letter({first, r}, floor)
 	})
 }
 /** 카메라에 비친 것으로. clean은 바꾸기 전의 화면 */

@@ -109,7 +109,7 @@ test('도전 링크는 같은 자리로 열리고, 전에 보낸 주소도 열�
 	const [t] = now.toys
 	const r = {t, c: t.colors[0], x: 0.36, y: 0.63, ms: 4700, taps: 4, peeks: 0}
 	const url = A.dareUrl(r, 'lawn', 'https://x')
-	assert.equal(url, 'https://x/?c=kong-classic.red.lawn.36.63.47')
+	assert.equal(url, 'https://x/b/kong-classic/?c=kong-classic.red.lawn.36.63.47')
 	const same = {
 		id: 'kong-classic',
 		color: 'red',

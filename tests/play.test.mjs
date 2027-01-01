@@ -30,22 +30,27 @@ test('찾은 뒤에는 숫자, 발견 한 문장, 누를 것 순서이고, 두 �
 	const t = now.toys.find(t => t.id === 'kong-classic')
 	const r = {t, c: t.colors[0], x: 0.3, y: 0.6, ms: 4600, taps: 4, hits: [0, 1500, 3000, 4500], peeks: 0}
 	const one = resultHtml({r, first: null, floor: 'lawn'}, now, {name: ''})
-	const order = ['4.6초 · 3번 헛짚음', 'ΔE 15', 'ΔE 86', '방금 풀에 묻힌 빨강', 'data-again', 'data-dare', 'data-name']
+	const order = ['4.6초 · 3번 헛짚음', 'ΔE 15', 'ΔE 86', '잘 안 보인 것은 색 때문이었을까요? 모양, 거리, 잔디밭은 그대로', 'data-again',
+		'class="punch"', 'data-dare', 'data-name']
 	const at = order.map(s => one.indexOf(s))
 	assert.ok(at.every((v, i) => v >= 0 && (!i || v > at[i - 1])), at.join())
-	const {total, colored, sight} = now.dogs
-	assert.ok(one.replace(/\s+/g, ' ').includes(`${total}편 중 색을 말한 답은 ${colored}편이었지만, 개가 잘 보는 색을 ` +
-		`설명한 답은 <strong>${sight}편`))
+	/* 방금 찾은 장난감이 나온 답을, 집계를 거치지 않고 자료에서 다시 센다 */
+	const mine = T.db.answers.filter(a => a.toys.includes(t.id))
+	const seen = mine.filter(a => a.colors.some(c => c.kind === 'dogsight')).length
+	const {total, sight} = now.dogs
+	const said = one.replace(/\s+/g, ' ')
+	assert.ok(said.includes(`KONG 클래식을 말한 <a href="/b/kong-classic/#said">AI 답 ${mine.length}편</a> 중 개가 잘 보는 색을 ` +
+		`설명한 답은 <strong>${seen}편</strong>. 강아지 장난감 답 ${total}편을 다 세어도 ${sight}편입니다.`), said)
 	const blue = {...r, c: card.rival(r, 'lawn'), ms: 1000, taps: 1}
 	const S = {r: blue, first: r, pair: [r.c, blue.c], floor: 'lawn'}
 	const two = resultHtml(S, now, {name: ''})
 	const steps = ['두 색의 기록', '파랑을 3.6초 더 빨리 찾았습니다 <span>(빨강 3번 헛짚음 · 파랑 한 번에 찾음)</span>', 'class="duo"',
-		'class="punch"', '같은 모양 가상 색상 비교입니다', 'data-card', 'data-again', '색각 근사 방식과 한계']
+		'data-dare', 'class="punch"', '같은 모양 가상 색상 비교입니다', 'data-card', 'data-again', '색각 근사 방식과 한계']
 	const where = steps.map(s => two.indexOf(s))
 	assert.ok(where.every((v, i) => v >= 0 && (!i || v > where[i - 1])), where.join())
 	assert.equal(two.match(/class="btn"/g).length, 1)
-	assert.match(two, /class="btn" data-card/)
-	assert.match(two, /풀에 묻힌 빨강/)
+	assert.match(two, /class="btn" data-dare/)
+	assert.ok(!two.includes('class="echo"'))
 	const hits = [0, 200, 400, 600]
 	const fast = resultHtml({...S, r: {...blue, taps: 4, hits}}, now, {name: ''})
 	assert.match(fast, /3번 헛짚음\(연타\)/)
@@ -115,10 +120,10 @@ test('도전장은 눈으로 찾은 기록만 겨루고, 화면에 보이는 0.1
 	const r = {t, c: t.colors[0], x: 0.3, y: 0.55, ms: 4600, taps: 1, hits: [4600], peeks: 0}
 	const foul = [{peeks: 1}, {taps: 4, hits: [0, 200, 400, 600]}, {ms: 0}]
 	const url = more => card.dareUrl({...r, ...more}, 'lawn', '')
-	assert.equal(url({}), '/?c=kong-classic.red.lawn.30.55.46')
+	assert.equal(url({}), '/b/kong-classic/?c=kong-classic.red.lawn.30.55.46')
 	for (const more of foul) {
-		assert.equal(url(more), '/?c=kong-classic.red.lawn.30.55')
-		assert.equal(card.readDare(url(more).slice(1)).friend, 0)
+		assert.equal(url(more), '/b/kong-classic/?c=kong-classic.red.lawn.30.55')
+		assert.equal(card.readDare(url(more).split('/').at(-1)).friend, 0)
 	}
 	const told = (more, friend) => resultHtml({r: {...r, ...more}, first: null, floor: 'lawn', friend}, now, {name: ''})
 	for (const ms of [4551, 4600, 4649]) assert.match(told({ms}, 4.6), /친구와 같은 기록\(4\.6초\)입니다/)
@@ -128,12 +133,54 @@ test('도전장은 눈으로 찾은 기록만 겨루고, 화면에 보이는 0.1
 	assert.ok(!/친구와|친구\(|친구가/.test(told({}, 0)))
 	/* 보이는 초, 주소의 초, 승패가 어느 밀리초에서도 갈라지지 않는다 */
 	for (let ms = 50; ms < 9000; ms += 7) {
-		const {friend} = card.readDare(url({ms}).slice(1))
+		const {friend} = card.readDare(url({ms}).split('/').at(-1))
 		assert.equal(`${friend.toFixed(1)}초`, card.secs(ms))
 		assert.match(card.versus({...r, ms}, friend), /같은 기록/)
 	}
 })
 
+test('두 색 실험은 장난감, 바닥, 두 자리, 순서, 두 기록이 주소 하나로 그대로 되살아난다', () => {
+	let n = 0
+	for (const floor in FLOORS)
+		for (const t of now.toys)
+			for (const c of t.colors) {
+				const r = {t, c, x: 0.3, y: 0.55, ms: 4600, taps: 1, hits: [4600], peeks: 0}
+				const then = {...r, c: card.rival(r, floor), x: 0.7, ms: 1230, hits: [1230]}
+				const url = card.dareUrl(r, floor, '', then)
+				assert.ok(url.startsWith(`/b/${t.id}/?c=`), url)
+				const back = card.readDare(url.split('/').at(-1))
+				assert.deepEqual(back, {id: t.id, color: c.id, floor, at: {x: 0.3, y: 0.55}, friend: 4.6,
+					next: {color: then.c.id, at: {x: 0.7, y: 0.55}, friend: 1.2}})
+				/* 겨루지 않는 기록은 0으로 가고, 자리는 남는다 */
+				const peeked = card.readDare(card.dareUrl({...r, peeks: 1}, floor, '', then).split('/').at(-1))
+				assert.deepEqual([peeked.friend, peeked.next.friend, peeked.at.x], [0, 1.2, 0.3])
+				n++
+			}
+	assert.equal(n, 48)
+	for (const broken of ['.~blue', '.~blue.70', '.~blue.x.55.12', '.~blue.700.55.12'])
+		assert.ok(!('next' in card.readDare(`?c=kong-classic.red.lawn.30.55.46${broken}`)), broken)
+})
+test('친구의 두 기록과는 방향만 견주고, 눈으로 찾은 기록 넷이 다 있을 때만 말한다', () => {
+	const [t] = now.toys
+	const red = {t, c: t.colors[0], ms: 4600, taps: 1, hits: [4600], peeks: 0}
+	const blue = {...red, c: card.PAINTS['~blue'], ms: 1200}
+	const two = [red, blue]
+	assert.match(card.echo(two, [5, 2]), /^친구도 파랑을 3\.0초 더 빨리 찾았습니다\. 두 사람뿐이라 우연일 수 있습니다\.$/)
+	assert.match(card.echo(two, [2, 2.5]), /^친구는 반대로 빨강을 0\.5초 더 빨리 찾았습니다\./)
+	assert.match(card.echo(two, [2, 2]), /^친구는 두 색을 똑같이 2\.0초 만에 찾았습니다\./)
+	assert.match(card.echo([red, {...blue, ms: 4620}], [2, 2]), /^친구도 두 색을 똑같이/)
+	assert.match(card.echo([red, {...blue, ms: 4620}], [5, 2]), /^친구는 파랑을 3\.0초/)
+	for (const theirs of [null, undefined, [0, 2], [2, 0]]) assert.equal(card.echo(two, theirs), '')
+	for (const foul of [{peeks: 1}, {ms: 0}, {hits: [0, 200, 400, 600]}])
+		assert.equal(card.echo([red, {...blue, ...foul}], [5, 2]), '')
+	const html = resultHtml({r: blue, first: red, pair: [red.c, blue.c], floor: 'lawn', theirs: [5, 2]}, now, {name: ''})
+	assert.ok(html.indexOf('class="echo"') > html.indexOf('class="verdict"') && html.includes('친구도 파랑을'))
+	const next = {c: blue.c, friend: 1.2}
+	assert.equal(oneOf(red, {dare: true, friend: 4.6, next}), '친구는 빨강 4.6초, 파랑 1.2초. 나는 몇 초일까요?')
+	assert.equal(oneOf(red, {dare: true, friend: 0, next}), '친구가 견준 빨강과 파랑, 같은 자리입니다')
+	assert.match(card.dareText(red, 'lawn', blue), /빨강 15, 파랑 94\. 나는 빨강 4\.6초, 파랑 1\.2초 걸렸어/)
+	assert.ok(!/초 걸렸어/.test(card.dareText({...red, peeks: 1}, 'lawn', blue)))
+})
 test('가장 자주 나온 장난감이 검정으로 바뀌면 첫 화면, 설명, README의 색도 바뀐다', () => {
 	const t = now.toys.find(t => t.id === 'kong-extreme')
 	const lead = look({t, c: t.colors[0]}, 'lawn')

@@ -27,7 +27,11 @@ export const introHtml = ({t, c}, {all, dogs, toys, week}) => {
 			josa(t.name, '는', '은')} ${n}습니다.`
 		: `숨은 것은 <strong>${t.name} ${c.name}</strong>. 반려동물 장난감 ${n}고, ${top
 			? `색을 확인한 ${toys.length}종 중 가장 잦습니다` : `${t.maker} 브랜드는 ${t.makers}편에 나왔습니다`}.`
+	const {ask} = t
+	const asked = ask?.n && !PAINTS[c.id] ? `<p class="asked">AI에게 <a href="/q/${ask.slug}/">“${
+		tidy(ask.text)}”</a>라고 물은 답 ${ask.total}편 중 ${ask.n}편에 나온 장난감입니다.</p>` : ''
 	return `<p class="live"><b class="badge">찾는 중</b> <span id="live">아직 두드리지 않았습니다</span></p>
+${asked}
 <p class="big">강아지 장난감 AI 답변 <span class="nb">${dogs.total}편 중</span></p>
 <ul class="fact"><li><strong>${dogs.colored}편</strong>색을 말한 답</li>
 <li class="key"><strong>${dogs.sight}편</strong>개가 잘 보는 색 설명</li></ul>

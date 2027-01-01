@@ -1,6 +1,6 @@
 # 휴대폰에서 잰 값
 
-Chromium에서 `getComputedStyle`과 요소 자리로 쟀습니다. 그림: [첫 화면 320](../web/phone/home-320.png) [390](../web/phone/home-390.png) [찾은 순간](../web/phone/result-390.png) [두 색](../web/phone/both-390.png) [질문표](../web/phone/table-390.png) [카메라](../web/phone/cam-390.png)
+Chromium에서 `getComputedStyle`과 요소 자리로 쟀습니다. 그림: [첫 화면 320](../web/phone/home-320.png) [390](../web/phone/home-390.png) [찾은 순간](../web/phone/result-390.png) [두 색](../web/phone/both-390.png) [친구의 실험](../web/phone/friend-390.png) [질문표](../web/phone/table-390.png) [카메라](../web/phone/cam-390.png)
 
 - **색**: 바탕 `#f3edd2`, 밝은 면 `#fbf8ea`, 선 `#cdc394`. 바탕과의 명암비는 먹 `#25230f` 13.5:1, 보조 글자
   `#5a5534` 6.4:1, 파랑 `#174a96` 7.3:1. 파란 단추의 흰 글자 8.5:1. 빨강은 장난감에만.
@@ -15,6 +15,7 @@ Chromium에서 `getComputedStyle`과 요소 자리로 쟀습니다. 그림: [첫
 |-|-|-|-|-|-|-|
 |/|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|
 |/ 찾은 뒤|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|
+|/b/…/?c=… 친구의 실험 뒤|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|
 |/b/kong-classic/|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|
 |/b/goughnuts-ring/|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|
 |/b/버디부-버디볼-프로/|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|0/0/0|

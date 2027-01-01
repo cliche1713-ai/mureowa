@@ -1,6 +1,6 @@
 // 장난감 그림과, 찾은 뒤의 결과, 목록의 줄, 상자를 HTML로 적는다. 서버와 브라우저가 같은 함수를 쓴다
 import {change, dots, esc, genrank, josa, source, tint, whose} from './links.mjs'
-import {PAINTS, kgOk, nextThrow, score, secs, versus, wild} from './share.mjs'
+import {PAINTS, echo, kgOk, nextThrow, score, secs, versus, wild} from './share.mjs'
 import {CHEW, FLOORS, dogHex, keyOf, look, ranked} from './vision.mjs'
 
 /* 1. 목록의 작은 그림. 모양은 web/assets/toys.svg */
@@ -16,8 +16,11 @@ aria-label="개 눈과 사람 눈">${tile(t.shape, floor, c.hex, dogHex)}${tile(
 /* 2. 제목 아래 한 줄은 늘 지금 던진 것을 말한다 */
 export const hintOf = floor => `${{wood: '마루를', dry: '마른 풀을'}[floor] || '잔디를'} 톡톡 두드려 찾아보세요`
 /** dare는 친구가 보낸 자리, friend는 겨룰 초, lead는 AI 답에 가장 자주 나온 장난감과 색 */
-export const oneOf = ({t, c}, {dare, friend, lead} = {}) => {
+export const oneOf = ({t, c}, {dare, friend, lead, next} = {}) => {
 	const what = `${t.name} ${c.name}`
+	if (next) return friend && next.friend
+		? `친구는 ${c.name} ${friend.toFixed(1)}초, ${next.c.name} ${next.friend.toFixed(1)}초. 나는 몇 초일까요?`
+		: `친구가 견준 ${josa(c.name, '와', '과')} ${next.c.name}, 같은 자리입니다`
 	if (dare) return `${friend ? `친구는 ${friend.toFixed(1)}초.` : '친구가 던진'} ${what}입니다`
 	if (PAINTS[c.id]) return `같은 모양에 비교용 ${c.name}만 입혔습니다`
 	if (keyOf({t, c}) === lead) return `AI가 고른 ${tint(c)} 장난감이 숨었습니다`
@@ -37,11 +40,13 @@ function duo(o, head) {
 ${eye(0, '사람 눈', o.human, o.humanWord)}</ul>${parts && `<p class="src">색마다 ΔE: ${
 	parts}. 큰 숫자는 넓이로 섞은 값</p>`}`
 }
-export const punch = (r, floor, {dogs}) => {
-	const how = look(r, floor).n ? '찾은' : floor === 'wood' ? '마루에 묻힌' : '풀에 묻힌'
-	return `<p class="punch">방금 ${how} ${r.c.name} — 강아지 장난감 AI 답변 ${dogs.total}편 중 색을 말한
-답은 ${dogs.colored}편이었지만, 개가 잘 보는 색을 설명한 답은 <strong>${dogs.sight}편</strong>이었습니다.</p>`
-}
+/** 방금 찾은 장난감이 나온 답부터, 강아지 질문 전체로 넓힌다. 누르면 그 답들의 주와 질문 */
+export const punch = ({t}, {dogs}) => `<p class="punch">${josa(t.name, '를', '을')} 말한
+<a href="/b/${t.id}/#said">AI 답 ${t.count}편</a> 중 개가 잘 보는 색을 설명한 답은 <strong>${t.sight}편</strong>.
+강아지 장난감 답 ${dogs.total}편을 다 세어도 ${dogs.sight}편입니다.</p>`
+/** 왜 한 번 더 던지나: 묻힌 까닭이 색인지 자리인지는 색만 바꿔 봐야 안다 */
+const why = ({n}, floor, next) => `<p>${n > 1 ? '잘 보인' : '잘 안 보인'} 것은 색 때문이었을까요? 모양, 거리, ${
+	josa(FLOORS[floor].ground, '는', '은')} 그대로 두고 색만 ${josa(next, '로', '으로')} 바꿔 봅니다.</p>`
 /** 두 기록의 결론 한 줄. 화면에 적힌 초로 견주고, 눈으로 찾지 않은 기록은 승패를 가르지 않는다 */
 export function verdict(two) {
 	const [a, b] = two
@@ -56,9 +61,8 @@ export function verdict(two) {
 }
 const APPROX = `개 눈 색차는 사람의 적록 색각 변환식과 대표 색으로 계산한 근사입니다. 30과 50은 화면 색차를 나눈
 기준일 뿐입니다. <a href="/found/">세어 본 문장</a>`
-export function resultHtml({r, first, pair, floor, friend}, now, mine) {
+export function resultHtml({r, first, pair, floor, friend, theirs}, now, mine) {
 	const two = first ? [first, r] : [r]
-	const own = [...two].sort((a, b) => look(a, floor).dog - look(b, floor).dog)[0]
 	const won = versus(r, friend)
 	const beat = won && `<p>${won}.</p>`
 	const duos = two.map(o => duo(look(o, floor), first && `${o.c.name} <span class="nb">${
@@ -66,21 +70,26 @@ export function resultHtml({r, first, pair, floor, friend}, now, mine) {
 	const next = nextThrow({r, first, pair}, floor).c.name
 	const press = (name, text, line) => `<button class="btn${line ? ' line' : ''}" data-${name}>${
 		text}</button>`
-	const dare = press('dare', `친구에게 같은 ${FLOORS[floor].ground} 도전장 보내기`, 1)
+	const dare = first ? press('dare', '친구에게 같은 두 색 실험 보내기')
+		: press('dare', `친구에게 같은 ${FLOORS[floor].ground} 도전장 보내기`, 1)
 	const card = `<div class="card"><input data-name maxlength="12" autocomplete="off"
 placeholder="강아지 이름(선택)"
-aria-label="카드에 넣을 강아지 이름" value="${esc(mine.name)}">${press('card', '비교 카드 보내기', !first)}</div>`
+aria-label="카드에 넣을 강아지 이름" value="${esc(mine.name)}">${press('card', '비교 카드 보내기', 1)}</div>`
 	const cite = source(now.week, genrank('e', r.t.genrank, r.t.maker))
 	if (!first) return `<p class="big">${r.ms ? score(r) : `${josa(r.c.name, '가', '이')} 여기 있었습니다`}</p>
-${duos[0]}${punch(own, floor, now)}${beat}
-<div class="go">${press('again', `같은 모양 ${next} 던져 비교하기`)}${dare}</div>${card}<p class="src">${
-	APPROX}</p>${cite}`
+${duos[0]}${beat}
+<div class="go next">${why(look(r, floor), floor, next)}${
+		press('again', `같은 모양 ${next} 던져 비교하기`)}</div>${punch(r, now)}
+<div class="go">${dare}</div>${card}<p class="src">${APPROX}</p>${cite}`
+	const both = echo(two, theirs)
 	return `<p class="big">같은 모양, 두 색의 기록</p><p class="verdict">${
 		verdict(two).replace(/\(.*/, '<span>$&</span>')}</p>
-${duos.join('\n')}${punch(own, floor, now)}
+${both && `<p class="echo">${both}</p>`}${duos.join('\n')}
+<div class="go next"><p>같은 장난감, 바닥, 자리와 색 순서로 열립니다. 친구도 같은 쪽인지 견줘 보세요.</p>${dare}</div>
+${punch(r, now)}
 <p class="gap">같은 모양 가상 색상 비교입니다 · 무는 힘에 맞는 실물 파랑·노랑 장난감은
 <a class="nb" href="#colors">아래에서</a> 고르세요</p>${card}
-<div class="go">${press('again', `${next}부터 순서 바꿔 다시`, 1)}${dare}</div>
+<div class="go">${press('again', `${next}부터 순서 바꿔 다시`, 1)}</div>
 <details><summary>색각 근사 방식과 한계</summary><p class="src">${APPROX} 두 번째에는 요령이 생기니 순서를 바꿔서도 해
 보세요. 파는 KONG의 파랑은 퍼피처럼 재질이 다른 제품입니다.</p></details>${cite}`
 }

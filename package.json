@@ -1,6 +1,6 @@
 {
   "name": "mureowa",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
   "type": "module",
   "description": "AI 답에 나온 강아지 장난감을 개의 눈에 가까운 색으로 찾아보는 정적 사이트",
@@ -9,6 +9,7 @@
     "start": "node tools/build.mjs --serve",
     "deploy": "node tools/build.mjs --deploy",
     "refresh": "node src/api.mjs",
+    "check": "node tools/check.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "engines": {

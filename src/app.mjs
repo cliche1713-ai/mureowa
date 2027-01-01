@@ -61,14 +61,19 @@ function openYard({now, S, mine, toyOf}) {
 	const [yard, give] = [$('#yard'), $('#give')]
 	const view = new Yard(S, {land, tap})
 	let late = 0
-	function throwToy(id, color, {at, first = null, pair = null, friend = 0, dare, keep} = {}) {
+	/** next는 친구가 견준 둘째 색과 자리, theirs는 친구의 두 기록(초) */
+	function throwToy(id, color, how = {}) {
+		const {at, first = null, pair = null, friend = 0, dare, keep, next, theirs = null} = how
 		const t = toyOf(id) || now.toys[0]
-		const c = t.colors.find(c => c.id === color) || (Object.hasOwn(PAINTS, color) && PAINTS[color])
+		const paint = id => t.colors.find(c => c.id === id) || (Object.hasOwn(PAINTS, id) && PAINTS[id])
+		const [c, other] = [paint(color), next && paint(next.color)]
 		clearTimeout(late)
 		const r = {t, c: c || t.colors[0], ...(at || place(first)), taps: 0, hits: [], peeks: 0, ms: 0}
-		Object.assign(S, {r, first, pair, friend, phase: 'fly', marks: [], start: performance.now()})
+		const then = other && other !== r.c ? {...next, c: other} : null
+		Object.assign(S, {r, first, friend, theirs, next: then, pair: then ? [r.c, other] : pair},
+			{phase: 'fly', marks: [], start: performance.now()})
 		yard.ariaLabel = aimOf(r, S.floor)
-		if (!keep) put('.one', oneOf(r, {dare, friend, lead: now.lead}))
+		if (!keep) put('.one', oneOf(r, {dare, friend, lead: now.lead, next: then}))
 		$('#say').innerHTML = first ? secondHtml(r, first) : introHtml(r, now)
 		$('#hero').classList.remove('done')
 		give.hidden = true
@@ -111,7 +116,11 @@ function openYard({now, S, mine, toyOf}) {
 		$('#hero').classList.add('done')
 		$('#today-one').hidden = false
 		$('#say').innerHTML = resultHtml(S, now, mine)
-		$(S.first ? '#say .duo' : '#say .go').scrollIntoView({behavior, block: 'nearest'})
+		if (S.first) return $('#say .duo').scrollIntoView({behavior, block: 'nearest'})
+		/* 누를 것까지 보이게 내리되, 제목이 반만 걸리지 않게 적어도 풀밭 머리까지 */
+		const low = $('#say .next').getBoundingClientRect().bottom + 16 - innerHeight
+		const head = yard.parentElement.getBoundingClientRect().top
+		if (low > 0) scrollBy({top: Math.max(low, head), behavior})
 	}
 	give.onclick = () => S.phase === 'look' && done(false)
 	return throwToy
@@ -157,6 +166,8 @@ async function start(boot) {
 	const PRESS = {
 		again() {
 			const {c, ...how} = nextThrow(S, S.floor)
+			const {next, friend} = S
+			if (next) Object.assign(how, {at: next.at, friend: next.friend, theirs: [friend, next.friend]})
 			fetchToy(`${S.r.t.id}.${c.id}`, how)
 		},
 		throw: key => fetchToy(key),
@@ -167,7 +178,7 @@ async function start(boot) {
 		copy: (text, button) => say(button, copy(text).then(ok => (ok ? `“${text}” 복사함` : text))),
 		box: key => keep({box: [...new Set([...mine.box, key])]}),
 		out: key => keep({box: mine.box.filter(k => k !== key)}),
-		dare: (_, button) => say(button, sendDare(S.first || S.r, S.floor)),
+		dare: (_, button) => say(button, sendDare(S)),
 		card: (_, button) => say(button, sendCard(S, mine.name, now))
 	}
 	document.onclick = ({target}) => {
@@ -185,8 +196,8 @@ async function start(boot) {
 	const known = toyOf(dare.id)
 	const [id, color] = known ? [dare.id, dare.color] : [boot.toy, boot.color]
 	/* 자리까지 적힌 주소만 친구의 도전장이다 */
-	const {at, friend} = known ? dare : {}
-	throwToy?.(id, color, {at, friend, dare: !!at, keep: !known})
+	const {at, friend, next} = known ? dare : {}
+	throwToy?.(id, color, {at, friend, next, dare: !!at, keep: !known})
 	for (const at of $$('[data-floors]')) at.outerHTML = floorChips(S.floor, at.dataset.floors)
 	refresh()
 	if ($('#chew-test')) openRing(toyOf('goughnuts-ring'))

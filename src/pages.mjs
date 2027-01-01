@@ -1,4 +1,5 @@
-// 공개 주소 전부와, 쪽마다 다른 제목·설명·공유 그림. 주소마다 HTML 하나와 og/<쪽>.png 하나를 쓴다
+// 공개 주소 전부와, 쪽마다 다른 제목·설명·공유 그림. 주소마다 HTML 하나와 og/<쪽>.png 하나를 쓴다.
+// 겹치거나 빠진 것은 빌드가 끝날 때 tools/check.mjs가 찾는다
 import fs from 'node:fs'
 import path from 'node:path'
 import {drawOg} from '../tools/raster.mjs'
@@ -30,6 +31,9 @@ ${hidden ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE}/og/${og.file}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(og.line)}">
 <meta property="og:url" content="${SITE}${url}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">`
@@ -121,11 +125,12 @@ function questionList() {
 export function brand(e) {
 	const [best] = ranked(toysOf(e.name), 'lawn')
 	const count = `AI 답 ${all.total}편 중 ${e.n}편`
+	const twin = brands.some(b => b.name === e.name && b.slug !== e.slug)
 	return {
 		url: e.url,
 		name: e.name,
-		title: `${e.name}, 우리 개 바닥에서 개 눈에 튈까`,
-		desc: `${e.name}: ${count}에 나왔습니다. ${best
+		title: `${twin ? `${e.name}(${e.slug})` : e.name}, 우리 개 바닥에서 개 눈에 튈까`,
+		desc: `${twin ? `${e.name}(${e.slug})` : e.name}: ${count}에 나왔습니다. ${best
 			? `${best.t.name} ${best.c.name}의 색 차이는 잔디에서 개 눈 ${best.dog}.`
 			: '색은 아직 몰라, 카메라로 비춰 봅니다.'}`,
 		og: {...(best || {noColor: true, count}), file: `n-${hash(e.slug)}`, line: e.name},

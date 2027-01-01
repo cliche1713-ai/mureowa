@@ -73,8 +73,8 @@ aria-label="개 눈높이의 ${o.at}. ${josa(o.t.name, '가', '이')} 떨어져 
 <button class="cap" id="eye" aria-pressed="false">꾹 눌러 사람 눈 엿보기</button></div>
 <div class="walk"><p>오늘 갈 바닥</p>${floorChips(floor, 'floor0')}
 <div id="today-one" hidden></div></div>
-<a class="btn line tocam" href="#cam">내 집 장난감 카메라로 비춰 보기</a>
 <div class="say" id="say" aria-live="polite">${introHtml(o, now)}</div>
+<a class="btn line tocam" href="#cam">내 집 장난감 카메라로 비춰 보기</a>
 <div id="state"></div></div>`
 }
 export const cameraHtml = () => `<section class="wrap" id="cam">

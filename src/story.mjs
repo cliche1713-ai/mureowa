@@ -55,12 +55,26 @@ export function toyBody(t, o) {
 		colorsHtml([t], week), cameraHtml(),
 		part(`AI가 ${josa(t.name, '를', '을')} 말한 기록`, (t.quote ? quoted(t.quote) : '') +
 			record(T.ANSWERS.filter(a => a.toys.includes(t.id))) +
-			source(week, genrank('e', t.genrank, t.maker))),
+			source(week, genrank('e', t.genrank, t.maker)), 'said'),
 		boxPart(now)
 	].join('\n')
 }
 
 /* 2. 질문, 카테고리, 브랜드 */
+/** 이 질문의 답에 나온 장난감마다, 개 눈으로 찾아보는 /b/<장난감>/로 잇는다 */
+const tryToys = (answers, cite) => {
+	const list = toys.map(t => ({t, n: answers.filter(a => a.toys.includes(t.id)).length}))
+		.filter(o => o.n).sort((a, b) => b.n - a.n)
+	const row = ({t, n}) => {
+		const o = ranked([t], 'lawn').at(-1)
+		return `<li class="opt">${pair(o)}<div><h3>${t.name} ${o.c.name}</h3>
+<p>이 질문의 답 ${answers.length}편 중 ${n}편 <span>· 잔디에서
+<span class="nb">개 눈 ΔE ${o.dog}</span>, ${o.word}</span></p></div>
+<div class="opt-b"><a class="btn sm line" href="/b/${t.id}/">개 눈으로 찾아보기</a></div></li>`
+	}
+	return list[0] ? part('AI가 말한 장난감, 개 눈에도 보일까',
+		`<ul class="opts">${list.map(row).join('\n')}</ul>${cite}`, 'try') : ''
+}
 const nameOf = ({url, name, slug}) => `${url ? `<a href="${url}">${esc(name)}</a>` : esc(name)}
 ${genrank('e', slug, 'GenRank.com').replace('<a', '<a class="src nb"')}`
 export const questionListBody = () => `<div class="wrap"><h1>AI에게 물은 질문 ${questions.length}개</h1>
@@ -78,6 +92,7 @@ export function questionBody(q) {
 <p class="lead">${dots(first)}~${dots(week)} 측정 주의 AI 답 <strong>${q.total}편</strong> 가운데 색을 말한 답
 ${q.colored}편, 개가 잘 보는 색을 설명한 답 ${q.sight}편.</p>
 <div class="gap">${field(answers, `q-${q.slug}`, `이 질문의 답 ${q.total}편`)}</div>${cite}</div>
+${tryToys(answers, cite)}
 ${part('이 답에 나온 이름', table(['이름', '답'], top.map(s => [nameOf(named(s)), `${n[s]}편`])) + cite)}
 ${part('색을 말한 문장', (q.colored ? log(T.quotes('', answers), 12)
 		: '<p class="lead">이 질문의 답에는 색 이야기가 없습니다.</p>') + back)}`

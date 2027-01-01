@@ -22,7 +22,12 @@ const counted = official.toys.map(t => {
 	const [was, now] = [before, week].map(w => inWeek(list, w).length)
 	const makers = ANSWERS.filter(a => a.brands.includes(t.maker)).length
 	const dogs = list.filter(a => DOGS.includes(a)).length
-	return {...t, count: list.length, dogs, makers, was, now}
+	const sight = list.filter(a => a.colors.some(c => c.kind === 'dogsight')).length
+	/* 이 장난감이 가장 자주 나온 강아지 질문 */
+	const [ask] = questions.filter(q => q.dogOnly)
+		.map(({slug, text, total}) => ({slug, text, total, n: list.filter(a => a.q === slug).length}))
+		.sort((a, b) => b.n - a.n)
+	return {...t, count: list.length, dogs, makers, was, now, sight, ask}
 })
 
 /* 2. 문장 하나에 AI, 측정 주, 질문을 붙인다 */

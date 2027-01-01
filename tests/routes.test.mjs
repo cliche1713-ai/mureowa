@@ -11,6 +11,7 @@ import {ROUTES, brand} from '../src/pages.mjs'
 import {oneOf} from '../src/render.mjs'
 import {readDare} from '../src/share.mjs'
 import {brands, db, now, toysOf} from '../src/site.mjs'
+import {check} from '../tools/check.mjs'
 
 const read = file => fs.readFileSync(file, 'utf8')
 const count = test => db.answers.filter(test).length
@@ -67,6 +68,51 @@ test('첫 HTML은 가볍고 색인과 출처까지 들어 있고, 안 될 때의
 	for (const kind of ['empty', 'slow', 'api', 'nocam'])
 		assert.ok(NOTICE[kind] && how.includes(`/?demo=${kind}`), kind)
 	assert.match(NOTICE.api('2026.12.27').join(), /GenRank\.com.*2026\.12\.27/)
+})
+test('첫 화면에서 질문, AI가 말한 장난감, 개 눈 실험까지 링크로 이어지고 편수가 자료와 같다', () => {
+	const open = url => new JSDOM(read(`dist${url}index.html`)).window.document
+	const text = e => e.textContent.replace(/\s+/g, ' ')
+	const ask = open('/').querySelector('.asked a').getAttribute('href')
+	assert.match(ask, /^\/q\/[^/]+\/$/)
+	for (const slug of Object.keys(db.questions)) {
+		const answers = db.answers.filter(a => a.q === slug)
+		const rows = [...open(`/q/${slug}/`).querySelectorAll('#try .opt')]
+		const want = now.toys.filter(t => answers.some(a => a.toys.includes(t.id))).map(t => `/b/${t.id}/`)
+		assert.deepEqual(rows.map(r => r.querySelector('.btn').getAttribute('href')).sort(), want.sort())
+		for (const row of rows) {
+			const url = row.querySelector('.btn').getAttribute('href')
+			const n = answers.filter(a => a.toys.includes(url.split('/')[2])).length
+			assert.ok(text(row).includes(`답 ${answers.length}편 중 ${n}편`), text(row))
+			const toy = open(url)
+			assert.ok(toy.querySelector('#yard') && toy.querySelector(`#said a[href="/q/${slug}/"]`), url)
+		}
+	}
+	assert.ok(open(ask).querySelector('#try'))
+})
+test('쪽 검사는 겹친 제목, 없는 그림, 끊긴 링크, 남의 주소를 찾아낸다', t => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mureowa-'))
+	t.after(() => fs.rmSync(dir, {recursive: true}))
+	fs.cpSync('dist', dir, {recursive: true})
+	const good = check(dir)
+	assert.deepEqual([good.bad, good.pages], [[], ROUTES.length])
+	const [page, other] = ['b/kong-classic', 'b/kong-puppy'].map(d => path.join(dir, d, 'index.html'))
+	const html = read(page)
+	const title = s => s.match(/<title>.*<\/title>/)[0]
+	const broken = {
+		[html.replace(title(html), title(read(other)))]: /제목이 .*와 같음/,
+		[html.replace('/og/kong-classic.png', '/og/none.png')]: /공유 그림 파일이 없음/,
+		[html.replace('/og/kong-classic.png', '/og/kong-puppy.png')]: /공유 그림이 .*와 같음/,
+		[html.replace('href="/how/"', 'href="/nowhere/"')]: /열리지 않는 링크 \/nowhere\//,
+		[html.replace('href="/how/"', 'href="/how/#none"')]: /열리지 않는 링크 \/how\/#none/,
+		[html.replace(/(rel="canonical" href="[^"]+)kong-classic/, '$1kong-puppy')]: /대표주소가 다른 쪽을/,
+		[html.replace(/<meta name="description"[^>]*>/, '')]: /설명 없음/
+	}
+	assert.equal(Object.keys(broken).length, 7)
+	for (const [text, why] of Object.entries(broken)) {
+		assert.ok(text !== html, String(why))
+		fs.writeFileSync(page, text)
+		assert.match(check(dir).bad.join('\n'), why)
+	}
 })
 test('문서의 상대 링크와 그림이 모두 있는 파일을 가리킨다', () => {
 	let n = 0
