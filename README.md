@@ -13,7 +13,8 @@ AI가 고른 강아지 장난감을 개 눈에 가까운 색으로 풀밭에서 
 | `GET /questions/{slug}/results?week=...` | 지난 주들의 답(`--seed`) |
 
 화면의 장난감, 편수, AI 문장이 모두 여기서 옵니다. 실패하면 지난 답을 씁니다. [타이머](docs/mureowa-refresh.timer)가 매일
-06:35에 새 주를 확인하고, [워크플로](docs/weekly-refresh.yml)는 월·수에 갱신합니다.
+06:35에 새 주를 확인합니다. 서버 없이 쓸 때는 [워크플로 예시](docs/weekly-refresh.yml)를 `.github/workflows/`로 옮기고
+키를 넣으면 월·수에 갱신합니다.
 
 ## 한 질문을 따라가면
 

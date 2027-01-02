@@ -47,7 +47,7 @@ export function toyBody(t, o) {
 <a href="${t.src}">${t.srcKind} 페이지</a>. 그림의 색은 우리가 정한 대표 색입니다.`)
 	return [
 		hero(o, 'lawn', `${t.name}, 개 눈으로 찾기`,
-			`AI 답 ${t.count}편에 나왔습니다. ${t.maker} 브랜드가 나온 답은 ${t.makers}편`),
+			`AI 답 ${t.count}편. 제품까지 합쳐 ${t.maker} 브랜드가 나온 답은 ${t.makers}편`),
 		part('바닥마다 색이 얼마나 튀나', floors + (t.note ? `<p class="note">${t.note}</p>` : '')),
 		colorsHtml([t], week), cameraHtml(),
 		part(`AI가 ${josa(t.name, '를', '을')} 말한 기록`, (t.quote ? quoted(t.quote) : '') +
@@ -114,7 +114,8 @@ export function brandBody(e) {
 	const links = list => list.map(t => `<a href="/b/${t.id}/">${t.name}</a>`).join(', ')
 	const [kin, near] = [T.toysOf(e.name), T.sameMaker(e.name)].map(links)
 	return `<div class="wrap"><h1>${esc(e.name)}</h1>
-<p class="lead">AI 답 ${all.total}편 중 GenRank.com이 이 이름으로 뽑은 답은 <strong>${e.n}편</strong>입니다.
+<p class="lead">AI 답 ${all.total}편 중 ${
+	T.wider(e.name)}GenRank.com이 이 이름으로 뽑은 답은 <strong>${e.n}편</strong>입니다.
 ${said[0] ? '색을 말한 문장도 있습니다.' : '저장한 색 문장 가운데 이 이름만 말한 것은 찾지 못했습니다.'}</p>
 ${said[0] ? log(said) : ''}${record(e.L)}${source(week, genrank('e', e.slug, e.name))}
 <p class="gap">${kin ? `색을 확인한 제품: ${kin}`

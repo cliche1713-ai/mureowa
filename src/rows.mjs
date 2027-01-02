@@ -53,7 +53,10 @@ export function rows(toys, {floor, week, chew = '', kg = 0, find = '', box = [],
 	const full = part => part.map(o => row(o, {kg, box, week, quiet: open})).join('\n')
 	const more = `<details><summary>덜 튀는 색 ${rest.length}개 더 보기</summary><ul class="opts">${
 			full(rest)}</ul></details>`
-	return `<ul class="opts">${full(list.slice(0, cut))}</ul>${rest.length && !open ? more : ''}`
+	/* 첫 HTML에는 나머지 색의 순위를 한 줄로 적는다 */
+	const brief = o => `${o.t.name} ${o.c.name} ${o.dog}`.replaceAll(' ', '\u00a0')
+	const line = `<p class="src gap">이어서 개 눈 ΔE: ${rest.map(brief).join(', ')}</p>`
+	return `<ul class="opts">${full(list.slice(0, cut))}</ul>${rest.length ? open ? line : more : ''}`
 }
 /* 3. 바닥 네 칸과 목록 구역(#colors) */
 export const floorChips = (floor, group) => `<div class="chips floors" role="radiogroup"

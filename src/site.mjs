@@ -103,6 +103,12 @@ export const now = {week, before, n, all, dogs, track: {dogs: total, sight, dry}
 export const nowFile = `/data/now-${hash(JSON.stringify(now))}.json`
 const bare = s => s.toLowerCase().replace(/!/g, '')
 export const sameMaker = name => toys.filter(t => bare(name).includes(bare(t.maker)))
+/** 장난감 쪽의 편수(makers)는 글에 제조사나 제품 이름이 나온 답이라, GenRank.com이 이 이름으로 뽑은
+    답보다 많다. 브랜드 쪽에는 두 수를 기준과 함께 적는다 */
+export const wider = name => {
+	const [t] = sameMaker(name)
+	return t ? `제품 이름까지 합쳐 ${R.josa(t.maker, '가', '이')} 나온 답은 ${t.makers}편이고, 그중 ` : ''
+}
 /** 이름이 가리키는 장난감: 그 제품, 또는 제조사 이름이면 그 제조사 것 모두 */
 export function toysOf(name) {
 	const exact = official.toys.filter(t => re(t.match).test(name)).map(t => t.id)

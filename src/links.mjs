@@ -27,7 +27,8 @@ export const introHtml = ({t, c}, {all, dogs, toys, week}) => {
 		? `지금은 ${t.name} 모양에 비교용 <strong>${josa(c.name, '를', '을')}</strong> 입혔습니다.
 원제품인 ${here(`/b/${t.id}/`, josa(t.name, '는', '은'))} ${n}습니다.`
 		: `숨은 것은 <strong>${toy} ${c.name}</strong>. 반려동물 장난감 ${n}고, ${top
-			? `색을 확인한 ${toys.length}종 중 가장 잦습니다` : `${t.maker} 브랜드는 ${t.makers}편에 나왔습니다`}.`
+			? `색을 확인한 ${toys.length}종 중 가장 잦습니다` : `제품까지 합쳐 ${
+			t.maker} 브랜드가 나온 답은 ${t.makers}편입니다`}.`
 	const {ask} = t
 	const asked = ask?.n && !PAINTS[c.id] ? `<p class="asked">AI에게 ${
 		here(`/q/${ask.slug}/`, `“${tidy(ask.text)}”`)}라고 물은 답 ${
