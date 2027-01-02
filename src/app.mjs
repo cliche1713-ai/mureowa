@@ -1,13 +1,18 @@
-// 첫 화면: 안 될 때의 안내, 풀밭 찾기, 목록과 상자
+// 첫 화면: 안 될 때의 안내, 풀밭 찾기, 단추
+import {PAINTS, ranked} from './cam.mjs'
 import {HORIZON} from './canvas.mjs'
-import {dots, floorChips, introHtml, weeklyHtml} from './links.mjs'
-import {aimOf, boxHtml, hintOf, oneOf, resultHtml, rows, secondHtml, todayOne} from './render.mjs'
-import {$, $$, PAINTS, copy, listen, load, nextThrow, put, readDare, save, say, score, sendCard,
-	sendDare, sound} from './share.mjs'
-import {FLOORS, openCamera, ranked} from './vision.mjs'
-import {Yard, calm, openRing, place} from './yard.mjs'
+import {introHtml} from './links.mjs'
+import {aimOf, hintOf, oneOf, resultHtml, secondHtml} from './render.mjs'
+import {openRing} from './ring.mjs'
+import {floorChips} from './rows.mjs'
+import {$, $$, calm, copy, put, say, sound} from './screen.mjs'
+import {nextThrow, readDare, score, sendCard, sendDare} from './share.mjs'
+import {openCamera} from './studio.mjs'
+import {load, openBox} from './toybox.mjs'
+import {checkNew, json} from './week.mjs'
+import {Yard, place} from './yard.mjs'
 
-/* 1. 안 될 때 화면에 뜨는 안내. /?demo=empty, slow, api, nocam으로 직접 본다 */
+/* 1. 안 될 때의 안내. /?demo=empty, slow, api, nocam으로 본다 */
 export const NOTICE = {
 	// 빈 결과
 	empty: () => ['찾는 장난감이 없습니다', '색을 확인한 목록에 없는 이름입니다. 카메라로 비춰 보세요.'],
@@ -34,25 +39,6 @@ async function patient(work) {
 		$('#state [data-state=slow]')?.remove()
 	}
 }
-async function json(file, ms, cache) {
-	const response = await fetch(file, {signal: AbortSignal.timeout(ms), cache})
-	if (!response.ok) throw new Error(`응답 ${response.status}`)
-	return response.json()
-}
-async function checkNew(boot, demo) {
-	const day = dots(boot.week)
-	const late = new Promise(done => setTimeout(done, demo === 'slow' ? 6000 : 0))
-	const read = () => json('/data/status.json', 20000, 'no-cache')
-	try {
-		const {week, ok} = await patient(late.then(read))
-		if (demo === 'api' || !ok) notice('api', day)
-		if (week <= boot.week || sessionStorage.getItem(week)) return
-		sessionStorage.setItem(week, '1')
-		location.reload()
-	} catch {
-		notice('offline', day)
-	}
-}
 
 /* 2. 풀밭 찾기. S.phase는 fly(날아옴), look(찾는 중), done. 그리기는 src/yard.mjs */
 const behavior = calm ? 'auto' : 'smooth'
@@ -61,7 +47,7 @@ function openYard({now, S, mine, toyOf}) {
 	const [yard, give] = [$('#yard'), $('#give')]
 	const view = new Yard(S, {land, tap})
 	let late = 0
-	/** next는 친구가 견준 둘째 색과 자리, theirs는 친구의 두 기록(초) */
+	/** next는 친구의 둘째 색과 자리, theirs는 친구의 두 기록(초) */
 	function throwToy(id, color, how = {}) {
 		const {at, first = null, pair = null, friend = 0, dare, keep, next, theirs = null} = how
 		const t = toyOf(id) || now.toys[0]
@@ -117,7 +103,7 @@ function openYard({now, S, mine, toyOf}) {
 		$('#today-one').hidden = false
 		$('#say').innerHTML = resultHtml(S, now, mine)
 		if (S.first) return $('#say .duo').scrollIntoView({behavior, block: 'nearest'})
-		/* 누를 것까지 보이게 내리되, 제목이 반만 걸리지 않게 적어도 풀밭 머리까지 */
+		/* 누를 것까지 보이게, 적어도 풀밭 머리까지 내린다 */
 		const low = $('#say .next').getBoundingClientRect().bottom + 16 - innerHeight
 		const head = yard.parentElement.getBoundingClientRect().top
 		if (low > 0) scrollBy({top: Math.max(low, head), behavior})
@@ -126,48 +112,33 @@ function openYard({now, S, mine, toyOf}) {
 	return throwToy
 }
 
-/* 3. 시작: 친구가 보낸 자리나 지난번 바닥에 던진다 */
+/* 3. 시작: 친구가 보낸 자리나 지난번 바닥 */
 async function start(boot) {
 	const demo = new URLSearchParams(location.search).get('demo')
 	const read = cache => json(boot.data, 12000, cache)
 	const now = await patient(read().catch(() => read('reload')))
 	const mine = load(now.toys)
-	const isNew = !!mine.week && mine.week < now.week
 	const toyOf = id => now.toys.find(t => t.id === id)
 	const dare = readDare(location.search)
 	const S = {floor: dare.floor || boot.floor || ($('#yard') && mine.floor) || 'lawn', marks: []}
 	const throwToy = $('#yard') && openYard({now, S, mine, toyOf})
-	const fill = (at, html) => $(at) && ($(at).innerHTML = html)
-	function list() {
-		if (!$('#list')) return
-		const find = $('#find').value
-		const toys = boot.only && !find.trim() ? [toyOf(boot.only)] : now.toys
-		fill('#list', rows(toys, {...mine, floor: S.floor, week: now.week, kg: +mine.kg, find}))
-		put('[data-floor-name]', `${FLOORS[S.floor].name}에서`)
-	}
-	function refresh() {
-		list()
-		fill('#today-one', todayOne(now, S.floor, mine))
-		if (mine.box[0] && $('#today-one')) $('#today-one').hidden = false
-		fill('#today', boxHtml(now, S.floor, mine))
-		fill('#weekly', weeklyHtml(now, mine, isNew))
-		for (const i of $$('input[name^=floor]')) i.checked = i.value === S.floor
-	}
 	function fetchToy(key, how) {
 		if (!throwToy) return location.assign(`/?c=${key}.${S.floor}`)
 		$('#hero').scrollIntoView({behavior})
 		$('#yard').focus({preventScroll: true})
 		throwToy(...key.split('.'), how)
 	}
-	const keep = more => {
-		save(Object.assign(mine, more), now.week)
-		refresh()
+	const onFloor = floor => {
+		S.floor = floor
+		if (!throwToy) return
+		/* 비교하던 중이면 파는 색으로 새로 던진다 */
+		const {t, c} = S.r
+		throwToy(t.id, ((S.pair || [c]).find(one => !(one.id in PAINTS)) || c).id)
 	}
+	const {list, refresh, keep} = openBox({now, S, mine, only: boot.only, onFloor})
 	const PRESS = {
 		again() {
 			const {c, ...how} = nextThrow(S, S.floor)
-			const {next, friend} = S
-			if (next) Object.assign(how, {at: next.at, friend: next.friend, theirs: [friend, next.friend]})
 			fetchToy(`${S.r.t.id}.${c.id}`, how)
 		},
 		throw: key => fetchToy(key),
@@ -185,14 +156,6 @@ async function start(boot) {
 		const button = target.closest('button')
 		for (const [name, value] of Object.entries(button?.dataset ?? {})) PRESS[name]?.(value, button)
 	}
-	const onFloor = floor => {
-		S.floor = floor
-		if (!throwToy) return
-		/* 비교하던 중이면 파는 색으로 새로 던진다 */
-		const {t, c} = S.r
-		throwToy(t.id, ((S.pair || [c]).find(one => !(one.id in PAINTS)) || c).id)
-	}
-	listen({mine, now, keep, list, onFloor})
 	const known = toyOf(dare.id)
 	const [id, color] = known ? [dare.id, dare.color] : [boot.toy, boot.color]
 	/* 자리까지 적힌 주소만 친구의 도전장이다 */
@@ -208,7 +171,7 @@ async function start(boot) {
 		list()
 		notice('empty')
 	}
-	await checkNew(boot, demo)
+	await checkNew(boot, demo, {notice, patient})
 	document.documentElement.dataset.ready = '1'
 }
 const boot = globalThis.document?.querySelector('#boot')

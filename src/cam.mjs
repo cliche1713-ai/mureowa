@@ -1,6 +1,5 @@
-// 개 눈에 가까운 색, 바닥과의 색 차이(ΔE), 두 눈을 반반 보여 주는 카메라
-import {$, $$, INK, camCard, make, pen, put} from './share.mjs'
-import {still} from './yard.mjs'
+// 개 눈에 가까운 색, 바닥과의 색 차이(ΔE), 두 눈을 반반 보여 주는 카메라. 화면 도구 말고는 부르는 모듈이 없다
+import {INK, make, pen} from './screen.mjs'
 
 export const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
 export const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
@@ -56,6 +55,11 @@ export const FLOORS = {
 	wood: {name: '나무 마루', color: '#aa784b', ground: '마루'},
 	dusk: {name: '저녁 공원', color: '#2f4030', ground: '공원', dim: 0.5}
 }
+/** 같은 모양에 색만 바꾼 비교용 색. 파는 제품의 색이 아니다 */
+export const PAINTS = {
+	'~blue': {id: '~blue', name: '파랑', hex: ['#1f5fc4']},
+	'~red': {id: '~red', name: '빨강', hex: ['#c82828']}
+}
 /** 두 색 장난감은 겉에 보이는 넓이(area)만큼 섞고, 색마다의 차이도 parts에 남긴다 */
 export function gap({hex: colors, area = [1], parts: names = []}, floor) {
 	const {color, dim = 1} = FLOORS[floor]
@@ -65,10 +69,9 @@ export function gap({hex: colors, area = [1], parts: names = []}, floor) {
 	const part = (name, i) => ({name, dog: Math.round(dog[i]), human: Math.round(human[i])})
 	return {human: sum(human), dog: sum(dog), parts: names.map(part)}
 }
-/** 30 아래는 묻힘, 50 아래는 조금 튐, 그 위는 또렷하게 튐. 화면 색차를 나누려고 우리가 정했다 */
+/** 30 아래는 묻힘, 50 아래는 조금 튐, 그 위는 또렷하게 튐. 이 구간은 우리가 정했다 */
 export const level = d =>
 	d < 30 ? ['바닥에 묻힘', 0] : d < 50 ? ['조금 튐', 1] : ['또렷하게 튐', 2]
-export const CHEW = {puppy: '9개월 미만', mid: '보통으로 무는 개', hard: '세게 무는 개'}
 export const keyOf = ({t, c}) => `${t.id}.${c.id}`
 export function look({t, c}, floor) {
 	const g = gap(c, floor)
@@ -79,31 +82,8 @@ export function look({t, c}, floor) {
 export const ranked = (toys, floor) =>
 	toys.flatMap(t => t.colors.map(c => look({t, c}, floor))).sort((a, b) => b.dog - a.dog)
 
-/* 3. 카메라: 두 눈의 경계를 손잡이로 민다. 사진은 보내지 않는다 */
-export const PRESETS = {
-	a: ['잔디 위 빨강', 'lawn', 'kong-classic', 'red'],
-	b: ['잔디 위 주황과 파랑', 'lawn', 'chuckit-ultra-ball', 'orange-blue'],
-	c: ['마루 위 초록 링', 'wood', 'goughnuts-ring', 'green'],
-	d: ['마른 풀 위 파랑', 'dry', 'west-paw-hurley', 'blue']
-}
-/** 누르고 미는 것. 자리(#cam .two)는 src/shell.mjs의 cameraHtml() */
-const lensHtml = () => `<div class="lensbox"><canvas id="lens" width="480" height="480" role="img"
-aria-label="카메라 화면. 왼쪽은 개 눈, 오른쪽은 사람 눈"></canvas>
-<span class="eyes">강아지 눈</span><span class="eyes r">사람 눈</span><span
-class="eyes demo" id="lens-demo">예시 화면</span>
-<input type="range" id="split" min="0" max="100" value="50" aria-label="개 눈과 사람 눈의 경계 밀기"></div>
-<div><p id="lens-say" class="badges" role="status">네모 안과 둘레의 색 차이를 잽니다</p>
-<p class="src">조명과 그림자에 따라 달라지며, 반사광을 뺀 중상위 색차 평균을 잽니다.</p>
-<div class="go"><button class="btn" id="cam-on">카메라 켜기</button>
-<button class="btn line" id="cam-off" hidden>끄기</button>
-<label class="btn line file">사진 고르기<input type="file" id="photo" accept="image/*"></label></div>
-<div id="cam-state"></div>
-<p class="src gap">카메라 없이 보기</p><div class="pre" role="group" aria-label="보기 그림">
-${Object.entries(PRESETS)
-	.map(([key, [name]]) => `<button data-pre="${key}">${name}</button>`)
-	.join('\n')}</div>
-<div class="go"><button class="btn line" id="card">두 눈 비교 카드 만들기</button></div>
-<p class="src" id="cam-note" role="status">카드에는 화면에 비친 집 안이 들어갑니다.</p></div>`
+/* 3. 반반 카메라: 경계 왼쪽은 개 눈, 오른쪽은 사람 눈. 이 기기 안에서만 바꾸고 보내지 않는다.
+   단추와 보기 그림은 src/studio.mjs */
 export const LENS = 480
 const AIM = 62 // 조준 네모의 반쪽
 /** 네모 안 225점과 둘레 3곳을 잰다. 바닥은 가운뎃값, 장난감은 바닥과 다른 순서로 세워
@@ -123,30 +103,22 @@ export function measure({data}) {
 	}
 	return {human: gap(c => c), dog: gap(dogRgb)}
 }
-export function openCamera({mine, toyOf, demo, notice}) {
-	$('#cam .two').innerHTML = lensHtml()
-	const canvas = $('#lens')
+/** C는 지금 상태. 잰 색 차이는 told({human, dog})로 알린다 */
+export function splitCamera(canvas, told) {
 	const x = pen(canvas)
 	const video = Object.assign(document.createElement('video'), {playsInline: true, muted: true})
 	const C = {want: 0, split: 0.5, tick: 0}
-	const refuse = () => notice('nocam', '', $('#cam-state'))
-	function frame(src, w = src.width, h = src.height) {
+	function frame(src = C.src, w = src.width, h = src.height) {
 		const m = Math.min(w, h)
 		x.fillStyle = '#fff'
 		x.fillRect(0, 0, LENS, LENS)
 		x.drawImage(src, (w - m) / 2, (h - m) / 2, m, m, 0, 0, LENS, LENS)
 		C.clean = x.getImageData(0, 0, LENS, LENS)
-		$('#lens-demo').hidden = !C.key
-		if (C.tick++ % 20 === 0) {
-			const {dog, human} = (C.gap = measure(C.clean))
-			$('#lens-say').innerHTML = `<b class="lv${level(dog)[1]}">개 눈 화면 ΔE ${dog}</b>
-<span>사람 눈 ${human}</span> <span>${level(dog)[0]}</span>`
-		}
+		if (C.tick++ % 20 === 0) told((C.gap = measure(C.clean)))
 		/* 손잡이(너비 48px)의 가운데가 늘 경계선 위에 온다 */
 		const knob = 24 / (canvas.clientWidth || LENS)
 		const cut = Math.round(LENS * (knob + C.split * (1 - 2 * knob)))
 		toDog(x, cut, LENS)
-		x.fillStyle = '#fff'
 		x.fillRect(cut - 1.5, 0, 3, LENS)
 		/* 조준 네모는 모서리만 */
 		const [corner, side] = [AIM * 0.45, AIM * 2]
@@ -166,71 +138,28 @@ export function openCamera({mine, toyOf, demo, notice}) {
 		C.want++
 		end(C.stream)
 		C.stream = null
-		put('#cam-on', '카메라 켜기')
-		$('#cam-off').hidden = true
 	}
-	function show(src, name = '우리 집', key = '') {
+	const show = (src, name, key) => {
 		stop()
 		Object.assign(C, {src, tick: 0, name, key})
-		frame(src)
-		for (const b of $$('[data-pre]')) b.setAttribute('aria-pressed', b.dataset.pre === key)
+		frame()
 	}
-	const preset = key => {
-		const [, floor, id, color] = PRESETS[key]
-		const {shape, name, colors} = toyOf(id)
-		const toy = {shape, colors: colors.find(c => c.id === color).hex}
-		show(still(LENS, floor, toy), `${FLOORS[floor].name} 위 ${name}`, key)
-	}
-	async function turnOn() {
-		$('#cam-state').innerHTML = ''
-		stop()
+	/** 켜기를 기다리는 사이에 껐으면 켜지 않는다 */
+	async function turnOn(name) {
 		const {want} = C
-		try {
-			if (demo === 'nocam') throw 0
-			const ask = {video: {facingMode: 'environment', width: {ideal: 1280}}}
-			const stream = await navigator.mediaDevices.getUserMedia(ask)
-			if (want !== C.want || document.hidden) return end(stream)
-			Object.assign(C, {stream, name: '우리 집', key: ''})
-			video.srcObject = stream
-			await video.play()
-			put('#cam-on', '찍기')
-			$('#cam-off').hidden = false
-			loop()
-		} catch {
-			stop()
-			refuse()
-		}
+		const ask = {video: {facingMode: 'environment', width: {ideal: 1280}}}
+		const stream = await navigator.mediaDevices.getUserMedia(ask)
+		if (want !== C.want || document.hidden) return end(stream)
+		Object.assign(C, {stream, name, key: ''})
+		video.srcObject = stream
+		await video.play()
+		loop()
+		return true
 	}
-	$('#cam-on').onclick = () => {
-		if (!C.stream) return turnOn()
+	const snap = () => {
 		const shot = make(video.videoWidth, video.videoHeight)
 		pen(shot).drawImage(video, 0, 0)
-		show(shot)
+		return shot
 	}
-	$('#cam-off').onclick = () => preset('a')
-	$('#photo').onchange = async ({target}) => {
-		const photo = await createImageBitmap(target.files[0]).catch(() => null)
-		if (photo) show(photo)
-		put('#cam-note', photo ? '사진은 이 휴대폰 안에서만 바꿉니다.'
-			: '열지 못했습니다. 다른 사진을 골라 주세요.')
-		target.value = ''
-	}
-	for (const b of $$('[data-pre]')) b.onclick = () => preset(b.dataset.pre)
-	$('#split').oninput = ({target}) => {
-		C.split = target.value / 100
-		if (!C.stream && C.src) frame(C.src)
-	}
-	$('#card').onclick = async () => {
-		const failed = () => '카드를 만들지 못했습니다. 다시 눌러 주세요.'
-		put('#cam-note', await camCard(C, mine.name).catch(failed))
-	}
-	const seen = entries => {
-		if (entries.at(-1).isIntersecting) return C.src || C.stream || preset('a')
-		if (C.stream) preset('a')
-		C.want++
-	}
-	new IntersectionObserver(seen, {rootMargin: '120px'}).observe(canvas)
-	addEventListener('pagehide', stop)
-	document.addEventListener('visibilitychange', () => document.hidden && stop())
-	if (demo === 'nocam') refuse()
+	return {C, frame, show, stop, turnOn, snap}
 }

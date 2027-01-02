@@ -1,10 +1,11 @@
 // 저장된 자료를 읽어 세고, 화면에 보일 AI 문장과 이름을 고른다. 여러 쪽이 함께 쓰는 구역도 여기 있다
 import crypto from 'node:crypto'
 import fs from 'node:fs'
-import {inWeek, re, read, tally} from './api.mjs'
+import {inWeek, tally} from './api.mjs'
+import {keyOf, ranked} from './cam.mjs'
 import * as R from './links.mjs'
-import {seeded} from './share.mjs'
-import {keyOf, ranked} from './vision.mjs'
+import {seeded} from './screen.mjs'
+import {re, read} from './text.mjs'
 
 const {esc, quoted, segment, source} = R
 export const [db, official, status] = ['genrank_toys', 'official_toys', 'status'].map(read)
@@ -14,8 +15,17 @@ export const hash = s => crypto.createHash('sha256').update(s).digest('hex').sli
 
 /* 1. 모든 답(ANSWERS)과 강아지 질문의 답(DOGS). 장난감마다 나온 편수, 지난주(was)와 이번 주(now) */
 export const ANSWERS = db.answers
-export const {DOGS, questions, byWeek, all, dogs} = tally(db)
+export const {DOGS, questions, byWeek, all, dogs, makers} = tally(db, official.makerSays)
 export const [before, week] = db.weeks.slice(-2)
+/** 답 5편부터 쪽을 만든다. 쌓인 편수는 줄지 않아, 한 번 연 주소가 사라지지 않는다 */
+export const brands = Object.entries(db.entities)
+	.map(([slug, name]) => ({slug, name, L: ANSWERS.filter(a => a.names.includes(slug))}))
+	.map(e => ({...e, n: e.L.length, url: `/b/${segment(e.slug)}/`}))
+	.filter(e => e.n >= 5 && !/[/\\]/.test(e.slug) && !official.toys.some(t => t.id === e.slug))
+	.sort((a, b) => b.n - a.n)
+/** 장난감의 브랜드 쪽: GenRank.com의 그 이름, 없으면 제조사 이름, 그것도 없으면 카테고리 */
+const brandUrl = ({genrank, maker}) => (brands.find(b => b.slug === genrank)
+	|| brands.find(b => b.name === maker))?.url || '/c/products-pets-toys/'
 const dry = byWeek.length - 1 - byWeek.findLastIndex(row => row.sight)
 const counted = official.toys.map(t => {
 	const list = ANSWERS.filter(a => a.toys.includes(t.id))
@@ -27,7 +37,7 @@ const counted = official.toys.map(t => {
 	const [ask] = questions.filter(q => q.dogOnly)
 		.map(({slug, text, total}) => ({slug, text, total, n: list.filter(a => a.q === slug).length}))
 		.sort((a, b) => b.n - a.n)
-	return {...t, count: list.length, dogs, makers, was, now, sight, ask}
+	return {...t, brandUrl: brandUrl(t), count: list.length, dogs, makers, was, now, sight, ask}
 })
 
 /* 2. 문장 하나에 AI, 측정 주, 질문을 붙인다 */
@@ -85,18 +95,12 @@ const picks = toys.map(t => shortQuote(t)).filter(Boolean)
 /** 첫 화면에 던지는 것: 전체 답에 가장 자주 나온 장난감의, 잔디에 가장 묻히는 색 */
 export const LEAD = ranked([[...toys].sort((a, b) => b.count - a.count)[0]], 'lawn').at(-1)
 
-/* 4. 브라우저가 받는 자료와, GenRank.com이 답에서 뽑은 이름(/b/<slug>/) */
+/* 4. 브라우저가 받는 자료와, 이름이 가리키는 장난감 */
 const {total, sight} = byWeek.at(-1)
 const n = {was: byWeek.at(-2).all, now: byWeek.at(-1).all}
 export const now = {week, before, n, all, dogs, track: {dogs: total, sight, dry}, picks, toys,
 	lead: keyOf(LEAD)}
 export const nowFile = `/data/now-${hash(JSON.stringify(now))}.json`
-/** 답 5편부터 쪽을 만든다. 쌓인 편수는 줄지 않아, 한 번 연 주소가 사라지지 않는다 */
-export const brands = Object.entries(db.entities)
-	.map(([slug, name]) => ({slug, name, L: ANSWERS.filter(a => a.names.includes(slug))}))
-	.map(e => ({...e, n: e.L.length, url: `/b/${segment(e.slug)}/`}))
-	.filter(e => e.n >= 5 && !/[/\\]/.test(e.slug) && !toys.some(t => t.id === e.slug))
-	.sort((a, b) => b.n - a.n)
 const bare = s => s.toLowerCase().replace(/!/g, '')
 export const sameMaker = name => toys.filter(t => bare(name).includes(bare(t.maker)))
 /** 이름이 가리키는 장난감: 그 제품, 또는 제조사 이름이면 그 제조사 것 모두 */
@@ -137,22 +141,24 @@ export const asked = () => {
 	return R.askTable(rows, {from: db.weeks[0], week})
 }
 /** AI의 말 한 문장과, 같은 색을 제조사가 설명한 원문 */
-const against = (kind, name, {maker, quote, ko, url}) => {
-	const said = quotes(kind).find(c => re(name).test(c.text))
+const against = ({kind, maker, quote, ko, url, of, n}, brief) => {
+	const {brand} = official.toys.find(t => t.maker === maker)
+	const said = quotes(kind).find(c => re(brand).test(c.text))
 	return `<div>${quoted({...said, label: ''}, 1)}</div>
 <div><blockquote lang="en">“${esc(quote)}”</blockquote>
-<p class="src">${maker} 제조사. ${ko} <a href="${url}">원문</a></p></div>`
+<p class="src">${maker} 제조사. ${ko} <a href="${url}">원문</a>${brief ? '' : `.
+같은 뜻으로 색을 말한 답 ${of}편 중 ${n}편에 ${maker} 브랜드가 나왔습니다.`}</p></div>`
 }
 /** 첫 화면에는 견준 문장 한 짝, /found/에는 두 짝 */
 export const finding = brief => `<section class="wrap" id="found">
 <h2>강아지 장난감 AI 답변 ${dogs.total}편, 색은 ${dogs.colored}편이 말했고 개 눈은 ${dogs.sight}편</h2>
-<p class="lead">색을 말한 <strong>${dogs.colored}편</strong> 가운데 ${dogs.grade}편은 단단함과, ${dogs.wear}편은
-치우거나 바꾸는 일과 함께 말했습니다. 반려동물 전체 ${all.total}편으로 넓혀도 ${all.sight}편입니다.</p>
+<p class="lead">색을 말한 ${dogs.colored}편 가운데 ${dogs.grade}편은 단단함과, ${dogs.wear}편은
+교체와 함께 말했습니다. 반려동물 전체 ${all.total}편으로 넓혀도 ${all.sight}편입니다.</p>
 <figure>${field(DOGS, 'answers', `강아지 질문의 답 ${dogs.total}편`)}
-<figcaption class="src">풀 한 포기가 답 한 편. 짙은 풀 ${dogs.colored - dogs.sight}포기는 색을 말한 답이고,
-개가 보는 색을 설명한 파란 풀은 ${dogs.sight ? `${dogs.sight}포기입니다` : '한 포기도 없습니다'}.</figcaption></figure>
-<div class="who">${brief ? '' : against('grade', 'kong|콩', official.makerSays[0])}
-${against('wear', 'goughnuts', official.makerSays[1])}</div>
+<figcaption class="src">풀 한 포기가 답 한 편. 짙은 풀 ${dogs.colored - dogs.sight}포기는 색을 말했고,
+개 눈을 설명한 파란 풀은 ${dogs.sight ? `${dogs.sight}포기입니다` : '한 포기도 없습니다'}.</figcaption></figure>
+<div class="who" id="makers">${brief ? '' : against(makers[0])}
+${against(makers[1], brief)}</div>
 ${asked()}
 ${source(week)}</section>`
 /* 6. 쪽마다 쓰는 조각 */

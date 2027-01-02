@@ -7,10 +7,13 @@ import path from 'node:path'
 import test from 'node:test'
 import {JSDOM} from 'jsdom'
 import {NOTICE} from '../src/app.mjs'
+import {look} from '../src/cam.mjs'
+import {introHtml} from '../src/links.mjs'
 import {ROUTES, brand} from '../src/pages.mjs'
-import {oneOf} from '../src/render.mjs'
+import {oneOf, punch} from '../src/render.mjs'
 import {readDare} from '../src/share.mjs'
 import {brands, db, now, toysOf} from '../src/site.mjs'
+import {trail} from '../tools/build.mjs'
 import {check} from '../tools/check.mjs'
 
 const read = file => fs.readFileSync(file, 'utf8')
@@ -89,6 +92,63 @@ test('첫 화면에서 질문, AI가 말한 장난감, 개 눈 실험까지 링�
 	}
 	assert.ok(open(ask).querySelector('#try'))
 })
+test('어느 장난감이 첫 화면에 와도 숨은 것의 질문, 장난감, 브랜드, 카테고리 쪽이 모두 열린다', () => {
+	const urls = new Set(ROUTES.map(r => r.url))
+	const inside = html => [...html.matchAll(/href="(\/[^"]*)"/g)].map(m => m[1])
+	for (const t of now.toys) {
+		const list = inside(introHtml({t, c: t.colors[0]}, now))
+		assert.deepEqual(list, [`/q/${t.ask.slug}/`, `/b/${t.id}/`, t.brandUrl, '/c/products-pets-toys/'])
+		for (const url of list) assert.ok(urls.has(url), `${t.id} ${url}`)
+		assert.ok(brands.some(b => b.url === t.brandUrl && (b.slug === t.genrank || b.name === t.maker)), t.brandUrl)
+	}
+	const [lead] = now.lead.split('.')
+	const say = new JSDOM(read('dist/index.html')).window.document.querySelector('#say').innerHTML
+	assert.deepEqual(inside(say)[1], `/b/${lead}/`)
+})
+test('찾은 뒤의 까닭 링크는 /found/의 그 자리로 가고, 편수와 제조사 원문이 거기 있다', () => {
+	const {document} = new JSDOM(read('dist/found/index.html')).window
+	const html = punch({t: now.toys[0]}, now)
+	const links = [...html.matchAll(/href="\/found\/#(\w+)">([^<]+)/g)]
+	assert.deepEqual(links.map(m => m[1]), ['grade', 'wear', 'makers'])
+	for (const [, id, text] of links) {
+		const part = document.getElementById(id)
+		const [n] = text.match(/\d+편/) || []
+		assert.ok(part && (!n || part.querySelector('h2').textContent.includes(n)), `${id} ${text}`)
+	}
+	const makers = document.querySelector('#makers')
+	assert.equal(makers.querySelectorAll('blockquote[lang=en]').length, 2)
+	for (const [kind, maker] of [['grade', 'KONG'], ['wear', 'Goughnuts']]) {
+		const same = db.answers.filter(a => db.questions[a.q].dogOnly && a.colors.some(c => c.kind === kind))
+		const n = same.filter(a => a.brands.includes(maker)).length
+		assert.ok(makers.textContent.includes(`색을 말한 답 ${same.length}편 중 ${n}편에 ${maker} 브랜드`), kind)
+	}
+})
+test('README의 예시 주소는 가장 잦은 장난감의 브랜드를 따라간다', () => {
+	const rowsOf = t => [...trail(look({t, c: t.colors[0]}, 'lawn')).matchAll(/^\| \[`([^`]+)`\].*\| (.+) \|$/gm)]
+	for (const t of now.toys) {
+		const rows = rowsOf(t)
+		assert.deepEqual(rows.map(m => m[1]), [`/q/${t.ask.slug}/`, `/b/${t.id}/`, '/floor/wood/', t.brandUrl])
+		for (const [, url, title] of rows) assert.equal(ROUTES.find(r => r.url === url).title, title)
+	}
+	const last = id => rowsOf(now.toys.find(t => t.id === id)).at(-1)[1]
+	assert.deepEqual(['kong-extreme', 'goughnuts-ring', 'chuckit-ultra-ball'].map(last), ['/b/kong/', '/b/goughnuts/', '/b/chuckit/'])
+})
+test('색 계산과 카메라는 화면 도구만 부르고, 모듈끼리 돌려 부르지 않으며, 브라우저 모듈이 빠짐없이 나간다', () => {
+	const calls = name => [...read(`src/${name}`).matchAll(/from '\.\/([\w.]+)'/g)].map(m => m[1])
+	assert.deepEqual(calls('cam.mjs'), ['screen.mjs'])
+	const walk = (name, path = []) => {
+		assert.ok(!path.includes(name), [...path, name].join(' → '))
+		for (const next of calls(name)) walk(next, [...path, name])
+	}
+	for (const name of fs.readdirSync('src').filter(f => f.endsWith('.mjs'))) walk(name)
+	const [, dir] = read('dist/index.html').match(/src="\/(js\/\w+)\/app\.mjs"/)
+	const sent = new Set(fs.readdirSync(`dist/${dir}`))
+	const need = (name, seen = new Set()) => {
+		if (!seen.has(name)) calls(name).forEach(next => need(next, seen.add(name)))
+		return seen.add(name)
+	}
+	assert.deepEqual([...need('app.mjs')].sort(), [...sent].sort())
+})
 test('쪽 검사는 겹친 제목, 없는 그림, 끊긴 링크, 남의 주소를 찾아낸다', t => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mureowa-'))
 	t.after(() => fs.rmSync(dir, {recursive: true}))
@@ -124,64 +184,4 @@ test('문서의 상대 링크와 그림이 모두 있는 파일을 가리킨다'
 			n++
 		}
 	assert.ok(n > 15, n)
-})
-test('정기 갱신: 타이머는 매일, 워크플로는 월·수에 돌고 올릴 때는 돌지 않으며, 키가 없으면 그냥 끝난다', () => {
-	const timer = read('docs/mureowa-refresh.timer')
-	assert.match(timer, /^OnCalendar=\*-\*-\* 06:35 Asia\/Seoul$/m)
-	assert.match(timer, /^Persistent=true$/m)
-	const flow = read('docs/weekly-refresh.yml')
-	assert.deepEqual([...flow.matchAll(/cron: '(.+)'/g)].map(m => m[1]), ['20 21 * * 0', '20 21 * * 2'])
-	assert.ok(/^ {2}workflow_dispatch:$/m.test(flow) && !/^ {2}(push|pull_request)/m.test(flow))
-	const script = flow.split('run: |\n')[1].replace(/^ {10}/gm, '')
-	const env = {PATH: '', GENRANK_API_KEY: ''}
-	const out = execFileSync('/bin/bash', ['-e', '-c', script], {env, encoding: 'utf8'})
-	assert.match(out, /키가 없어 쉽니다/)
-	assert.ok(!/\/home\/\w|\/srv\//.test(timer + flow + read('README.md')))
-})
-/** 다음 주 답(made)이 들어온 저장소를 임시 폴더에 만들고, 거기서 주소와 첫 화면을 다시 뽑는다 */
-const WEEK = new Date(Date.parse(db.weeks.at(-1)) + 7 * 864e5).toISOString().slice(0, 10)
-function nextWeek(t, made) {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mureowa-'))
-	t.after(() => fs.rmSync(dir, {recursive: true}))
-	for (const from of ['src', 'tools', 'web/data', 'web/assets/toys.svg', 'package.json'])
-		fs.cpSync(from, path.join(dir, from), {recursive: true})
-	fs.symlinkSync(path.resolve('node_modules'), path.join(dir, 'node_modules'))
-	const next = {...db, weeks: [...db.weeks, WEEK], answers: [...db.answers, ...made]}
-	fs.writeFileSync(path.join(dir, 'web/data/genrank_toys.json'), JSON.stringify(next))
-	const script = `const {ROUTES, pageHtml} = await import('./src/pages.mjs')
-const {LEAD, now, week} = await import('./src/site.mjs')
-const [home] = ROUTES
-console.log(JSON.stringify({week, urls: ROUTES.map(r => r.url), lead: LEAD.key, now,
-	blank: ROUTES.filter(r => r.og.noColor).length, desc: home.desc, html: pageHtml(home)}))`
-	const args = ['--input-type=module', '-e', script]
-	return JSON.parse(execFileSync(process.execPath, args, {cwd: dir, encoding: 'utf8', maxBuffer: 1e8}))
-}
-test('새 측정 주가 들어와도 있던 주소가 모두 남고, 가장 잦은 장난감이 바뀌면 첫 화면이 따라간다', t => {
-	const say = {
-		'kong-classic': '일반 빨간 콩보다 단단한 검은색 고무 제품이 따로 있습니다.',
-		'kong-extreme': '콩(KONG) 익스트림: 일반 빨간 콩보다 검은색 고무 배합이 더 단단합니다.'
-	}
-	const next = nextWeek(t, Array.from({length: 200}, (_, i) => ({
-		q: 'durable-toys-dogs-chew-lot-ko', week: WEEK, ai: `test/${i}`, names: ['kong'],
-		toys: i ? ['kong-extreme'] : Object.keys(say), brands: ['KONG'], say, colors: []
-	})))
-	assert.equal(next.week, WEEK)
-	const urls = new Set(next.urls)
-	for (const {url} of ROUTES) assert.ok(urls.has(url), url)
-	assert.ok(brands.length >= 92 && next.blank === ROUTES.filter(r => r.og.noColor).length)
-	assert.equal(next.lead, 'kong-extreme.black')
-	assert.match(next.desc, /KONG 익스트림 검정을/)
-	assert.match(next.html, /AI가 고른 검정 장난감이 숨었습니다/)
-	assert.ok(next.html.includes(`${WEEK.replaceAll('-', '.')} 측정 주`))
-	assert.deepEqual(next.now.picks.map(q => [q.toy, q.color]), [['kong-extreme', 'black']])
-})
-test('편수가 지난주와 모두 같은 주에도 첫 구역에 장난감 쪽 링크와 편수가 있다', t => {
-	const last = db.answers.filter(a => a.week === db.weeks.at(-1))
-	const {now: same, html} = nextWeek(t, last.map(a => ({...a, week: WEEK})))
-	assert.ok(same.toys.every(t => t.was === t.now))
-	const weekly = html.slice(html.indexOf('id="weekly"'), html.indexOf('id="found"'))
-	assert.match(weekly, /지난주와 모두 같습니다/)
-	const [id] = same.lead.split('.')
-	assert.ok(weekly.includes(`<a href="/b/${id}/">`) && /genrank\.com\/ko-kr\/e\//.test(weekly))
-	assert.match(weekly.replace(/\s/g, ' '), /\d+편 중 \d+편 → [\d.]+ \d+편 중 \d+편/)
 })

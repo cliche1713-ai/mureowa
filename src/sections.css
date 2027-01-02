@@ -1,5 +1,28 @@
 /* 글 아래로 이어지는 구역. src/design.css의 색과 치수를 그대로 쓴다 */
-/* 1. 질문표: 699px까지는 질문 한 줄, 막대 하나, 숫자 네 칸의 격자로 바뀐다 */
+/* 1. 장난감 목록: 상자 대신 선 하나 */
+.ask { display: grid; grid: auto / 1.25fr 1fr 1fr; gap: 6px; max-width: 760px }
+.opts { border-top: 2px solid }
+.opts li, .picks li, .mine li, .idx li, th, td { border-bottom: 1px solid var(--line) }
+.opts li, .picks li { padding: 16px 0 }
+.opt { display: grid; grid: auto / var(--pair) 1fr; gap: 10px 14px }
+.pair { display: flex; flex: none; width: var(--pair); height: 64px }
+td .pair { width: 96px; height: 48px }
+.badges { gap: 2px 10px; align-items: center; margin-top: 4px; font-size: 16px }
+.badges b, .badge { padding: 1px 8px; border: 1.5px solid var(--blue); color: var(--blue) }
+.badges .lv2, .badge { background: var(--blue); color: #fff }
+.badges .lv0 { border-color: var(--ink); color: var(--ink) }
+.facts { gap: 0 12px; margin-top: 4px }
+.live { margin-bottom: 14px }
+.opt-b { grid-column: 1 / -1; align-items: flex-start }
+.opt-b details[open] { flex-basis: 100% }
+.opt-b .src * { margin-right: 10px }
+summary { padding: 12px 0; font-size: 16px; font-weight: 600; cursor: pointer }
+@media (min-width: 700px) {
+  .opt { grid: auto / var(--pair) 1fr auto; align-items: center }
+  .opt-b { grid-column: auto; max-width: 380px }
+}
+
+/* 2. 질문표: 699px까지는 질문 한 줄, 막대 하나, 숫자 네 칸의 격자로 바뀐다 */
 table {
   width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums;
 }
@@ -31,7 +54,7 @@ thead th { border-bottom: 2px solid }
   }
 }
 
-/* 2. 반반 카메라: 손잡이가 경계 위에 있다 */
+/* 3. 반반 카메라: 손잡이가 경계 위에 있다 */
 .two canvas, .field, figure img { width: 100%; height: auto }
 [type=range] {
   position: absolute; inset: auto 0 10px; width: 100%; height: var(--tap); margin: 0;
@@ -43,11 +66,11 @@ thead th { border-bottom: 2px solid }
 }
 ::-moz-range-thumb { width: 42px; height: 42px; border: 3px solid; background: var(--light) }
 
-/* 3. 주간 소식, 상자, 끝 */
+/* 4. 주간 소식, 상자, 끝 */
 .weekly { margin-top: 32px }
 .weekly .wrap { padding-block: 16px }
 .weekly ul { gap: 4px 22px }
-.weekly li span { display: block }
+.weekly li span, .mine .src { display: block }
 .weekly a, .weekly .src, footer a { color: var(--light) }
 .weekly li a, .crumb a, footer a { display: inline-block; padding: 8px 10px 8px 0 }
 figure img[alt]:not(.field) { max-width: 390px }
@@ -56,6 +79,5 @@ li > blockquote, .who blockquote { margin: 0 }
 .mine li {
   display: grid; grid: auto / 1fr auto; align-items: center; gap: 12px; padding: 6px 0;
 }
-.mine .src { display: block }
 footer { margin-top: 56px; padding-block: 26px 40px }
 .how h2 { margin-top: var(--gap) }

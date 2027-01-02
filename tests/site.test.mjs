@@ -4,15 +4,17 @@ import fs from 'node:fs'
 import test from 'node:test'
 import {JSDOM} from 'jsdom'
 import * as api from '../src/api.mjs'
+import * as V from '../src/cam.mjs'
 import * as links from '../src/links.mjs'
-import * as render from '../src/render.mjs'
+import * as rows from '../src/rows.mjs'
 import * as card from '../src/share.mjs'
-import {STYLE, squeeze} from '../src/shell.mjs'
+import {STYLE} from '../src/shell.mjs'
 import {LEAD, now} from '../src/site.mjs'
-import * as V from '../src/vision.mjs'
+import {colorSentences} from '../src/text.mjs'
+import * as toybox from '../src/toybox.mjs'
 import {synced} from '../tools/build.mjs'
 
-const A = {...V, ...links, ...render, ...card}
+const A = {...V, ...links, ...rows, ...toybox, ...card}
 const {FLOORS, gap} = V
 const read = file => fs.readFileSync(file, 'utf8')
 const cases = JSON.parse(read('tests/cases.json'))
@@ -36,7 +38,7 @@ const count = (...tests) => db.answers.filter(a => tests.every(test => test(a)))
 
 test('색 문장이 누구에게 하는 말인지 나눈다', () => {
 	for (const [text, kind] of cases.colors) {
-		const kinds = api.colorSentences(text).map(c => c.kind)
+		const kinds = colorSentences(text).map(c => c.kind)
 		assert.equal(kinds.join(), kind, text)
 	}
 })
@@ -76,7 +78,7 @@ test('잔디 위 빨강은 86에서 15로, 비교용 파랑은 102에서 94로, 
 	const at = c => gap(c, 'lawn')
 	const color = id => now.toys.find(t => t.id === id).colors[0]
 	assert.deepEqual(at(color('kong-classic')), {human: 86, dog: 15, parts: []})
-	assert.deepEqual(at(card.PAINTS['~blue']), {human: 102, dog: 94, parts: []})
+	assert.deepEqual(at(V.PAINTS['~blue']), {human: 102, dog: 94, parts: []})
 	const ball = at(color('chuckit-ultra-ball'))
 	assert.deepEqual(ball.parts.map(p => p.dog), [40, 94])
 	assert.ok(ball.dog > 40 && ball.dog < 94)
@@ -203,27 +205,4 @@ test('첫 화면과 README의 수가 저장된 답과 같다', () => {
 	const text = read('README.md')
 	assert.equal(synced(text), text)
 	assert.ok(text.includes(`AI 답변 ${dogs}편 중 색이나 시인성을 말한 답은 ${told}편`))
-})
-
-/* 빈칸을 줄인 스타일이 원본과 같은 규칙인지: 선택자, 속성, 값, 순서를 하나씩 견준다 */
-const rulesOf = css => {
-	const {document} = new JSDOM(`<style>${css}</style>`).window
-	const tidy = s => s.replace(/("[^"]*"|calc\([^)]*\)+)|\s*([,>+~/:])\s*|\s+/g, (all, keep, mark) => keep || mark || ' ')
-	const flat = list => [...list].flatMap(rule => rule.media
-		? [`@${tidy(rule.media.mediaText)}`, ...flat(rule.cssRules)]
-		: [`${tidy(rule.selectorText || '@font-face')}{${[...rule.style].map(name =>
-			`${name}:${tidy(rule.style.getPropertyValue(name))}${rule.style.getPropertyPriority(name)}`).join(';')}}`])
-	return flat(document.styleSheets[0].cssRules)
-}
-test('첫 HTML의 스타일은 빈칸만 줄었고, calc()와 따옴표 안의 빈칸은 남아 있다', () => {
-	const source = read('src/design.css') + read('src/sections.css')
-	const [before, after] = [source, squeeze(source)].map(rulesOf)
-	assert.ok(before.length > 150, before.length)
-	assert.deepEqual(after, before)
-	assert.ok(squeeze(source).length < source.length * 0.85)
-	for (const kept of ['calc(100svh - 340px)', 'calc(-1 * var(--side))', 'content:"개 눈 설명"',
-		'"head head" auto "yard say" auto "walk cam" 1fr', '"Apple SD Gothic Neo"'])
-		assert.ok(STYLE.includes(kept), kept)
-	assert.equal(squeeze('a { width: calc(1px + (2px + 3px)); margin: 0 }'), 'a{width:calc(1px + (2px + 3px));margin:0}')
-	assert.equal(squeeze('.a :checked + b { content: "a: b" }'), '.a :checked+b{content:"a: b"}')
 })

@@ -1,6 +1,6 @@
 {
   "name": "mureowa",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "private": true,
   "type": "module",
   "description": "AI 답에 나온 강아지 장난감을 개의 눈에 가까운 색으로 찾아보는 정적 사이트",

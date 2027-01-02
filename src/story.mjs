@@ -1,15 +1,19 @@
 // 쪽마다의 본문. 주소와 제목은 src/pages.mjs가 정하고, 긴 해설은 web/data/how.json에 있다
-import {inWeek, read} from './api.mjs'
+import {inWeek} from './api.mjs'
 import {NOTICE} from './app.mjs'
+import {FLOORS, look, ranked} from './cam.mjs'
 import * as R from './links.mjs'
-import {boxPart, oneOf, pair} from './render.mjs'
+import {oneOf} from './render.mjs'
+import {ringPart} from './ring.mjs'
+import {colorsHtml, pair} from './rows.mjs'
 import {cameraHtml, heroHtml} from './shell.mjs'
 import * as T from './site.mjs'
-import {FLOORS, look, ranked} from './vision.mjs'
+import {read} from './text.mjs'
+import {boxPart, weeklyHtml} from './toybox.mjs'
 
 const {all, dogs, week, toys, now, questions, brands} = T
 const {asked, back, field, finding, list, log, part, table} = T
-const {change, colorsHtml, dots, esc, genrank, josa, quoted, source, tidy} = R
+const {change, dots, esc, genrank, josa, quoted, source, tidy} = R
 const first = T.db.weeks[0]
 const HOW = read('how')
 /* 1. 첫 화면과 장난감·바닥 쪽 */
@@ -18,18 +22,11 @@ const picked = () => part('이번 주 AI의 말을 골라 던지기', `<ul class
 	quoted(q, 1)}
 <button class="btn sm line" data-pick="${now.picks.indexOf(q)}">${
 	toys.find(t => t.id === q.toy).name} 던지기</button></li>`)}</ul>`, 'week')
-/** 물어뜯는 링. 움직임은 src/yard.mjs의 openRing() */
-const ringHtml = (t, week) => `<section class="wrap" id="chew-test">
-<h2>빨간 속이 보이면 바꾸라는데, 누가 보나요</h2>
-<div class="two"></div>
-<p class="src">근거: ${genrank('e', t.genrank, `GenRank.com ${t.maker}`)} ${
-	dots(week)} 측정 주</p></section>`
 export const homeBody = (lead = T.LEAD) => [
 	hero(lead, 'lawn', '지금 당신은 강아지입니다', oneOf(lead, {lead: lead.key})),
-	`<div class="weekly"><div class="wrap"><div id="weekly">${R.weeklyHtml(now)}</div>${
-		source(week)}</div></div>`,
+	`<div class="weekly"><div class="wrap"><div id="weekly">${weeklyHtml(now)}</div></div></div>`,
 	finding(true), cameraHtml(), colorsHtml(toys, week), boxPart(now),
-	now.picks[0] ? picked() : '', ringHtml(toys.find(t => t.core), week)
+	now.picks[0] ? picked() : '', ringPart(toys.find(t => t.core), week)
 ].join('\n')
 export const floorBody = (floor, o) =>
 	hero(o, floor, `${o.at}에서 튀는 색`, `가장 묻히는 ${o.t.name} ${o.c.name}부터 찾아보세요`) +
@@ -142,8 +139,8 @@ ${part('개 눈 설명은 언제 나올까, 주마다 센 기록', table(['측�
 ${part('초록 잔디 위 색을 두 눈으로 재면', table(['장난감', '두 눈', '개 ΔE', '사람 ΔE'],
 		ranked(toys, 'lawn').map(o => [`<a href="/b/${o.t.id}/">${o.t.name}</a> ${
 			o.c.name}`, pair(o), o.dog, o.human])) + cite)}
-${part(`색을 단단함과 함께 말한 강아지 답 ${dogs.grade}편`, log(T.quotes('grade'), 4))}
-${part(`색을 치우거나 바꾸는 일과 함께 말한 강아지 답 ${dogs.wear}편`, log(T.quotes('wear'), 4))}
+${part(`색을 단단함과 함께 말한 강아지 답 ${dogs.grade}편`, log(T.quotes('grade'), 4), 'grade')}
+${part(`색을 치우거나 바꾸는 일과 함께 말한 강아지 답 ${dogs.wear}편`, log(T.quotes('wear'), 4), 'wear')}
 ${part(`반려동물 전체에서 개 눈을 설명한 답 ${all.sight}편`, log(T.quotes('dogsight', T.ANSWERS)) +
 		`<p class="lead">잘 보인다고만 하고 누구 눈인지 말하지 않은 문장은 따로 셌습니다.</p>${
 			log(T.quotes('visible', T.ANSWERS))}`)}

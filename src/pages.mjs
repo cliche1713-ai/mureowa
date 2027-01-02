@@ -1,32 +1,30 @@
-// 공개 주소 전부와, 쪽마다 다른 제목·설명·공유 그림. 주소마다 HTML 하나와 og/<쪽>.png 하나를 쓴다.
-// 겹치거나 빠진 것은 빌드가 끝날 때 tools/check.mjs가 찾는다
+// 공개 주소 전부와 쪽마다의 제목·설명·공유 그림(og/<쪽>.png). 겹친 것은 tools/check.mjs가 찾는다
 import fs from 'node:fs'
 import path from 'node:path'
 import {drawOg} from '../tools/raster.mjs'
+import {FLOORS, ranked} from './cam.mjs'
 import {esc, josa} from './links.mjs'
-import {STYLE, crumb, foot, index, top} from './shell.mjs'
+import {frame, index} from './shell.mjs'
 import {LEAD, all, brands, dogs, hash, questions, status, toys, toysOf} from './site.mjs'
 import * as B from './story.mjs'
-import {FLOORS, ranked} from './vision.mjs'
 
 export const SITE = 'https://mureowa.kms.hertalab.com'
 export const ROUTES = [
 	home(), // /
 	category(), // /c/products-pets-toys/
 	questionList(), // /q/
-	...questions.map(question), // /q/durable-toys-dogs-chew-lot-ko/ …
-	...toys.map(toy), // /b/kong-classic/ … 장난감마다
-	...brands.map(brand), // /b/kong/ … AI 답 5편 이상의 이름마다
-	...Object.keys(FLOORS).map(floor), // /floor/lawn/, /floor/dry/, /floor/wood/, /floor/dusk/
-	...[found(), how(), lost()] // /found/, /how/, /404.html
+	...questions.map(question), // /q/pets-toys-best-nosework/ …
+	...toys.map(toy), // /b/kong-classic/ …
+	...brands.map(brand), // /b/kong/ …
+	...Object.keys(FLOORS).map(floor), // /floor/lawn/ …
+	found(), how(), lost()
 ]
 
-/* 1. 쪽마다 다른 <head>. 값은 아래 question(q), toy(t) …가 저마다 정한다 */
+/* 1. 쪽마다 다른 <head>. 값은 아래 3절이 정한다 */
 export function seoTags({url, title, desc, og, hidden}) {
 	return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${url}">
-<link rel="sitemap" type="application/xml" href="/sitemap.xml">
 ${hidden ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -38,6 +36,8 @@ ${hidden ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">`
 }
+
+export const pageHtml = route => frame(route, seoTags(route), SITE)
 
 /* 2. 파일 쓰기 */
 export function writeSite(outDir) {
@@ -126,11 +126,12 @@ export function brand(e) {
 	const [best] = ranked(toysOf(e.name), 'lawn')
 	const count = `AI 답 ${all.total}편 중 ${e.n}편`
 	const twin = brands.some(b => b.name === e.name && b.slug !== e.slug)
+	const who = twin ? `${e.name}(${e.slug})` : e.name
 	return {
 		url: e.url,
 		name: e.name,
-		title: `${twin ? `${e.name}(${e.slug})` : e.name}, 우리 개 바닥에서 개 눈에 튈까`,
-		desc: `${twin ? `${e.name}(${e.slug})` : e.name}: ${count}에 나왔습니다. ${best
+		title: `${who}, 우리 개 바닥에서 개 눈에 튈까`,
+		desc: `${who}: ${count}에 나왔습니다. ${best
 			? `${best.t.name} ${best.c.name}의 색 차이는 잔디에서 개 눈 ${best.dog}.`
 			: '색은 아직 몰라, 카메라로 비춰 봅니다.'}`,
 		og: {...(best || {noColor: true, count}), file: `n-${hash(e.slug)}`, line: e.name},
@@ -168,7 +169,7 @@ function how() {
 		url: '/how/',
 		name: '방법',
 		title: '개 눈에 가까운 색으로 바꾼 방법과 화면을 짠 까닭',
-		desc: '사람의 적록 색각 변환식을 빌린 근사와 그 한계, 휴대폰 폭마다 잰 배치.',
+		desc: '사람의 적록 색각 변환식을 빌린 근사와 한계, 휴대폰 폭마다 잰 배치.',
 		og: {file: 'how', line: '개 눈에 가까운 색'},
 		body: B.howBody
 	}
@@ -176,30 +177,9 @@ function how() {
 function lost() {
 	const t = toys.find(t => t.core)
 	return {
-		...{url: '/404.html', hidden: true, name: '없는 쪽', title: '물고 올 것이 없습니다'},
+		url: '/404.html', hidden: true, name: '없는 쪽', title: '물고 올 것이 없습니다',
 		desc: '없는 쪽입니다. 잔디밭에서 장난감을 찾아보세요.',
 		og: {file: 'lost', t, c: t.colors[0], line: '여기는 풀뿐입니다'},
 		body: B.lostBody
 	}
-}
-
-/* 4. 쪽의 틀 */
-export function pageHtml(route) {
-	return `<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-${seoTags(route)}
-<meta name="theme-color" content="#f3edd2">
-<link rel="icon" href="/icon.svg">
-<style>${STYLE}</style>
-</head>
-<body>
-${top}
-<main id="main">${crumb(route)}${route.body()}</main>
-${foot(route, SITE)}
-</body>
-</html>
-`.replace(/\n{2,}/g, '\n')
 }

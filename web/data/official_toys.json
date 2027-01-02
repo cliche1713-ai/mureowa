@@ -4,12 +4,14 @@
  "makerSays": [
   {
    "maker": "KONG",
+   "kind": "grade",
    "quote": "each color represents a different chewing ability.",
    "ko": "색마다 씹는 힘이 다르다는 뜻입니다.",
    "url": "https://www.kongcompany.com/kong-classic/"
   },
   {
    "maker": "Goughnuts",
+   "kind": "wear",
    "quote": "The \"Chew Toy Safety Indicator\" is a mechanism for the dog owner to see a clear indication of when to take the Goughnut from the dog.",
    "ko": "안전 표시는 언제 장난감을 거둘지 주인이 보라고 넣은 장치입니다.",
    "url": "https://www.goughnuts.com/guarantee"

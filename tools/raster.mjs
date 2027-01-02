@@ -2,10 +2,10 @@
 import fs from 'node:fs'
 import zlib from 'node:zlib'
 import {Resvg} from '@resvg/resvg-js'
+import {FLOORS, dogPixels, gap} from '../src/cam.mjs'
 import {meadow, sculpt} from '../src/canvas.mjs'
 import {dots, esc} from '../src/links.mjs'
 import {LEAD, hash, week} from '../src/site.mjs'
-import {FLOORS, dogPixels, gap} from '../src/vision.mjs'
 import {cover} from '../src/yard.mjs'
 
 /** RGBA 픽셀을 data: 주소의 PNG로 */

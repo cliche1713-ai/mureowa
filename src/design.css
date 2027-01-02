@@ -12,8 +12,8 @@
   --title: Jua, Plex, sans-serif; --text: Plex, "Apple SD Gothic Neo", sans-serif;
   --h1: 26px; --h2: 25px; --side: 16px; --gap: 44px; --pair: 104px; --chips: 102px;
   --tap: 48px; /* 한 손 엄지로 누르는 높이 */
-  /* 제목, 풀밭, 바닥 네 칸이 스크롤 없이 한 화면에 */
-  --yard: clamp(280px, calc(100svh - 340px), 560px); --floors: 1fr 1fr;
+  --yard: clamp(280px, calc(100svh - 340px), 560px); /* 바닥 네 칸까지 한 화면에 */
+  --floors: 1fr 1fr;
 }
 /* 360px부터 바닥 네 칸이 한 줄 */
 @media (min-width: 360px) {
@@ -21,7 +21,7 @@
     --floors: repeat(4, 1fr) }
 }
 @media (min-width: 700px) {
-  :root { --h1: 38px; --h2: 34px; --side: 32px; --gap: 68px; --pair: 136px }
+  :root { --h1: 38px; --h2: 34px; --side: 32px; --gap: 68px; --pair: 136px; --yard: 460px }
 }
 
 /* 2. 글: 본문 17px, 줄 간격 1.6, 가장 작은 글자 15px */
@@ -73,7 +73,7 @@ a, .link, summary { color: var(--blue); text-underline-offset: 3px }
 canvas { display: block; touch-action: manipulation }
 .yard canvas, .tile { width: 100%; height: 100% }
 .walk { padding-top: 12px }
-.walk .floors, #today-one { margin-top: 6px }
+.walk .floors, #today-one, .verdict, .echo { margin-top: 6px }
 .tocam { margin-top: 8px; padding-inline: 8px }
 .say { padding-top: 20px }
 .done .walk, .done .tocam, #state { order: 1 }
@@ -88,7 +88,7 @@ canvas { display: block; touch-action: manipulation }
 }
 .cap {
   right: 12px; bottom: 12px; min-height: var(--tap); padding: 0 16px; border: 0;
-  border-radius: 24px; background: rgba(37, 35, 15, .8); color: var(--light); font-size: 15px;
+  border-radius: 24px; background: #25230fcc; color: var(--light); font-size: 15px;
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 #give { right: auto; left: 12px }
@@ -103,13 +103,13 @@ canvas { display: block; touch-action: manipulation }
 .fact { margin: 10px 0 14px }
 .fact li { border-top: 2px solid; padding-top: 6px; font-size: 16px; line-height: 1.4 }
 .fact strong { font-size: 44px }
-.verdict { margin-top: 6px; font-weight: 600; line-height: 1.45 }
+.verdict { font-weight: 600; line-height: 1.45 }
 .verdict span { display: inline-block }
-.punch { padding: 12px 16px 14px; line-height: 1.5 }
+.punch { padding: 12px 16px 14px }
+.punch, .next p, .meant p, .echo { line-height: 1.5 }
 .punch a { color: inherit }
 /* 까닭 한 줄과 누를 것 하나가 늘 붙어 다닌다 */
-.next p { flex: 1 1 100%; line-height: 1.5 }
-.echo { margin-top: 6px; line-height: 1.5 }
+.next p, .meant p { flex: 1 1 100% }
 .punch strong { font: 400 26px/1 var(--title) }
 .tile { display: block; fill: currentColor; min-height: 56px }
 /* 320px에서도 두 칸의 ΔE가 같은 높이에 한 줄로 선다 */
@@ -129,11 +129,14 @@ button, input, select { font: inherit; color: inherit; cursor: pointer }
   background: var(--blue); color: #fff; font-weight: 600; text-decoration: none;
 }
 .btn.line { background: none; color: var(--blue) }
-.btn.sm { padding: 6px 14px; border-width: 1.5px; font-size: 16px }
+.btn.sm { padding: 6px 14px; font-size: 16px }
 .link { padding: 0; border: 0; background: none; font-size: 16px; text-decoration: underline }
-.go, .chips, .opt-b, .weekly ul, .badges, .facts { display: flex; flex-wrap: wrap; gap: 8px }
+.go, .chips, .opt-b, .weekly ul, .badges, .facts, .meant {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.meant { gap: 0 14px; margin-top: 12px }
 .say .go .btn { flex: 1 1 240px }
-.card { grid: auto / 1fr 1.1fr; margin-bottom: 12px }
+.card { margin-bottom: 12px }
 .chips label, .file, .ringbox, .lensbox { position: relative }
 .chips input, .file input {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0;
@@ -149,43 +152,21 @@ button, input, select { font: inherit; color: inherit; cursor: pointer }
 .pre button { padding: 1px 6px; background: none }
 :focus-visible, .file:focus-within, input:focus-visible + span { outline: 3px solid var(--blue) }
 
-/* 6. 장난감 목록: 상자 대신 선 하나 */
-.ask { display: grid; grid: auto / 1.25fr 1fr 1fr; gap: 6px; max-width: 760px }
-.opts { border-top: 2px solid }
-.opts li, .picks li, .mine li, .idx li, th, td { border-bottom: 1px solid var(--line) }
-.opts li, .picks li { padding: 16px 0 }
-.opt { display: grid; grid: auto / var(--pair) 1fr; gap: 10px 14px }
-.pair { display: flex; flex: none; width: var(--pair); height: 64px }
-td .pair { width: 96px; height: 48px }
-.badges { gap: 2px 10px; align-items: center; margin-top: 4px; font-size: 16px }
-.badges b, .badge { padding: 1px 8px; border: 1.5px solid var(--blue); color: var(--blue) }
-.badges .lv2, .badge { background: var(--blue); color: #fff }
-.badges .lv0 { border-color: var(--ink); color: var(--ink) }
-.facts { gap: 0 12px; margin-top: 4px }
-.live { margin-bottom: 14px }
-.opt-b { grid-column: 1 / -1; align-items: flex-start }
-.opt-b details[open] { flex-basis: 100% }
-.opt-b .src * { margin-right: 10px }
-summary { padding: 12px 0; font-size: 16px; font-weight: 600; cursor: pointer }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
 
-/* 7. 자리 */
+/* 6. 자리 */
 .lensbox, .ringbox, .mybox, .pre { max-width: 560px }
 .skip { left: -999px }
 .skip:focus { left: 0; z-index: 9 }
-.two, .mybox, .picks, .who { display: grid; gap: 14px }
-.idx { gap: 14px }
+.two, .mybox, .picks, .who, .idx { display: grid; gap: 14px }
 .go + .src, .two + .src { margin-top: 10px }
 .note { padding: 12px 16px; outline: 1.5px solid }
 
-/* 8. 태블릿 */
+/* 7. 태블릿 */
 @media (min-width: 700px) {
-  .opt { grid: auto / var(--pair) 1fr auto; align-items: center }
-  .opt-b { grid-column: auto; max-width: 380px }
-  .yard { height: 460px }
   .who, .picks { grid: auto / 1fr 1fr; gap: 12px 36px }
 }
-/* 9. PC: 왼쪽은 풀밭과 바닥, 오른쪽은 찾는 까닭과 결과 */
+/* 8. PC: 왼쪽은 풀밭과 바닥, 오른쪽은 찾는 까닭과 결과 */
 @media (min-width: 960px) {
   #hero {
     display: grid; column-gap: 36px;

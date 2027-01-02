@@ -1,5 +1,6 @@
 // GenRank.com API v2의 답을 받아 web/data/genrank_toys.json에 쌓는다. 화면의 편수, 인용, 장난감이 여기서 나온다
 import fs from 'node:fs'
+import {colorSentences, re, read, sayAbout, uniq} from './text.mjs'
 
 const BASE = 'https://www.genrank.com/api/v2'
 export const QUESTIONS = [
@@ -47,42 +48,7 @@ async function latestAnswers(week) {
 	})
 }
 
-/* 2. 색을 말한 문장만 뽑아, 색을 왜 말했는지로 나눈다. 정규식은 web/data/color_rules.json
-   dogsight 개 눈에 보이는 색 “강아지는 파란색을 잘 봅니다”
-   wear     마모·회수의 표시 “빨간 속이 보이면 교체”
-   grade    단단함의 구분   “검은색은 더 단단한 고무”
-   name     단순한 색 이름  “주황색 공” (색감 look, 눈에 띔 visible은 따로) */
-export const read = file => JSON.parse(fs.readFileSync(`web/data/${file}.json`, 'utf8'))
-const {color, words, kinds, tidy} = read('color_rules')
-export const uniq = list => [...new Set(list)]
-export const re = rule => new RegExp(rule, 'i')
-const COLOR = re(color.join('|'))
-const spell = s => s.replace(/<([A-Z]+)>/g, (_, name) => spell(words[name])) // <DOG> → 강아지|…
-const RULES = Object.entries(kinds).map(([kind, {rule}]) => [kind, re(spell(rule.join('')))])
-const [NAMED, NEXT] = ['<COL>', '<NEXT>'].map(name => re(spell(name)))
-const scrub = (text, rules) =>
-	rules.reduce((out, [rule, to = '']) => out.replace(new RegExp(rule, 'gm'), to), text)
-const clean = s => scrub(scrub(s, tidy.links).split(/\n\s*\[1\]\s*\[/)[0], tidy.marks)
-const sentences = text => text.split(/\n|(?<=[.!?])\s/).map(s => scrub(s, tidy.line).trim())
-export function colorSentences(text) {
-	const plain = clean(text)
-	const out = sentences(plain).filter(s => s.length > 5 && COLOR.test(s)).map(s => ({
-		kind: RULES.find(([, rule]) => rule.test(s))[0],
-		quote: s.length > 170 ? `${s.slice(0, 168)}…` : s
-	}))
-	if (out.some(c => c.kind === 'dogsight')) return out
-	const [[kind, dogsight]] = RULES
-	const joined = sentences(plain.replace(/\s*\n(?![\s]*[-*•|#\d])\s*/g, ' '))
-	/* “노란색입니다. 강아지도 쉽게 구별해요.”처럼 두 문장에 나눠 말한 것 */
-	const pairs = joined.flatMap((s, i) =>
-		NAMED.test(s) && NEXT.test(joined[i + 1]) ? `${s} ${joined[i + 1]}` : [])
-	const split = [...joined.filter(s => s.length > 8 && dogsight.test(s)), ...pairs]
-	return [...out, ...split.map(s => ({kind, quote: s.slice(0, 170)}))]
-}
-const sayAbout = (text, toy) => sentences(clean(text)).find(s =>
-	s.length > 18 && s.length < 170 && toy.test(s) && /[가-힣]{2,}[다요함임]\.?$/.test(s))
-
-/* 3. 쌓기: 답 전문은 버리고 색 문장, 짧은 인용, 이름만 남긴다 */
+/* 2. 쌓기: 답 전문은 버리고 색 문장, 짧은 인용, 이름만 남긴다 */
 export const emptyStore = () =>
 	({category: 'products-pets-toys', questions: {}, weeks: [], entities: {}, answers: []})
 export function ingest(store, {question, responses}, toys, {week, replace} = {}) {
@@ -111,7 +77,7 @@ export function ingest(store, {question, responses}, toys, {week, replace} = {})
 	return store.answers.length - had
 }
 
-/* 4. 저장: 다 쓴 뒤에 이름을 바꿔, 끊겨도 지난 자료가 남는다 */
+/* 3. 저장: 다 쓴 뒤에 이름을 바꿔, 끊겨도 지난 자료가 남는다 */
 const write = (name, data) => {
 	const file = `web/data/${name}`
 	fs.writeFileSync(`${file}.new`, `${JSON.stringify(data, null, 1)}\n`)
@@ -146,8 +112,12 @@ async function refresh(force, seed) {
 	}
 }
 
-/* 5. 집계: 답 한 편(질문 × AI × 측정 주)을 한 번씩만 센다. 2026.12.27까지 강아지 질문의 답은
-   359편, 색을 말함 52편, 단단함과 함께 31편, 교체와 함께 7편, 개 눈 설명 0편 */
+/* 4. 집계: 답 한 편(질문 × AI × 측정 주)을 한 번씩만 센다. 2026.12.27까지 강아지 질문의 답은
+   359편, 색을 말함 52편, 단단함과 함께 31편, 교체와 함께 7편, 개 눈 설명 0편. 색을 말한 까닭(kind)은
+   dogsight 개 눈에 보이는 색 “강아지는 파란색을 잘 봅니다”
+   grade    단단함의 구분   “검은색은 더 단단한 고무”
+   wear     마모·교체의 표시 “빨간 속이 보이면 교체”
+   그 밖은 색 이름(name), 색감(look), 눈에 띔(visible). 가르는 규칙은 web/data/color_rules.json */
 const has = kind => a => a.colors.some(c => c.kind === kind)
 export const count = list => {
 	const n = test => list.filter(test).length
@@ -155,7 +125,9 @@ export const count = list => {
 	return {total: list.length, colored: n(a => a.colors.length), sight, grade, wear}
 }
 export const inWeek = (list, w) => list.filter(a => a.week === w)
-export function tally({answers, weeks, questions}) {
+/** makerSays는 제조사가 원문에 적은 색의 뜻(kind). 같은 뜻으로 색을 말한 강아지 답 of편 가운데
+    그 제조사가 나온 답 n편을 함께 센다 */
+export function tally({answers, weeks, questions}, makerSays = []) {
 	const dogs = answers.filter(a => questions[a.q].dogOnly)
 	const byQuestion = Object.entries(questions)
 		.map(([slug, q]) => ({slug, ...q, ...count(answers.filter(a => a.q === slug))}))
@@ -164,7 +136,11 @@ export function tally({answers, weeks, questions}) {
 		const {total: all, sight: allSight} = count(inWeek(answers, w))
 		return {w, ...count(inWeek(dogs, w)), all, allSight}
 	})
-	return {all: count(answers), dogs: count(dogs), DOGS: dogs, questions: byQuestion, byWeek}
+	const makers = makerSays.map(m => {
+		const same = dogs.filter(has(m.kind))
+		return {...m, of: same.length, n: same.filter(a => a.brands.includes(m.maker)).length}
+	})
+	return {makers, all: count(answers), dogs: count(dogs), DOGS: dogs, questions: byQuestion, byWeek}
 }
 
 if (process.argv[1] === import.meta.filename) {

@@ -1,19 +1,10 @@
-// 장난감 그림과, 찾은 뒤의 결과, 목록의 줄, 상자를 HTML로 적는다. 서버와 브라우저가 같은 함수를 쓴다
-import {change, dots, esc, genrank, josa, source, tint, whose} from './links.mjs'
-import {PAINTS, echo, kgOk, nextThrow, score, secs, versus, wild} from './share.mjs'
-import {CHEW, FLOORS, dogHex, keyOf, look, ranked} from './vision.mjs'
+// 던질 때의 안내와, 찾은 뒤의 결과를 HTML로 적는다: 숫자 둘, 누를 것, AI 답의 근거. 서버와 브라우저가 함께 쓴다
+import {FLOORS, PAINTS, dogHex, keyOf, look} from './cam.mjs'
+import {esc, genrank, josa, source, tint} from './links.mjs'
+import {tile} from './rows.mjs'
+import {echo, nextThrow, score, secs, versus, wild} from './share.mjs'
 
-/* 1. 목록의 작은 그림. 모양은 web/assets/toys.svg */
-const tile = (shape, floor, hex, see = h => h) => {
-	const [a, b] = [hex[0], hex.at(-1)].map(see)
-	const style = `background:${see(FLOORS[floor].color)};color:${a}${a === b ? '' : `;--b:${b}`}`
-	return `<svg class="tile" viewBox="-32 -26 64 52" style="${style}"><use
-href="/toys.svg#t-${shape}"/></svg>`
-}
-/** 왼쪽 개 눈, 오른쪽 사람 눈 */
-export const pair = ({t, c, floor}) => `<span class="pair" role="img"
-aria-label="개 눈과 사람 눈">${tile(t.shape, floor, c.hex, dogHex)}${tile(t.shape, floor, c.hex)}</span>`
-/* 2. 제목 아래 한 줄은 늘 지금 던진 것을 말한다 */
+/* 1. 제목 아래 한 줄은 늘 지금 던진 것을 말한다 */
 export const hintOf = floor => `${{wood: '마루를', dry: '마른 풀을'}[floor] || '잔디를'} 톡톡 두드려 찾아보세요`
 /** dare는 친구가 보낸 자리, friend는 겨룰 초, lead는 AI 답에 가장 자주 나온 장난감과 색 */
 export const oneOf = ({t, c}, {dare, friend, lead, next} = {}) => {
@@ -30,7 +21,7 @@ export const aimOf = ({t, c}, floor) => `${FLOORS[floor].name} 위 ${
 	josa(`${t.name} ${c.name}`, '를', '을')} 찾습니다. 톡 치거나, 화살표로 코를 옮기고 Enter로 뭅니다.`
 export const secondHtml = ({c}, first) => `<p class="big">같은 모양 ${c.name}, 같은 거리</p>
 <p>${josa(first.c.name, '는', '은')} ${score(first)}. 이번에는 몇 초일까요?</p>`
-/* 3. 찾은 뒤: 숫자 둘, 바로 아래 발견 한 문장, 그다음이 누를 것 */
+/* 2. 찾은 뒤: 숫자 둘, 바로 아래 발견 한 문장, 그다음이 누를 것 */
 function duo(o, head) {
 	const eye = (mine, name, n, word) => `<li${mine ? ' class="key"' : ''}>${
 		tile(o.t.shape, o.floor, o.c.hex, mine ? dogHex : undefined)}
@@ -40,10 +31,15 @@ function duo(o, head) {
 ${eye(0, '사람 눈', o.human, o.humanWord)}</ul>${parts && `<p class="src">색마다 ΔE: ${
 	parts}. 큰 숫자는 넓이로 섞은 값</p>`}`
 }
-/** 방금 찾은 장난감이 나온 답부터, 강아지 질문 전체로 넓힌다. 누르면 그 답들의 주와 질문 */
+/** 방금 찾은 장난감이 나온 답부터, 강아지 질문 전체로 넓힌다. 누르면 그 답들의 주와 질문.
+    이어서 AI가 말한 색의 뜻을 세어 둔 /found/의 자리로 바로 간다 */
 export const punch = ({t}, {dogs}) => `<p class="punch">${josa(t.name, '를', '을')} 말한
 <a href="/b/${t.id}/#said">AI 답 ${t.count}편</a> 중 개가 잘 보는 색을 설명한 답은 <strong>${t.sight}편</strong>.
-강아지 장난감 답 ${dogs.total}편을 다 세어도 ${dogs.sight}편입니다.</p>`
+강아지 장난감 답 ${dogs.total}편을 다 세어도 ${dogs.sight}편입니다.</p>
+<div class="meant"><p>그럼 AI는 색을 무슨 뜻으로 말했을까요?</p>
+<a class="link" href="/found/#grade">단단함 ${dogs.grade}편</a>
+<a class="link" href="/found/#wear">교체할 때 ${dogs.wear}편</a>
+<a class="link" href="/found/#makers">제조사 원문과 대조</a></div>`
 /** 왜 한 번 더 던지나: 묻힌 까닭이 색인지 자리인지는 색만 바꿔 봐야 안다 */
 const why = ({n}, floor, next) => `<p>${n > 1 ? '잘 보인' : '잘 안 보인'} 것은 색 때문이었을까요? 모양, 거리, ${
 	josa(FLOORS[floor].ground, '는', '은')} 그대로 두고 색만 ${josa(next, '로', '으로')} 바꿔 봅니다.</p>`
@@ -93,85 +89,3 @@ ${punch(r, now)}
 <details><summary>색각 근사 방식과 한계</summary><p class="src">${APPROX} 두 번째에는 요령이 생기니 순서를 바꿔서도 해
 보세요. 파는 KONG의 파랑은 퍼피처럼 재질이 다른 제품입니다.</p></details>${cite}`
 }
-/* 4. 장난감 목록의 줄: 바닥, 무는 힘, 몸무게, 이름에 따라 바뀐다. 줄마다 브랜드 링크와 측정 주 */
-export const sizeFor = (t, kg) =>
-	(kgOk(kg) && t.sizes?.filter(([min, max]) => kg >= min && kg <= max).at(-1)?.[2]) || ''
-const badges = o => `<p class="badges"><b class="lv${o.n}">개 눈 ΔE ${o.dog}</b> <span>사람 눈 ${
-	o.human}</span></p>`
-function row(o, {kg, box, week}) {
-	const {t, c, key} = o
-	const [size, on] = [sizeFor(t, kg), box.includes(key)]
-	const area = c.parts &&
-		`${c.parts.map((name, i) => `${name} ${Math.round(c.area[i] * 100)}`).join(' : ')} 대표 면적 비율`
-	const facts = [
-		o.word, area, t.chew.map(k => CHEW[k]).join(', '), t.use === '던지기' && '던지기용',
-		size ? `이 몸무게는 ${size} 크기` : kg > 0 && t.sizes && '이 몸무게는 크기표에 없음', `AI 답 ${t.count}편`]
-	return `<li class="opt">${pair(o)}<div><h3><a href="/b/${t.id}/">${t.name}</a> ${c.name}</h3>${
-		badges(o)}
-<p class="src facts">${facts.filter(Boolean).map(s => `<span>${s}</span>`).join(' ')}
-<span>${genrank('e', t.genrank, `GenRank.com ${t.maker}`)}</span> <span>${
-	dots(week)} 측정 주</span></p></div>
-<div class="opt-b"><button class="btn sm line" data-throw="${key}">던져 보기</button>
-<button class="btn sm line" data-box="${key}">${on ? '상자에 있음' : '상자에 넣기'}</button>
-<details><summary>살 때 보기</summary><p class="src"><button class="link"
-data-copy="${esc([c.search, size].filter(Boolean).join(' '))}">검색어 복사</button>
-<a href="${t.src}">${t.srcKind} 색 안내</a></p></details></div></li>`
-}
-export function rows(toys, {floor, week, chew = '', kg = 0, find = '', box = [], open = 0}) {
-	const named = find.trim()
-	const words = find.toLowerCase().replace(/[^0-9a-z가-힣]+/g, ' ').trim().split(' ')
-	const told = ({t, c}) => [t.name, t.maker, t.also, c.name, c.why, c.also].join(' ').toLowerCase()
-	const hit = o => !named || (words[0] && words.every(w => told(o).includes(w)))
-	const list = ranked(toys.filter(t => !chew || t.chew.includes(chew)), floor).filter(hit)
-	if (!list.length) return `<div class="note" data-state="empty"><strong>${named
-		? `“${esc(named)}”에 맞는` : `${CHEW[chew]}에게 맞는`} 장난감이 없습니다</strong>
-<p>가진 장난감이라면 <a href="/#cam">카메라로 비춰 보세요</a>.</p></div>`
-	const cut = open || (named || list.length < 8 ? list.length : 5)
-	const rest = list.slice(cut)
-	const full = part => part.map(o => row(o, {kg, box, week})).join('\n')
-	const brief = o => `${o.t.name} ${o.c.name} ${o.dog}`.replaceAll(' ', '\u00a0')
-	const more = open ? `<p class="src gap">이어서 개 눈 ΔE: ${rest.map(brief).join(', ')}</p>`
-		: `<details><summary>덜 튀는 색 ${rest.length}개 더 보기</summary><ul class="opts">${
-			full(rest)}</ul></details>`
-	return `<ul class="opts">${full(list.slice(0, cut))}</ul>${rest.length ? more : ''}`
-}
-/* 5. 우리 개 장난감 상자 */
-const NONE = {box: []}
-const order = (now, {box, chew}, floor) =>
-	ranked(now.toys, floor)
-		.filter(o => box.includes(o.key))
-		.map(o => ({...o, off: !!chew && !o.t.chew.includes(chew)}))
-		.sort((a, b) => a.off - b.off)
-export const todayOne = (now, floor, mine = NONE) => {
-	const [own] = order(now, mine, floor)
-	const {t, c, at, dog, word, key} = own || ranked(now.toys, floor)[0]
-	return `<p>오늘 ${at}에는 ${own ? `${whose(mine)}에서 ` : ''}<strong>${t.name} ${c.name}</strong>
-<span class="nb">개 눈 ΔE ${dog}, ${word}</span> ${own
-		? `<button class="link" data-throw="${key}">던져 보기</button>`
-		: '<a href="#box">우리 개 장난감에서 고르기</a>'}</p>`
-}
-export const boxHtml = (now, floor, mine = NONE) => {
-	const kept = order(now, mine, floor)
-	if (!kept[0]) return `<p>집에 있는 것을 누르세요. ${FLOORS[floor].name}에서는 무엇이 가장 튀는지 골라 드립니다.</p>
-<div class="go">${now.toys
-		.map(t => look({t, c: t.colors[0]}, floor))
-		.map(({t, c, key}) => `<button class="btn sm line" data-box="${key}">${t.name} ${
-			c.name}</button>`)
-		.join('\n')}</div>`
-	const item = ({t, c, key, dog, off}) => `<li><span>${t.name} ${c.name} <span class="nb">개 눈 ΔE ${
-		dog}</span>
-<span class="src">AI 답 ${change(t, now)} ${genrank('e', t.genrank, 'GenRank.com')}${
-			off ? ' 무는 힘이 다름' : ''}</span></span>
-<button class="link" data-out="${key}" aria-label="${t.name} ${c.name} 빼기">빼기</button></li>`
-	const [{t, c, at}] = kept
-	return `<p class="big">오늘 ${at}에서는 ${t.name} ${c.name}</p><ul class="mine">${
-		kept.map(item).join('\n')}</ul>`
-}
-export const boxPart = now => `<section class="wrap" id="box">
-<h2>우리 개 장난감 상자</h2>
-<p class="lead">담아 두면 오늘 바닥에서 가장 튀고 무는 힘에 맞는 것을 골라 줍니다.</p>
-<div class="mybox"><input data-name maxlength="12" autocomplete="off" placeholder="강아지 이름. 예: 몽이"
-aria-label="강아지 이름"><div data-floors="floor2"></div>
-<div id="today" aria-live="polite"></div>
-<p class="src" id="save-note" role="status">이 휴대폰에만 저장됩니다.</p></div>
-${source(now.week)}</section>`
